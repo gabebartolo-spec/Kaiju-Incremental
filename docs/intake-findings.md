@@ -26,12 +26,15 @@ until triaged.
 | F-014 | The save's `noise_log` is said to get one entry per mission; nothing in either engine ever writes to it | Low | data model | open | intake:document-data-model |
 | F-015 | `com.unity.pipeline` 0.10.0-exp.1 is declared in the Unity manifest; no assembly, script or editor file references it | Low | build config | open | intake:document-integrations |
 | F-016 | The Unity player setting `submitAnalytics` is 1 while every Unity cloud service is off; whether a built player contacts Unity is unconfirmed | Low | build config | open | intake:document-integrations |
+| F-017 | The Godot `EventBus` emits three signals (`run_started`, `run_ended`, `upgrade_bought`) that nothing connects to | Low | code | open | intake:document-api |
+| F-018 | A non-numeric value for a numeric `-rampage-*` or `-slice-shot-at` flag throws `FormatException` instead of falling back to the default | Low | code | open | intake:document-api |
 
 ## Open questions
 
 | # | Command | Question | Draft decision |
 |---|---------|----------|----------------|
 | 1 | intake:document-integrations | Does a built Unity player (`KaijuRampage.exe`) contact Unity at startup because of `submitAnalytics: 1` (F-016)? The director to confirm on a built exe. | Recorded as unconfirmed; the doc says the repo can't show it |
+| 2 | intake:document-api | The game has no flag registry: each command-line flag is read where it is used, so the flag inventory in [architecture/api-reference.md](architecture/api-reference.md) was built by grepping for flag strings, not from a listing. Does a registry need to exist? | Recorded, no change |
 
 ## Findings
 
@@ -197,6 +200,26 @@ until triaged.
 - **Recommendation:** The director checks a built exe's traffic at startup (Open question 1). If it calls out, either switch the option off where the licence allows or note it in the release docs. Not applied: the director asked for it to be recorded only.
 - **Surfaced in:** [architecture/external-integrations.md](architecture/external-integrations.md)
 - **Tests:** none: an engine setting whose effect only a built player shows; evidence: `git grep -n "submitAnalytics" -- unity/ProjectSettings`
+
+### F-017 Godot EventBus signals have no listeners
+- **Severity:** Low (code). Row: Low, dead code; no adjustment
+- **Status:** open
+- **Location:** `autoload/event_bus.gd` (signals `run_started`, `run_ended`, `upgrade_bought`)
+- **What:** The autoload's header says it holds cross-screen signals for presentation and flow. Three scripts emit them: `scenes/rampage.gd::_ready` (`run_started`), `scenes/rampage_hud.gd::run_over` (`run_ended`) and `scenes/upgrade_screen.gd::_on_node_pressed` (`upgrade_bought`). No script, scene or test connects to any of them. Each signal carries `@warning_ignore("unused_signal")`. The Unity port has no counterpart.
+- **Impact:** None at run time: every emit goes nowhere. A reader expects a listener somewhere and finds none.
+- **Recommendation:** The owner either drops the signals and their emits from the Godot reference or leaves them as is, since Godot now takes only bug fixes (D-470, D-472). Not applied: the director asked for it to be recorded only.
+- **Surfaced in:** [architecture/api-reference.md](architecture/api-reference.md)
+- **Tests:** none: there is no listener whose behaviour a test could pin; evidence: `git grep -n "EventBus\|run_started\|run_ended\|upgrade_bought" -- '*.gd' '*.tscn' '*.cs'`
+
+### F-018 A non-numeric numeric flag value throws instead of using the default
+- **Severity:** Low (code). Row: Low, an error answered without harm; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Rampage/RampageGame.cs::RampageGame.ArgInt`
+- **What:** `RampageGame.ArgInt` parses the value after a numeric `-rampage-*` flag with `int.Parse` and no try/catch, so `-rampage-frames abc` throws `FormatException` in `RampageGame.Awake`. A missing value falls back to the default; a bad one does not. `RampageGame.Awake` parses `-rampage-eye` with `float.Parse` the same way, and `RampageGame.PlaceCamera` indexes six values, so a list of fewer than six throws `IndexOutOfRangeException`. `SliceGame.Awake` parses `-slice-shot-at` with `float.Parse` and no try/catch.
+- **Impact:** Only someone launching the exe by hand with a mistyped capture or debug flag hits it: `RampageGame.Awake` stops before it loads the city (an `-rampage-eye` list that is too short throws later, when the camera is placed), and Unity logs the exception. No save or player data is touched.
+- **Recommendation:** The owner parses with `int.TryParse` / `float.TryParse`, logs a warning and keeps the default. Not applied: the director asked for it to be recorded only.
+- **Surfaced in:** [architecture/api-reference.md](architecture/api-reference.md)
+- **Tests:** none yet: it needs a Unity player run with a bad flag, which CI doesn't do; evidence: `git grep -n "int.Parse\|float.Parse" -- unity/Assets/Scripts/Rampage/RampageGame.cs unity/Assets/Scripts/SliceGame.cs`
 
 ## Test coverage
 

@@ -36,7 +36,7 @@ sources:
   - .gitattributes
   - .github/workflows/*.yml
   - .github/actions/*/action.yml
-related: [architecture/file-tree.md, architecture/data-model.md, intake-existing-docs.md]
+related: [architecture/file-tree.md, architecture/data-model.md, architecture/api-reference.md, intake-existing-docs.md]
 ---
 # External Integrations
 
@@ -167,7 +167,7 @@ Solid edges are direct calls from the game. Dotted edges are a hand-off the play
 
 **Where it is initialized / configured.** `unity/Assets/Scripts/Native.cs::Native` (the views) and `unity/Assets/Scripts/Sim/Runtime/Native.cs::Kaiju.Sim.KaijuNative` (the sim). `build.bat` finds Visual Studio with `vswhere.exe`, runs `vcvars64.bat` and writes `Assets/Plugins/x86_64/kaiju_core.dll`.
 
-**Behavior and failure mode.** `KaijuNative.Available` probes `kc_sim_version`; a missing DLL or entry point makes it false, and the sim uses its C# path. The views' `Native` has no probe. The entry points themselves belong in the API reference.
+**Behavior and failure mode.** `KaijuNative.Available` probes `kc_sim_version`; a missing DLL or entry point makes it false, and the sim uses its C# path. The views' `Native` has no probe, so without the DLL the first view call (in `CityDraw`, for example) throws `DllNotFoundException`. The entry points are in [api-reference.md](api-reference.md).
 
 ## Build-time integrations
 
@@ -257,7 +257,7 @@ Meshy, Mixamo and Steam appear in docs only: no code, tool or CI file references
 3. **`com.unity.pipeline` is unused but cleared.** Removing it is a manifest change outside intake (F-015).
 4. **Both openers are swappable statics.** Smoke runs and tests replace `DemoEndScreen.Opener` and `FeedbackKeys.Opener`; production code must keep calling them, not `Application.OpenURL` directly, or a smoke run opens a browser.
 5. **Godot downloads in CI have no checksum.** Only gitleaks is hash-checked.
-6. **Missing native libraries fail soft.** No XInput DLL means no pad; no `kaiju_core.dll` means the sim takes its slower C# path. Neither throws.
+6. **A missing XInput DLL fails soft; a missing `kaiju_core.dll` doesn't.** No XInput DLL means no pad. No `kaiju_core.dll` sends the sim down its slower C# path, but the views' native calls throw `DllNotFoundException` ([api-reference.md](api-reference.md), Gotchas).
 7. **No secret lives in the repo.** The only credentials named are `BUTLER_API_KEY` (developer's environment), `GH_TOKEN` (CI's own token, or a local `gh` login) and the Unity licence on the PC. The gitleaks job scans each PR (`.gitleaks.toml`).
 
 ## Accuracy audit
@@ -273,3 +273,4 @@ Meshy, Mixamo and Steam appear in docs only: no code, tool or CI file references
 - **Not checked:** the scripts under `tools/capture/` (capture-gate hook, as in earlier items); `C:/Users/DANTE/cascadeur_bridge/`, which is outside the repo; what a built Unity player does with `submitAnalytics` (needs a built exe, Open question 1). No network call was made.
 - **Human-voice pass:** by hand.
 - **Findings raised:** F-015, F-016.
+- **2026-12-03, against `19565db2` (intake:document-api):** the kaiju_core failure mode and Gotcha 6 said a missing `kaiju_core.dll` never throws. `unity/Assets/Scripts/Native.cs::Native` has no probe or catch, so the views' calls throw `DllNotFoundException`; both passages were corrected.
