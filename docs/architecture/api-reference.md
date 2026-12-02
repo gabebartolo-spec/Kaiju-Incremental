@@ -1,6 +1,6 @@
 ---
 command: intake:document-api
-verified: 19565db2
+verified: 7a0b7204
 sources:
   - unity/native/kaiju_core.cpp
   - unity/native/kaiju_sim.cpp
@@ -24,11 +24,27 @@ sources:
   - scenes/fx_pool.gd
   - scenes/voxel_skin.gd
   - sim/rampage_sim.gd
+  - unity/Assets/Scripts/Game/Screens/TitleScreen.cs
+  - unity/Assets/Scripts/Game/Screens/CreationScreen.cs
+  - unity/Assets/Scripts/Game/Screens/CreationLabCard.cs
+  - unity/Assets/Scripts/Game/Screens/Globe.cs
+  - unity/Assets/Scripts/Game/Screens/GlobeMissionResult.cs
+  - unity/Assets/Scripts/Game/Screens/PauseMenu.cs
+  - unity/Assets/Scripts/Game/Screens/TreeScreen.cs
+  - unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs
+  - unity/Assets/Scripts/Game/Screens/Loading.cs
+  - unity/Assets/Scripts/GameLogic/SaveFile*.cs
+  - unity/Assets/Scripts/GameLogic/GlobeMissions.cs
+  - unity/Assets/Scripts/GameLogic/TreeText.cs
+  - unity/Assets/Scripts/GameLogic/FirstLoad.cs
+  - scenes/main.gd
+  - scenes/globe_missions.gd
+  - autoload/save_file.gd
 related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, intake-existing-docs.md]
 ---
 # API Reference
 
-Kaiju Incremental is an offline, single-player game, so it has no web API. Its callable surface is five things a caller can invoke: the C functions of the native core (in-process RPC through P/Invoke), the sim's lifecycle (one class the presentation drives), the sim's event stream, the command-line flags of the player builds, and the editor entry points a batch build runs. The Unity port is the system and comes first; the Godot game is the reference it ports from and follows at the end.
+Kaiju Incremental is an offline, single-player game, so it has no web API. Its callable surface is six things a caller can invoke: the C functions of the native core (in-process RPC through P/Invoke), the sim's lifecycle (one class the presentation drives), the sim's event stream, the command-line flags of the player builds, the editor entry points a batch build runs, and the game-flow actions a player takes on screen that change a save slot. The Unity port is the system and comes first; the Godot game is the reference it ports from and follows at the end.
 
 **Sources of truth (read these if this doc and the code disagree):**
 - `unity/native/kaiju_core.cpp` and `unity/native/kaiju_sim.cpp`: every exported C function, with a comment at each definition.
@@ -37,6 +53,7 @@ Kaiju Incremental is an offline, single-player game, so it has no web API. Its c
 - `unity/Assets/Scripts/Rampage/RampageGame.cs::RampageGame.Awake` and `unity/Assets/Scripts/Game/SettingsApply.cs::SettingsApply.ReadFlags`: most of the command-line flags.
 - `unity/Assets/Editor/SliceBuild.cs::SliceBuild`: the editor entry points.
 - `native/src/register_types.cpp` and each class's `_bind_methods` in `native/src/*.cpp`: the Godot GDExtension.
+- `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow` and the screens under `unity/Assets/Scripts/Game/Screens/`: the game-flow actions; `scenes/main.gd` and `scenes/globe_missions.gd` in Godot.
 
 > Where these files live and how the build copies them: [file-tree.md](file-tree.md). The save and settings files the game writes: [data-model.md](data-model.md). How the DLL, XInput and the Win32 window calls are reached as outside dependencies: [external-integrations.md](external-integrations.md). Owner docs on the port and the tests: [intake-existing-docs.md](../intake-existing-docs.md).
 
@@ -62,6 +79,7 @@ There is no route table for an offline game, so each surface was listed with a c
 - Player flags: there is no flag registry ([Open question 2](../intake-findings.md#open-questions)). `git grep -n -o '"-[a-z][a-z-]*"' -- unity/Assets/Scripts`, read by hand, gives **31** flags, plus one row for the engine's own player arguments.
 - Editor entry points: the public static methods of `SliceBuild` and `SliceShot` (`grep -n "public static [a-z]* [A-Z][A-Za-z]*(" unity/Assets/Editor/*.cs`): **6**.
 - Godot reference: `grep -c "ClassDB::bind_method" native/src/*.cpp` gives **33** bound methods on **7** registered classes (one row per class); `OS.get_cmdline_user_args` readers give **2** flags; `autoload/event_bus.gd` declares **3** signals.
+- Game flow, added at `7a0b7204`: the screen actions and events that read or write a save slot, or the installation's first-load mark. There is no registry; the list was built by reading every `SaveFile.SaveGame`, `SaveFile.DeleteSave` and `FirstLoad.Done` call site (`git grep -n "SaveGame(\|DeleteSave(\|FirstLoad.Done" -- unity/Assets/Scripts`, which also catches the calls inside `SaveFile` itself) and following each back to the button or event that reaches it: **15** (13 UI or EVENT, 2 JOB). Pure navigation (the tree's RAMPAGE and MENU, Back in the lab, the title's settings and QUIT) writes nothing and has no row. Two call sites have no row because a player can't reach them: `unity/Assets/Scripts/Game/GameFlow.Paths.cs::GameFlow.SmokeBuy` (the `-flow-smoke` run, OP-032) and `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Wipe` (tests). The settings file is written by the settings screen and is not a slot; see [data-model.md](data-model.md). Each row names the Godot handler it ports from.
 
 | Id | Method | Path | Source | Handler | Authentication | Permission (resolved) |
 |----|--------|------|--------|---------|----------------|------------------------|
@@ -146,6 +164,21 @@ There is no route table for an offline game, so each surface was listed with a c
 | OP-079 | EVENT | Godot `EventBus.run_started(species_id)` | app | `autoload/event_bus.gd::run_started` | none (local process) | process owner (no check) |
 | OP-080 | EVENT | Godot `EventBus.run_ended(result)` | app | `autoload/event_bus.gd::run_ended` | none (local process) | process owner (no check) |
 | OP-081 | EVENT | Godot `EventBus.upgrade_bought(id)` | app | `autoload/event_bus.gd::upgrade_bought` | none (local process) | process owner (no check) |
+| OP-082 | UI | Title CONTINUE GAME on slot n | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ContinueSlot`; Godot `scenes/main.gd::_continue_slot` | none (local process) | process owner (no check) |
+| OP-083 | UI | Title NEW KAIJU on slot n (YES, START OVER on a taken slot) | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.NewGame`; Godot `scenes/main.gd::_new_game` | none (local process) | process owner (no check) |
+| OP-084 | UI | Title DELETE then YES, DELETE on slot n | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.DeleteSlot`; Godot `scenes/main.gd::_delete_slot` | none (local process) | process owner (no check) |
+| OP-085 | UI | Creation INJECT SPECIAL K (species id) | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnSpeciesChosen`; Godot `scenes/main.gd::_on_species_chosen` | none (local process) | process owner (no check) |
+| OP-086 | UI | Globe LAUNCH on a continent whose city is real | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.StartRampage`; Godot `scenes/globe_missions.gd::_start_city` | none (local process) | process owner (no check) |
+| OP-087 | UI | Globe LAUNCH on a stand-in continent, then WIN (or a bonus) / LOSE | app | `unity/Assets/Scripts/Game/Screens/GlobeMissionResult.cs::MissionResult.Show`, then `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowGlobe`; Godot `scenes/globe_missions.gd::_won` / `_lost`, then `scenes/main.gd::_on_globe_returned` | none (local process) | process owner (no check) |
+| OP-088 | UI | Lab card read (the specimen card after a death) | app | `unity/Assets/Scripts/Game/Screens/CreationLabCard.cs::LabCard.Show`; Godot `scenes/specimen_card.gd::done` | none (local process) | process owner (no check) |
+| OP-089 | UI | Pause END RAMPAGE then YES, END IT | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnPause`; Godot `scenes/rampage_hud.gd::_end_now` | none (local process) | process owner (no check) |
+| OP-090 | EVENT | Rampage finished (the end beat is done) | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished`; Godot `scenes/main.gd::_on_rampage_finished`, `scenes/globe_missions.gd::_city_over` | none (local process) | process owner (no check) |
+| OP-091 | UI | Results BACK, then WIN (or a bonus) / LOSE after a real city | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished` (its `MissionResult.Show` callback); Godot `scenes/globe_missions.gd::_back_to_globe`, then `_won` / `_lost` | none (local process) | process owner (no check) |
+| OP-092 | UI | Tree node bought | app | `unity/Assets/Scripts/Game/Screens/TreeScreen.cs::TreeScreen.Bought`; Godot `scenes/main.gd::_on_bought` | none (local process) | process owner (no check) |
+| OP-093 | UI | Tree ENDLESS MODE | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree`; Godot `scenes/main.gd::_show_tree` | none (local process) | process owner (no check) |
+| OP-094 | UI | Demo end TRY ENDLESS MODE / KEEP PLAYING | app | `unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen.Show`; Godot `scenes/main.gd::_show_demo_end` | none (local process) | process owner (no check) |
+| OP-095 | JOB | Legacy save adoption, on every slot check | app | `unity/Assets/Scripts/GameLogic/SaveFile.Legacy.cs::Kaiju.Game.SaveFile.AdoptLegacy`; Godot `autoload/save_file.gd::adopt_legacy` | none (local process) | process owner (no check) |
+| OP-096 | JOB | First-load mark, when the loading screen hides | app | `unity/Assets/Scripts/Game/Screens/Loading.cs::Loading.HideWhenDrawn`; Godot has none | none (local process) | process owner (no check) |
 
 Out of scope by the director's ruling: the Windows calls the game makes outward (XInput, user32, the shell; see [external-integrations.md](external-integrations.md)), the command lines of `tools/` scripts, `tools/capture/`, `unity/SimTests` and the internals of `GameLogic/`.
 
@@ -1053,6 +1086,114 @@ EVENT: signal `upgrade_bought(id: String)` (`autoload/event_bus.gd::upgrade_boug
 - **Steps, returns, side effects, errors:** none.
 - **Auth:** none; see Authentication above.
 
+### Game flow (OP-082 to OP-096)
+
+These are the player's actions on screen, plus two jobs, that read or write a save slot or the first-load mark. The Unity handler comes first; the Godot handler it ports from is named on the same row. Every write goes through `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.SaveGame`, which stamps `version` and writes the slot's JSON through `UserDir.WriteText`. A failed write logs a warning and the game goes on. The fields are in [data-model.md](data-model.md).
+
+### OP-082 Title CONTINUE GAME
+UI: CONTINUE GAME on slot n (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ContinueSlot`; Godot `scenes/main.gd::_continue_slot`)
+
+- **Triggers when:** the title offers CONTINUE GAME only for a slot whose file is taken and continues (`unity/Assets/Scripts/GameLogic/TitleMenu.cs::Kaiju.Game.TitleMenu.PlateOff`, using `unity/Assets/Scripts/Sim/Game/Demo.cs::Kaiju.Sim.Demo.Continues`).
+- **Steps:** sets `SaveFile.Slot`, loads it (`LoadGame`, migrated), then `GameFlow.Continue`, which draws a city seed when the save has none and opens the globe.
+- **Side effects:** writes the slot only when it had no `seed`. **Errors:** `ContinueSlot` does not re-check the gate; a save that can't be read loads as an empty dict.
+- **Auth:** none; see Authentication above.
+
+### OP-083 Title NEW KAIJU
+UI: NEW KAIJU on slot n; on a taken slot the title first asks "Start over in slot n?" and YES, START OVER goes on (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.NewGame`; Godot `scenes/main.gd::_new_game`)
+
+- **Steps:** sets `SaveFile.Slot`, loads the slot's save (it may be empty) and opens Kaiju Creation with it, so the lab can read `titans_unlocked`.
+- **Side effects:** none; nothing is written until OP-085. Back in the lab returns to the title with the old save untouched.
+- **Auth:** none; see Authentication above.
+
+### OP-084 Title DELETE
+UI: DELETE, then YES, DELETE on slot n (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.DeleteSlot`; Godot `scenes/main.gd::_delete_slot`)
+
+- **Steps:** `SaveFile.DeleteSave(n)` removes the slot's file; the title refreshes its slot list.
+- **Side effects:** the file is gone; there is no backup or undo. **Errors:** none raised.
+- **Auth:** none; see Authentication above.
+
+### OP-085 Creation INJECT SPECIAL K
+UI: INJECT SPECIAL K on a chosen titan (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnSpeciesChosen`; Godot `scenes/main.gd::_on_species_chosen`)
+
+- **Request / event read:** the species id of a titan the rack lets the player pick (`unity/Assets/Scripts/GameLogic/CreationRack.cs::Kaiju.Game.CreationRack`).
+- **Steps:** builds `SaveFile.NewSave(species, FreshSeed())`, copies `titans_unlocked` from the slot's old save (`unity/Assets/Scripts/Sim/Game/Campaign.cs::Kaiju.Sim.Campaign.CarryUnlocks`), sets `demo` to whether the build is a demo, writes the slot, then `GameFlow.Continue`.
+- **Side effects:** replaces the slot's file. **Errors:** none raised.
+- **Auth:** none; see Authentication above.
+
+### OP-086 Globe LAUNCH on a real city
+UI: LAUNCH with a continent picked whose city is real (`unity/Assets/Scripts/Game/Screens/Globe.cs::Globe.Show` calls `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.StartRampage`; Godot `scenes/globe_missions.gd::_start_city`)
+
+- **Steps:** if the save owes the lab card, OP-088 runs first. Otherwise `RunStart.Prepare` builds the run request (writing `last_time` and `last_weather`), the slot is written, `RunStart.Intro` notes `intro_size`, and the loading screen starts the rampage scene.
+- **Side effects:** writes the slot. **Errors:** a scene with no request falls back to the title with a warning (`GameFlow.StartScene`).
+- **Auth:** none; see Authentication above.
+
+### OP-087 Globe stand-in mission
+UI: LAUNCH on a continent with no real city, then WIN (or one of its bonuses) or LOSE (`unity/Assets/Scripts/Game/Screens/GlobeMissionResult.cs::MissionResult.Show`, then `GameFlow.ShowGlobe`'s return callback; Godot `scenes/globe_missions.gd::_won` / `_lost`, then `scenes/main.gd::_on_globe_returned`)
+
+- **Steps:** WIN calls `unity/Assets/Scripts/GameLogic/GlobeMissions.cs::Kaiju.Game.GlobeMissions.Win`, which runs `Campaign.Conquer` (the continent, the bonus kept, the threat, and any titans that unlock). The capital offers no bonus and WIN conquers it at once. LOSE (`GlobeMissions.Lose`) changes nothing. Either way the save is written and the tree opens.
+- **Side effects:** writes the slot. **Errors:** none raised.
+- **Auth:** none; see Authentication above.
+
+### OP-088 Lab card
+UI: the specimen card shown before a rampage when the last one died (`unity/Assets/Scripts/Game/Screens/CreationLabCard.cs::LabCard.Show`, from `GameFlow.StartRampage`; Godot `scenes/specimen_card.gd::done`, from `scenes/main.gd::_start_rampage` and `scenes/globe_missions.gd::_after_card`)
+
+- **Steps:** `SaveFile.TakeLabCard` clears `lab_card` and the slot is written before the card shows; reading the card calls `StartRampage` again, which now goes straight on.
+- **Side effects:** writes the slot. **Errors:** none raised.
+- **Auth:** none; see Authentication above.
+
+### OP-089 Pause END RAMPAGE
+UI: END RAMPAGE, then YES, END IT (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnPause`; Godot `scenes/rampage_hud.gd::_end_now`)
+
+- **Steps:** unpauses and calls `game.Sim.End("ended")` (OP-028). The run then finishes through OP-090 with reason `ended`, which counts as a death.
+- **Side effects:** none directly. **Auth:** none; see Authentication above.
+
+### OP-090 Rampage finished
+EVENT: `RampageGame.Finished`, raised when the HUD's end beat is done (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished`; Godot `scenes/main.gd::_on_rampage_finished`, `scenes/globe_missions.gd::_city_over`)
+
+- **Request / event read:** the run's result dict.
+- **Steps:** `SaveFile.Bank`: a death (`defeated`, `time`, `ended`) adds 1 to `specimen` and sets `lab_card`; an Endless run stops there; any other run adds its biomass to `rubble`, 1 to `runs`, keeps `city_seconds` and merges `best`, and a demo build adds to `totals`. The slot is written and the results show. A real city's run then owes OP-091; any other run goes on to the tree.
+- **Side effects:** writes the slot. **Errors:** none raised.
+- **Auth:** none; see Authentication above.
+
+### OP-091 City result after a rampage
+UI: BACK on the results, then WIN (or a bonus) or LOSE (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished`, its `MissionResult.Show` callback; Godot `scenes/globe_missions.gd::_back_to_globe`, then `_won` / `_lost`)
+
+- **Steps:** as OP-087: the player decides the city's outcome; no rule in the code decides it. The save is written and the tree opens.
+- **Side effects:** writes the slot. **Auth:** none; see Authentication above.
+
+### OP-092 Tree node bought
+UI: a node pressed on the tree that the tree lets the player buy (`unity/Assets/Scripts/Game/Screens/TreeScreen.cs::TreeScreen.Bought`, from `TreeScreen.Press`; Godot `scenes/main.gd::_on_bought`)
+
+- **Steps:** `TreeText.Bank` writes `rubble` and `levels`; the slot is written. When the demo is on and the buy leaves every node owned for the first time (`TreeText.DemoOver`), `demo_done` is set, the slot is written again, and the demo end screen follows (after the evolution reveal when the node grows the kaiju).
+- **Side effects:** writes the slot once or twice. **Errors:** a buy the tree refuses plays a deny sound and writes nothing.
+- **Auth:** none; see Authentication above.
+
+### OP-093 Tree ENDLESS MODE
+UI: ENDLESS MODE, shown only when the save's `demo_done` is true (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree`; Godot `scenes/main.gd::_show_tree`)
+
+- **Steps:** `StartRampage(null, true)`: an Endless rampage with no continent, as OP-086 otherwise.
+- **Side effects:** writes the slot (OP-086's writes). **Auth:** none; see Authentication above.
+
+### OP-094 Demo end
+UI: TRY ENDLESS MODE or KEEP PLAYING on the demo end screen (`unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen.Show`, from `GameFlow.Enter`; Godot `scenes/main.gd::_show_demo_end`)
+
+- **Steps:** TRY ENDLESS MODE starts an Endless rampage as OP-093; KEEP PLAYING returns to the tree. LEAVE FEEDBACK opens the feedback link and writes no save.
+- **Side effects:** as OP-093, or none. **Auth:** none; see Authentication above.
+
+### OP-095 Legacy save adoption
+JOB: runs inside every `SaveFile.HasSave` (`unity/Assets/Scripts/GameLogic/SaveFile.Legacy.cs::Kaiju.Game.SaveFile.AdoptLegacy`; Godot `autoload/save_file.gd::adopt_legacy`)
+
+- **Steps:** when `save.json` (the save from before slots) exists, a slot is empty and the file migrates, the file is renamed to `save.json.pre_slots` and its data written to the first empty slot. A failed slot write renames it back.
+- **Side effects:** writes a slot and renames the legacy file, once. **Errors:** none raised; an unreadable legacy file or full slots leave it where it is.
+- **Auth:** none; see Authentication above.
+
+### OP-096 First-load mark
+JOB: when the loading screen hides (`unity/Assets/Scripts/Game/Screens/Loading.cs::Loading.HideWhenDrawn`; Godot has none)
+
+- **Steps:** `unity/Assets/Scripts/GameLogic/FirstLoad.cs::Kaiju.Game.FirstLoad.Done` writes the build's version to `first_load_done` unless it already holds it. The loading screen shows its first-load note while the file holds another version.
+- **Side effects:** writes one file for the installation, not for a slot. **Errors:** none raised.
+- **Auth:** none; see Authentication above.
+
 ## Gotchas for implementers
 
 1. **The views' native calls have no fallback.** The sim probes the DLL and falls back to C#; `Native` (views) doesn't. Without `kaiju_core.dll`, the first view call (for example in `CityDraw`) throws `DllNotFoundException`.
@@ -1067,7 +1208,7 @@ EVENT: signal `upgrade_bought(id: String)` (`autoload/event_bus.gd::upgrade_boug
 
 ## Accuracy audit
 
-2026-12-03, against `19565db2` on `intake/2026-12-03`.
+2026-12-03, against `19565db2` on `intake/2026-12-03`; the game-flow rows (OP-082 to OP-096) against `7a0b7204`.
 
 - **C ABI:** `grep -c '^KC_API'` on both C++ files gives 13 + 12 = 25, matching OP-001 to OP-025. Each C signature was compared with its `DllImport` in both `Native.cs` files, including the struct packing. Every call site was found with `git grep -n -o "Native\.kc_[a-z_]*" -- unity/Assets tools/unity` and its enclosing method read. The PE export dump of the local DLL also lists 25 names; that DLL is git-ignored and not proven to be built from HEAD, so the count of record is the grep.
 - **Sim lifecycle:** the constructor, `Step`, `End`, `Result` and `Dispose` bodies were read in `RampageSim.cs`; their callers were found with `git grep -n "new S.RampageSim\|sim.Step(\|\.Sim.End(\|\.Result()\|sim?.Dispose\|towerSim?.Dispose"`. `SimTeardown` was read in `Gd.cs`.
@@ -1075,6 +1216,7 @@ EVENT: signal `upgrade_bought(id: String)` (`autoload/event_bus.gd::upgrade_boug
 - **Flags:** `git grep -n -o '"-[a-z][a-z-]*"' -- unity/Assets/Scripts`, each hit read in its method; the count is 31 plus the framework row. Defaults and parse calls were read in `RampageGame.Awake`, `RampageGame.Arg`, `RampageGame.ArgInt`, `unity/Assets/Scripts/Rampage/RampageLoad.cs::RampageGame.SimStage` and `SliceGame.Awake`. With no flag registry, the count is hand-built (Open question 2).
 - **Editor:** `grep -n "public static [a-z]* [A-Z][A-Za-z]*(" unity/Assets/Editor/*.cs` gives 6; `SliceShot`'s two methods have no caller (`git grep -n "SliceShot\."`).
 - **Godot:** `grep -c "ClassDB::bind_method" native/src/*.cpp` totals 33 on the 7 classes in `register_types.cpp`; callers found by grepping `scenes/`, `sim/` for each class name. EventBus listeners: `git grep -n "EventBus\|run_started\|run_ended\|upgrade_bought"` shows emits only (F-017).
+- **Game flow (added 2026-12-03 against `7a0b7204`, no code change since `19565db2`):** every `SaveGame(`, `DeleteSave(` and `FirstLoad.Done` call site under `unity/Assets/Scripts` was read in its method and followed to its button or event; each Godot handler was read in `scenes/main.gd`, `scenes/globe_missions.gd`, `scenes/rampage_hud.gd` and `autoload/save_file.gd`, and its signal found in `scenes/title_screen.gd`, `scenes/kaiju_creation.gd`, `scenes/stub_mission.gd`, `scenes/specimen_card.gd`, `scenes/upgrade_screen.gd` and `scenes/demo_end.gd`. Button labels were read from the screens and `unity/Assets/Scripts/GameLogic/DemoCard.cs`. Nothing was run in a player.
 - **Corrected elsewhere:** [external-integrations.md](external-integrations.md) said a missing `kaiju_core.dll` never throws; the views' calls do (Gotcha 1 above). That doc was corrected in this item.
 - **Not checked:** `tools/capture/` (capture-gate hook), the Unity player's own arguments (OP-063), and any run of a built player. No network call was made.
 - **Human-voice pass:** by hand.
