@@ -33,6 +33,9 @@ until triaged.
 | F-021 | The Gorge node (`r_gorge`, "What you eat heals you.") grants `eat_heal`, which no code in either engine reads | Low | data / sim | open | intake:document-glossary |
 | F-022 | `SpeciesPowers.cs` and `sim/species_powers.gd` headers call the ultimate "Atomic Beam"; the game names it Thunder Beam | Low | code comments | open | intake:document-glossary |
 | F-023 | The Signature Power, Recharge and Reach nodes (and Thunderhead) say they improve "your signature attack"; for the croc their `ability_*` stats drive the breath, not the Tail Lash signature | Low | ui text | open | intake:document-glossary |
+| F-024 | The Unity release ships whatever git-ignored `kaiju_core.dll` is on the build PC; the release script neither builds it from `unity/native/` nor checks it | Low | build config | open | intake:document-security |
+| F-025 | Hard rule 5 and the licensing register say nothing enters `tools/` unless CLEARED; the register lint never looks at `tools/` | Low | licensing | open | intake:document-security |
+| F-026 | CI downloads the Godot editor and export templates with no checksum and builds the Godot release zip with them; third-party actions are pinned by tag, not commit | Low | CI supply chain | open | intake:document-security |
 
 ## Open questions
 
@@ -277,6 +280,36 @@ until triaged.
 - **Recommendation:** The owner either rewords the four nodes and the `stat_text` lines to name the breath for the croc (for example with `species_desc`), or points the stats at the lash. Not applied: intake records only.
 - **Surfaced in:** [domain/glossary.md](domain/glossary.md)
 - **Tests:** none yet; evidence: `git grep -n "ability_damage\|ability_cooldown\|ability_range\|lash_cooldown" -- unity/Assets/Scripts/Sim/Game data/upgrades.json`
+
+### F-024 The Unity release ships an unchecked local kaiju_core.dll
+- **Severity:** Low (build config). Row: Low, a hardening gap with no exploit path shown; no adjustment
+- **Status:** open
+- **Location:** `tools/unity/build_release.py::build`, `tools/unity/build_release.py::stage`; `unity/.gitignore` (entry `Assets/Plugins/x86_64/kaiju_core.dll`)
+- **What:** `kaiju_core.dll` is git-ignored and built by hand with `unity/native/build.bat` (`unity/README.md` step 1). `tools/unity/build_release.py::build` runs the licence lint, `git lfs pull`, the slice bake and the Unity batch build. It never runs `build.bat` or `tools/unity/check_core.py`, and `stage` checks the exe, `UnityPlayer.dll`, the bundled data, `version.txt` and the slice files, but not the DLL. Whatever DLL sits in `unity/Assets/Plugins/x86_64/` on the build PC goes into the zip, whichever source it was built from. CI's `check_core.py` (`unity.yml` `sim-csharp`) checks the DLL CI builds itself, never the one that ships.
+- **Impact:** A stale or locally modified DLL can ship in a release without any check failing. Its destruction and sim results could then differ from the C# and Godot paths the tests cover. No tampering path from outside the build PC is shown.
+- **Recommendation:** Have `tools/unity/build_release.py::build` run `unity/native/build.bat` and `tools/unity/check_core.py` before the Unity build, or record the DLL's hash next to the `unity/native/` tree id it was built from and check it in `stage`. Not applied: intake records only.
+- **Surfaced in:** [security/security.md](security/security.md)
+- **Tests:** none: a release-script step, nothing to run without Unity; evidence: `git grep -n "build.bat\|check_core\|kaiju_core" -- tools/unity/build_release.py` (no hits)
+
+### F-025 The licence register lint does not cover tools/
+- **Severity:** Low (licensing). Row: Low, inconsistency; no adjustment
+- **Status:** open
+- **Location:** `tools/lint/licence_register.py` (constant `ROOTS`), `docs/LICENSING_REGISTER.md` (first line and "Enforced:" line), `CLAUDE.md` hard rule 5
+- **What:** Hard rule 5 in `CLAUDE.md` and the register's first line say "Nothing enters `assets/` or `tools/` unless it is listed here as CLEARED." The lint's `ROOTS` is `assets`, `unity/Assets` and `unity/native`, and its file list comes from `git ls-files` over those roots only, so nothing under `tools/` is ever checked. The register's own "Enforced:" line names the same three roots. `tools/` holds tracked files that are not the project's scripts, for example `tools/cascadeur/ado_neck/ado_wfix_ns1.npz` and the Cascadeur run logs under `tools/cascadeur/ado_rise/`, and no register row names them.
+- **Impact:** A third-party or trial-licensed file can enter `tools/` with no register row while the rule says it can't. Nothing under `tools/` ships in either build today, so no release is affected.
+- **Recommendation:** The owner either adds `tools` to `ROOTS` (with rows for what is there now) or narrows rule 5 and the register's first line to the trees the lint checks. Not applied: intake records only.
+- **Surfaced in:** [security/security.md](security/security.md)
+- **Tests:** none: a lint's scope, nothing to run; evidence: `git grep -n "^ROOTS" -- tools/lint/licence_register.py` and `git ls-files tools/cascadeur`
+
+### F-026 CI's Godot downloads are not integrity-checked
+- **Severity:** Low (CI supply chain). Row: Low, a hardening gap with no exploit path shown; no adjustment
+- **Status:** open
+- **Location:** `.github/actions/setup-godot/action.yml` (step "Download Godot"), `.github/workflows/build.yml` and `.github/workflows/release.yml` (the Godot and export-template download steps)
+- **What:** The Godot 4.7.2 editor (Linux and Windows) and the Windows export templates are fetched with `curl` from GitHub releases (Linux falls back to `downloads.godotengine.org`) and unpacked with no checksum, then cached by version. `release.yml` exports the Godot itch zip with them. Only gitleaks is hash-checked (`lint.yml` `GITLEAKS_SHA256`). scons is installed unpinned. Every third-party action (`actions/checkout@v4`, `setup-python@v5`, `cache@v4`, `upload-artifact@v4` and the rest) is pinned by tag, not by commit SHA.
+- **Impact:** A swapped download or retagged action would run in CI and, for Godot, build the Godot release zip, with no check failing. No such path is shown, and the Unity build, which comes first, is made on a PC, not in CI.
+- **Recommendation:** Check the Godot zip and templates against published SHA-512 sums, the way gitleaks is checked, and pin third-party actions to commit SHAs. Not applied: intake records only.
+- **Surfaced in:** [security/security.md](security/security.md), [architecture/external-integrations.md](architecture/external-integrations.md) (Gotcha 5)
+- **Tests:** none: CI configuration, nothing to run; evidence: `git grep -n "curl\|sha256sum" -- .github`
 
 ## Test coverage
 
