@@ -90,8 +90,10 @@ public sealed class SkylineRampage : IDisposable
         JumpTo(F("start_s"));
     }
 
+    // A colour from "rrggbb" (with or without '#'); magenta when it does not parse.
     static Color Hex(string s) => ColorUtility.TryParseHtmlString("#" + s.TrimStart('#'), out Color c) ? c : Color.magenta;
 
+    // A material with `keyword` on, the given blend factors, and the quad buffer bound.
     static Material Make(Shader shader, string keyword, ComputeBuffer quads, float src, float dst)
     {
         var mat = new Material(shader);
@@ -134,6 +136,7 @@ public sealed class SkylineRampage : IDisposable
         return Upload(data);
     }
 
+    // The data in a new compute buffer (one element even when empty).
     static ComputeBuffer Upload(List<Vector4> data)
     {
         var buffer = new ComputeBuffer(Mathf.Max(1, data.Count), sizeof(float) * 4);
@@ -141,6 +144,7 @@ public sealed class SkylineRampage : IDisposable
         return buffer;
     }
 
+    // A sim vector as a Unity one, its axes unchanged (no z flip).
     static Vector3 Godot(S.Vector3 v) => new Vector3((float)v.x, (float)v.y, (float)v.z);
 
     // One frame: `dt` seconds on (0 while paused), the camera at `ear` (Godot axes).
@@ -187,6 +191,7 @@ public sealed class SkylineRampage : IDisposable
         return n;
     }
 
+    // Draws every tower's fall, uploads the fall data when one moved, and sets the fire and smoke clocks.
     void Apply()
     {
         bool moved = false;
@@ -214,6 +219,7 @@ public sealed class SkylineRampage : IDisposable
         return true;
     }
 
+    // Writes one box's fall head and state into the shared fall data.
     void Set(int index, Vector4 head, Vector4 state)
     {
         falls[index * CitySkyline.FALL_STRIDE] = head;
@@ -240,6 +246,7 @@ public sealed class SkylineRampage : IDisposable
         }
     }
 
+    // Queues a far sound to play when it reaches the ear, quieter by DB_PER_DECADE for each tenfold distance.
     void Send(string file, Vector3 from, double db)
     {
         double dist = Math.Max(Vector3.Distance(from, ear), REF_DIST);
@@ -247,6 +254,7 @@ public sealed class SkylineRampage : IDisposable
         pending.Sort((a, b) => a.at.CompareTo(b.at));
     }
 
+    // Unhooks and disposes the beast, then releases the buffers and materials.
     public void Dispose()
     {
         if (beast != null) beast.walk.FootPlanted -= Footfall;

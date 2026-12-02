@@ -22,6 +22,7 @@ static class HeliWreckCheck
     const int EVERY = 6;
     const int SHOWN = 15;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         string[] golden = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "golden", "heli_wreck.txt"));

@@ -18,6 +18,7 @@ public sealed class UiCells : MaskableGraphic
         return (rectTransform.rect.width - GAP * (cells - 1)) / cells;
     }
 
+    // Shows `lit` of `count` cells.
     public void Set(int count, int lit)
     {
         cells = count;

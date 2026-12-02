@@ -26,6 +26,7 @@ public sealed class CitySkyline
     static readonly Vector3 TIP = new Vector3(1f, 2f, 1f), LAMP_HEAD = new Vector3(0.35f, 0.2f, 0.35f);
     const string LAMP_COLOR = "ffd59a";
 
+    // One skyline tile's mesh lists (vertices, normals, colours, two uv sets, triangles) and whether it is far.
     sealed class Tile
     {
         public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();

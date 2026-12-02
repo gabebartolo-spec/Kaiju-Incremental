@@ -10,6 +10,7 @@ namespace Kaiju.Game
 {
     public sealed class TitleClock
     {
+        // What a step's sound is: a gunshot, a far boom or a stomp.
         public enum Kind { Shot, Boom, Stomp }
 
         // One sound this step: what, its pitch scale and dB; a flash at a far spot (only once the city stands);
@@ -72,6 +73,7 @@ namespace Kaiju.Game
             boomWait = Math.Min(boomWait, S.Num.F(cfg["first_boom_s"]));
         }
 
+        // One frame: the backdrop (once the city stands), the stomp, a boom when its wait runs out, then the gunfire.
         public void Step(double dt)
         {
             events.Clear();
@@ -103,6 +105,8 @@ namespace Kaiju.Game
             }
         }
 
+        // A burst fires its shots gun_burst_gap_s apart (with jitter); between bursts, once `wait` runs out, the next
+        // burst of gun_burst shots begins.
         void Gun(double dt)
         {
             if (burst > 0)
@@ -123,6 +127,7 @@ namespace Kaiju.Game
             wait = Gap();
         }
 
+        // One gunshot event at a random pitch and dB; a flash at a far spot once the city stands.
         void Shoot()
         {
             Event e = new Event { kind = Kind.Shot, pitch = GUN_PITCH * rng.RandfRange(SHOT_PITCH_LOW, SHOT_PITCH_HIGH) };
@@ -182,12 +187,14 @@ namespace Kaiju.Game
             return new S.Vector3(x, y, farZ - flashRng.RandfRange(SPOT_BACK, S.Num.F(fires["depth"])));
         }
 
+        // The wait before the next burst, at random within gun_gap_s.
         double Gap()
         {
             S.GArray<S.Variant> gap = cfg["gun_gap_s"];
             return rng.RandfRange(S.Num.F(gap[0]), S.Num.F(gap[1]));
         }
 
+        // The wait before the next boom, at random within boom every_s.
         double BoomGap()
         {
             S.GArray<S.Variant> gap = ((S.GDict)cfg["boom"])["every_s"];

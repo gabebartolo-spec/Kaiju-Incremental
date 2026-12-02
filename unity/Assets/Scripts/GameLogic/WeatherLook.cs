@@ -34,6 +34,7 @@ namespace Kaiju.Game
         public double nearClear, nearFull, centreKeep, centreRadius, focusClear, focusFull;
     }
 
+    // The weather view's numbers: the layer, sky dulling, streak colour, rain layers and splashes this header lists.
     public static class WeatherLook
     {
         // weather_view.gd SPLASH_SIZE_SPREAD: the splash quad's scale range.

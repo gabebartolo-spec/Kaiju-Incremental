@@ -60,6 +60,7 @@ namespace Kaiju.Game
 
         // ---- clock --------------------------------------------------------------------------------------
 
+        // The clock's whole second: time left rounded up, never below 0.
         public static long Second(double timeLeft)
         {
             return (long)Math.Ceiling(Math.Max(0.0, timeLeft));
@@ -73,6 +74,7 @@ namespace Kaiju.Game
             return (s / 60).ToString(CultureInfo.InvariantCulture) + ":" + (s % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
+        // The clock turns urgent under `hurrySeconds` left; never in Endless.
         public static bool Hurry(double timeLeft, bool endless, double hurrySeconds)
         {
             return timeLeft < hurrySeconds && !endless;
@@ -93,11 +95,13 @@ namespace Kaiju.Game
             return shown + (target - shown) * (1.0 - Math.Exp(-rate * dt));
         }
 
+        // The rolled figure as shown: whole units, rounded down.
         public static string Biomass(double shown)
         {
             return ((long)Math.Floor(shown)).ToString(CultureInfo.InvariantCulture);
         }
 
+        // A gain of at least `popGain` makes the figure pop.
         public static bool Pops(double gain, double popGain)
         {
             return gain >= popGain;
@@ -117,11 +121,13 @@ namespace Kaiju.Game
             return abilityType == "lash" ? breathReadyIn : abilityReadyIn;
         }
 
+        // A ring's square side in px: its outer edge, outline and one pixel of slack on both sides.
         public static double RingSide(double radius, double width)
         {
             return 2.0 * (radius + width * 0.5 + RING_OUTLINE + 1.0);
         }
 
+        // Half the icon's size: ICON_SHARE of the ring's inner radius.
         public static double IconHalf(double radius, double width)
         {
             return (radius - width * 0.5) * ICON_SHARE;
@@ -135,21 +141,25 @@ namespace Kaiju.Game
 
         // ---- threat bar ---------------------------------------------------------------------------------
 
+        // Full segments: one under the level until the bar tops out, then all of them.
         public static long ThreatFilled(long level, long segments)
         {
             return level < segments ? level - 1 : segments;
         }
 
+        // How far the next segment fills (0 once the bar is full).
         public static double ThreatPartial(long level, long segments, double progress)
         {
             return level < segments ? progress : 0.0;
         }
 
+        // The bar shows its alert from level `alertFrom` up.
         public static bool ThreatAlert(long level, long alertFrom)
         {
             return level >= alertFrom;
         }
 
+        // One segment's width once the gaps between `segments` are taken out.
         public static double ThreatSegment(double width, double gap, long segments)
         {
             return (width - gap * (segments - 1)) / segments;
@@ -171,6 +181,7 @@ namespace Kaiju.Game
             return from + (to - from) * (u * u * ((BACK + 1.0) * u + BACK) + 1.0);
         }
 
+        // A straight tween from `from` to `to`, `t` of `seconds` in; `to` once the time is up or with no time.
         public static double Linear(double from, double to, double t, double seconds)
         {
             if (seconds <= 0.0 || t >= seconds) return to;
@@ -179,11 +190,13 @@ namespace Kaiju.Game
 
         // ---- hurt vignette ------------------------------------------------------------------------------
 
+        // How hurt the kaiju is, 0 (full health) to 1; 0 with no max.
         public static double Hurt(double hp, double maxHp)
         {
             return maxHp <= 0.0 ? 0.0 : Clamp01(1.0 - hp / maxHp);
         }
 
+        // The heartbeat plays while health is under `below` of the max.
         public static bool Beating(double hp, double maxHp, double below)
         {
             return maxHp > 0.0 && hp / maxHp < below;
@@ -197,6 +210,7 @@ namespace Kaiju.Game
             return strength * Smooth(1.0 - width, 1.0, edge);
         }
 
+        // The shader's smoothstep(a, b, x); a step at `a` when the edges meet or cross.
         static double Smooth(double a, double b, double x)
         {
             if (b <= a) return x < a ? 0.0 : 1.0;
@@ -280,6 +294,7 @@ namespace Kaiju.Game
             return (own || abilityType == "cone") && ready && !emerging;
         }
 
+        // The wedge's alpha: a slow pulse round AIM_BASE, times how far it has faded in (`shown`).
         public static double AimAlpha(double age, double shown)
         {
             return (AIM_BASE + AIM_PULSE * Math.Sin(age * Math.PI * 2.0 * AIM_PULSE_HZ)) * shown;

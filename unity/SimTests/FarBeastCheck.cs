@@ -14,6 +14,7 @@ static class FarBeastCheck
     const double SHORE = -400.0, SALT = 16, DT = 1.0 / 60.0, WALK_S = 20.0;
     static int failed, checks;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         failed = 0;

@@ -25,6 +25,7 @@ public static class CreationPaint
     static readonly Vector3Int[] NEIGHBOURS =
         { Vector3Int.left, Vector3Int.right, Vector3Int.up, Vector3Int.down, new Vector3Int(0, 0, -1), new Vector3Int(0, 0, 1) };
 
+    // A copy of `m` whose colours can be painted without touching `m` (the cells are shared).
     public static ModelColors.Model Copy(ModelColors.Model m) => new ModelColors.Model { xyz = m.xyz, rgb = (int[])m.rgb.Clone() };
 
     // A model as cell -> colour (and back), for the paints that cut or add cells.
@@ -36,6 +37,7 @@ public static class CreationPaint
         return cells;
     }
 
+    // Cells back to a model; `glow` marks the cells that are in `glowing`.
     public static ModelColors.Model Model(Dictionary<Vector3Int, int> cells, HashSet<Vector3Int> glowing, out bool[] glow)
     {
         var xyz = new S.PackedInt32Array();
@@ -55,8 +57,10 @@ public static class CreationPaint
         return new ModelColors.Model { xyz = xyz, rgb = rgb };
     }
 
+    // Colour `c` (0xRRGGBB) as hue, saturation and value, each 0..1.
     public static void Hsv(int c, out float h, out float s, out float v) => Color.RGBToHSV(Rgb(c), out h, out s, out v);
 
+    // Shorthands: a named lab colour, and config numbers as ints.
     static int Lab(string key) => Hex(S.Gd.Str(((S.GDict)CreationLab.Cfg()["colors"])[key]));
 
     static int I(S.Variant v) => (int)S.Num.I(v);
@@ -122,6 +126,7 @@ public static class CreationPaint
         }
     }
 
+    // True when `col` is saturated, bright and in the hue range that config `v` gives for serum.
     static bool Liquid(int col, S.GDict v)
     {
         Hsv(col, out float h, out float s, out float value);
@@ -141,6 +146,7 @@ public static class CreationPaint
     // slot: which of the rack's three vials a cell belongs to (0 = the left vial seen from the front).
     static int Slot(Vector3Int cell, S.GDict v) => cell.x > I(v["split_hi"]) ? 0 : cell.x >= I(v["split_lo"]) ? 1 : 2;
 
+    // The titan whose slot holds vial `vial`, or -1.
     static int TitanIn(int vial, S.GArray<S.Variant> slots)
     {
         for (int i = 0; i < slots.Size(); i++)
@@ -165,8 +171,10 @@ public static class CreationPaint
         return Take(can, glowing, _ => true);
     }
 
+    // The cell at index `i` of a flat x, y, z array.
     static Vector3Int Cell(int[] raw, int i) => new Vector3Int(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]);
 
+    // 0xRRGGBB helpers: the channels, packing them back, parsing a hex string and converting to a Color.
     public static int R(int c) => (c >> RED) & MASK;
     public static int G(int c) => (c >> GREEN) & MASK;
     public static int B(int c) => c & MASK;
@@ -174,6 +182,7 @@ public static class CreationPaint
     public static int Hex(string s) => Convert.ToInt32(s.Substring(0, HEX_DIGITS), HEX);
     public static Color Rgb(int c) => new Color(R(c) / BYTE, G(c) / BYTE, B(c) / BYTE, 1f);
 
+    // The colour's Rec. 709 luma, 0..1.
     static float Luma(int c) => (LUMA_R * R(c) + LUMA_G * G(c) + LUMA_B * B(c)) / BYTE;
 
     // creation_set.gd despeckle, in place.
@@ -205,6 +214,7 @@ public static class CreationPaint
         foreach ((int index, int rgb) in fixes) m.rgb[index] = rgb;
     }
 
+    // The rounded mean of `n` values summing to `sum`.
     static int Avg(int sum, int n) => Mathf.RoundToInt(sum / (float)n);
 
     // creation_set.gd paint(monitors, screen_color), in place; returns which cells glow.
@@ -225,6 +235,7 @@ public static class CreationPaint
         return glow;
     }
 
+    // True when `v` lies in any of the [lo, hi] pairs of `raw`.
     static bool Within(int v, S.Variant raw)
     {
         foreach (S.Variant r in (S.GArray<S.Variant>)raw)

@@ -113,6 +113,7 @@ public static class PauseMenu
         }, dim != null ? dim.gameObject : null);
     }
 
+    // A button named `name`, BUTTON_HEIGHT tall; the layout sets its width.
     static KitButton MenuButton(Transform parent, string text, Color fill, Action onPress, string name)
     {
         KitButton b = UiKit.Button(parent, text, onPress, UiKit.SIZE_HEAD, fill);

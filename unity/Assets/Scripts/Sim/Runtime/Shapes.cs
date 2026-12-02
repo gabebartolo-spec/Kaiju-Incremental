@@ -20,9 +20,11 @@ namespace Kaiju.Sim
         public override int GetHashCode() => position.GetHashCode() * 397 ^ size.GetHashCode();
         public override string ToString() => $"[P: {position}, S: {size}]";
 
+        // GetArea through Encloses: Godot's Rect2 methods, in 32-bit floats.
         public double GetArea() => size.X * size.Y;
         public Vector2 GetCenter() => position + size * 0.5f;
         public bool HasArea() => size.X > 0f && size.Y > 0f;
+        // Overlap with area; with `includeBorders`, touching edges count too.
         public bool Intersects(Rect2 r, bool includeBorders = false)
         {
             if (includeBorders)
@@ -50,6 +52,7 @@ namespace Kaiju.Sim
             Vector2 at = r.position.Min(position);
             return new Rect2(at, (r.position + r.size).Max(position + size) - at);
         }
+        // The start edges are inside, the end edges outside.
         public bool HasPoint(Vector2 p)
         {
             if (p.X < position.X || p.Y < position.Y) return false;
@@ -88,6 +91,7 @@ namespace Kaiju.Sim
         }
     }
 
+    // Godot's Rect2i; its methods match Rect2's, in integers (GetCenter rounds toward zero).
     public struct Rect2i : IEquatable<Rect2i>
     {
         public Vector2i position, size;
@@ -140,12 +144,14 @@ namespace Kaiju.Sim
         }
     }
 
+    // Godot's AABB: a box from `position` spanning `size`.
     public struct AABB
     {
         public Vector3 position, size;
         public AABB(Vector3 position, Vector3 size) { this.position = position; this.size = size; }
         public Vector3 end { get => position + size; set => size = value - position; }
 
+        // Unlike Rect2's, both the start and the end faces count as inside.
         public bool HasPoint(Vector3 p)
         {
             if (p.X < position.X || p.Y < position.Y || p.Z < position.Z) return false;
@@ -167,6 +173,7 @@ namespace Kaiju.Sim
         }
     }
 
+    // Godot's Quaternion, only as far as building a Basis from the shortest arc.
     public struct Quaternion
     {
         internal float X, Y, Z, W;
@@ -194,6 +201,7 @@ namespace Kaiju.Sim
         }
     }
 
+    // Godot's Basis, stored as rows, in 32-bit floats.
     public struct Basis
     {
         // rows[i][j], as in Godot.
@@ -205,6 +213,7 @@ namespace Kaiju.Sim
         // GDScript's Basis() is the identity; C#'s default(Basis) is not, so sim code must use this.
         public static Basis Make() => IDENTITY;
 
+        // Basis(axis, angle): a turn of `angle` radians round `axis`, which must already be unit length.
         public Basis(Vector3 axis, double angle)
         {
             float a = (float)angle;
@@ -221,6 +230,7 @@ namespace Kaiju.Sim
             R0 = new Vector3(m00, m01, m02); R1 = new Vector3(m10, m11, m12); R2 = new Vector3(m20, m21, m22);
         }
 
+        // Basis(quaternion), scaled by 2 / |q| squared so a non-unit `q` still gives a rotation.
         public Basis(Quaternion q)
         {
             float d = (float)((float)((float)((float)(q.X * q.X) + (float)(q.Y * q.Y)) + (float)(q.Z * q.Z)) + (float)(q.W * q.W)), s = (float)(2f / d);
@@ -243,6 +253,7 @@ namespace Kaiju.Sim
         public static Vector3 operator *(Basis a, Vector3 v) =>
             new Vector3((float)a.R0.Dot(v), (float)a.R1.Dot(v), (float)a.R2.Dot(v));
 
+        // Gram-Schmidt on the columns: x normalized, then y and z made square to the ones before.
         public Basis Orthonormalized()
         {
             Vector3 x = Col(0).Normalized(), y = Col(1), z = Col(2);
@@ -252,6 +263,7 @@ namespace Kaiju.Sim
         }
     }
 
+    // Godot's Transform3D: a Basis then the origin. A box is transformed to the box that holds it.
     public struct Transform3D
     {
         public Basis basis;
@@ -283,6 +295,7 @@ namespace Kaiju.Sim
         }
     }
 
+    // Godot's Color, 32-bit channels 0..1.
     public struct Color
     {
         float _r, _g, _b, _a;
@@ -302,8 +315,10 @@ namespace Kaiju.Sim
         static int Hex(string s, int at) => Convert.ToInt32(s.Substring(at, 2), 16);
     }
 
+    // Godot's Geometry2D: the segment and polygon tests the sim uses.
     public static class Geometry2D
     {
+        // The point of segment a-b nearest `p`; `a` for a segment of no length.
         public static Vector2 GetClosestPointToSegment(Vector2 p, Vector2 a, Vector2 b)
         {
             Vector2 at = p - a, n = b - a;
@@ -315,6 +330,8 @@ namespace Kaiju.Sim
             return a + n * d;
         }
 
+        // segment_intersects_segment: false for parallel or missing segments, else the crossing point on A;
+        // a touch within CMP_EPSILON of B's line counts.
         static bool Crosses(Vector2 fromA, Vector2 toA, Vector2 fromB, Vector2 toB, out Vector2 result)
         {
             result = default;
@@ -337,6 +354,7 @@ namespace Kaiju.Sim
         public static Variant SegmentIntersectsSegment(Vector2 fromA, Vector2 toA, Vector2 fromB, Vector2 toB) =>
             Crosses(fromA, toA, fromB, toB, out Vector2 at) ? at : default(Variant);
 
+        // Even-odd count of edge crossings on a ray to a far corner; a point on an edge is inside.
         public static bool IsPointInPolygon(Vector2 p, PackedVector2Array polygon)
         {
             int c = (int)polygon.Size();

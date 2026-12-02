@@ -101,6 +101,7 @@ public sealed partial class Croc
 
     Vector3 RestHead(int bone) => bind[bone].inverse.GetColumn(3);
 
+    // The bone's rest cube furthest from its head; the head itself when it carries none.
     Vector3 FarCell(int bone)
     {
         Vector3 head = RestHead(bone), far = head;

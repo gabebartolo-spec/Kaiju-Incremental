@@ -18,6 +18,8 @@ static unsafe class SliceDigests
     // CellMesher.REGION
     const int REGION = 16;
 
+    // digests.json: for the block's DIGEST_BUILDINGS tallest buildings (ties by index), one row per carve step,
+    // all from one RNG seeded DIGEST_SEED so the carve spheres are the same every run.
     public static GDict Of(List<SliceBuilding> built)
     {
         var order = new List<int>();
@@ -38,12 +40,15 @@ static unsafe class SliceDigests
     // Vector3.snappedf: 32-bit parts snapped in 32-bit floats.
     static float Snap32(float v, float step) => MathF.Floor(v / step + 0.5f) * step;
 
+    // c snapped to step per part, in 32-bit floats as Godot's Vector3.snappedf.
     static Vector3 Snapped(Vector3 c, double step)
     {
         float s = (float)step;
         return new Vector3(Snap32((float)c.x, s), Snap32((float)c.y, s), Snap32((float)c.z, s));
     }
 
+    // The carve spheres for one building: RANDOM_CARVES random centres and radii (4 to 24 cells), then a
+    // CUT_STEPS x CUT_STEPS grid of cuts at a quarter of its height; every value snapped to CENTRE_SNAP.
     static List<(Vector3, double)> Spheres(Vector3i dims, RandomNumberGenerator rng)
     {
         var o = new List<(Vector3, double)>();
@@ -68,6 +73,9 @@ static unsafe class SliceDigests
         return o;
     }
 
+    // Carves each sphere into a copy of the building's grid with kaiju_core.dll and records, per step, the
+    // sphere, the cells removed, SHA-256s of the cells, labels, islands and meshes, the part count, island sizes
+    // and tips; the islands are then cleared, as the game's settle drops them.
     static GDict Building(int n, SliceBuilding one, RandomNumberGenerator rng)
     {
         Vector3i dims = one.dims;
@@ -145,6 +153,7 @@ static unsafe class SliceDigests
         return VoxelTopple.ScanLevels(mass, sx, sz, box, count, dims.y, one.grid.offset, one.grid.res);
     }
 
+    // The tips as digest rows: part label, level, direction (x, z) and pivot.
     static GArray<Variant> TipRows(GArray<GDict> tips)
     {
         var rows = new GArray<Variant>();
@@ -214,6 +223,7 @@ static unsafe class SliceDigests
         step["mesh_sha"] = Hex(sha.GetHashAndReset());
     }
 
+    // The first n ints of a as raw bytes, in the machine's byte order.
     static byte[] Ints(int[] a, int n)
     {
         var o = new byte[n * 4];
@@ -221,7 +231,9 @@ static unsafe class SliceDigests
         return o;
     }
 
+    // Lower-case hex SHA-256 of the first n bytes.
     static string Sha(byte[] data, int n) => Hex(SHA256.HashData(new ReadOnlySpan<byte>(data, 0, n)));
 
+    // Lower-case hex of the bytes.
     static string Hex(byte[] h) => Convert.ToHexString(h).ToLowerInvariant();
 }

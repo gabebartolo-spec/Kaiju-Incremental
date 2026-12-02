@@ -26,12 +26,14 @@ public struct UiPen
         top = area.yMax;
     }
 
+    // Adds vertex `p` (box space, y down) in colour `c` and returns its index.
     int Vert(Vector2 p, Color c)
     {
         vh.AddVert(new Vector3(left + p.x, top - p.y, 0f), c, Vector4.zero);
         return vh.currentVertCount - 1;
     }
 
+    // A filled rectangle; nothing when it has no area.
     public void Box(Rect r, Color c)
     {
         if (r.width <= 0f || r.height <= 0f) return;
@@ -70,6 +72,7 @@ public struct UiPen
         for (int i = 0; i < rim.Count; i++) vh.AddTriangle(a, a + 1 + i, a + 1 + (i + 1) % rim.Count);
     }
 
+    // A line `width` thick from `from` to `to`; nothing when the ends meet.
     public void Line(Vector2 from, Vector2 to, Color c, float width)
     {
         Vector2 along = to - from;
@@ -92,6 +95,7 @@ public struct UiPen
         }
     }
 
+    // A filled circle of `steps` segments.
     public void Circle(Vector2 middle, float radius, Color c, int steps = CIRCLE_STEPS)
     {
         int a = Vert(middle, c);
@@ -146,6 +150,7 @@ public struct UiPen
         Side(new Rect(rect.xMax - width, rect.yMin, width, rect.height), c, width, dashed);
     }
 
+    // One side of a frame, solid or in dashes of DASH.
     void Side(Rect side, Color c, float width, bool dashed)
     {
         if (!dashed)

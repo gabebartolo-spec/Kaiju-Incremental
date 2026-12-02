@@ -14,8 +14,10 @@ namespace Kaiju.Game
         // What a half-written file is called until it replaces the real one.
         const string TempSuffix = ".tmp";
 
+        // The full path of `name` under Root.
         public static string Path(string name) => System.IO.Path.Combine(Root, name);
 
+        // True when `name` is a file under Root.
         public static bool Exists(string name) => File.Exists(Path(name));
 
         // "" when the file is missing or cannot be read.
@@ -64,6 +66,7 @@ namespace Kaiju.Game
             }
         }
 
+        // Deletes `name` if it is there; a file that cannot be deleted is left as it is, without an error.
         public static void Delete(string name)
         {
             try

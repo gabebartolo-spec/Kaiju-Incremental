@@ -13,6 +13,7 @@ namespace Kaiju.Game
     // One thing for the screen's audio to do: play a one-shot, start a loop, or stop a sound.
     public struct CreationSound
     {
+        // Play a one-shot, start a loop, or stop a sound by id.
         public enum Kind { Play, Loop, Stop }
 
         public Kind What;
@@ -21,6 +22,7 @@ namespace Kaiju.Game
         public double From, Len;
     }
 
+    // One run of the lab, step by step (see the file header); the screen reads its public fields each tick.
     public sealed class CreationSteps
     {
         public CreationStep Step = CreationStep.Rack;
@@ -67,6 +69,7 @@ namespace Kaiju.Game
             }
         }
 
+        // Stores how many ticks a step lasts: tuning seconds times 60, rounded, at least 1.
         void Time(GDict timing, CreationStep step, string key)
         {
             ticks[step] = Math.Max(1, CreationLab.Round(Num.F(timing[key]) * CreationLab.TICKS_PER_SECOND));
@@ -99,6 +102,8 @@ namespace Kaiju.Game
             Begin(CreationStep.Inject);
         }
 
+        // Enters a step: resets its tick count and phase, and queues its sounds (the strike and the crackle loop at
+        // the takeover, the dive at the zoom, a stop for every held loop and one-shot at the black).
         void Begin(CreationStep next)
         {
             Step = next;
@@ -158,6 +163,8 @@ namespace Kaiju.Game
             if (tick >= length) Advance();
         }
 
+        // Leaves a timed step for the next: Place to Dish, Inject to Takeover, Takeover to Zoom, Zoom to Black (full
+        // black, the cracks queued), Black to Done (the picked titan's species set).
         void Advance()
         {
             switch (Step)
@@ -216,6 +223,7 @@ namespace Kaiju.Game
             Play(overload);
         }
 
+        // Records the cue and queues it for the screen, as a loop or a one-shot.
         void Play(string sound, bool loop = false)
         {
             Cues.Add(sound);

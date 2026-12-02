@@ -100,6 +100,7 @@ namespace Kaiju.Game
             return o;
         }
 
+        // A node's box for its kind (the "stat" box when the kind has none), taller by ultimate_extra for an ultimate.
         static Vector2 SizeOf(GDict layout, string kind, bool ultimate)
         {
             GDict nodes = layout["node"];
@@ -109,6 +110,8 @@ namespace Kaiju.Game
             return size;
         }
 
+        // Spaces `ids` evenly round a ring of `radius`: the centre ring in link order from the top, an outer ring in
+        // its parents' order, turned to sit best against them.
         void PlaceRing(UpgradeTree tree, List<string> ids, double radius, bool centre)
         {
             if (ids.Count == 0) return;
@@ -136,6 +139,7 @@ namespace Kaiju.Game
             return o;
         }
 
+        // Adds `id`, then, depth first, each child whose parents in this ring are all already added.
         static void Visit(UpgradeTree tree, string id, List<string> ids, List<string> o)
         {
             if (o.Contains(id)) return;
@@ -147,6 +151,7 @@ namespace Kaiju.Game
             }
         }
 
+        // The nodes `id` requires that sit in this ring.
         static List<string> InnerParents(UpgradeTree tree, string id, List<string> ids)
         {
             var o = new List<string>();
@@ -202,6 +207,7 @@ namespace Kaiju.Game
             return sum.Length() < 0.0001 ? -Gd.PI / 2.0 : sum.Angle();
         }
 
+        // The bounds: the union of every placed node's box.
         void Measure()
         {
             bool first = true;

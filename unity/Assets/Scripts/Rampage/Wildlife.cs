@@ -16,6 +16,7 @@ public sealed partial class Wildlife
     const double FLEE_TURN = 0.5;       // radians either side of straight away
     const double FLEE_STILL = 0.01, MOVED = 0.001, TILT = 0.5;
 
+    // One bird: its home circle, its seat (a pigeon), motion, fright time, flap phase and pose.
     public sealed class Bird
     {
         // Home: where it circles (centre, radius, height, angle, spin) and, a pigeon, the seat it starts on.
@@ -28,6 +29,7 @@ public sealed partial class Wildlife
         public S.Vector3 x, y, z;
     }
 
+    // The birds of one kind ("gull" or "pigeon").
     public sealed class Flock
     {
         public string kind;
@@ -99,6 +101,7 @@ public sealed partial class Wildlife
             }
     }
 
+    // Gull flocks circling off the coast, alternate flocks turning opposite ways.
     void BuildGulls()
     {
         S.GDict g = cfg["gull"];
@@ -122,6 +125,7 @@ public sealed partial class Wildlife
         AddFlock(flock);
     }
 
+    // Pigeon flocks perched on random tall roofs, each with a circle to wheel round above it.
     void BuildPigeons()
     {
         S.GDict p = cfg["pigeon"];
@@ -162,12 +166,14 @@ public sealed partial class Wildlife
         return bird;
     }
 
+    // Adds a flock and gives its birds their first pose.
     void AddFlock(Flock flock)
     {
         flocks.Add(flock);
         MoveFlock(flock, 0.0);
     }
 
+    // Moves each bird (fleeing, circling home or sitting) and turns it to face where it went.
     void MoveFlock(Flock flock, double delta)
     {
         double settle = S.Num.F(cfg["settle"]);
@@ -211,6 +217,7 @@ public sealed partial class Wildlife
         bird.z = z;
     }
 
+    // The bird's spot on its home circle now.
     static S.Vector3 Circle(Bird bird) =>
         new S.Vector3(bird.centre.x + Math.Cos(bird.angle) * bird.radius, bird.height, bird.centre.z + Math.Sin(bird.angle) * bird.radius);
 

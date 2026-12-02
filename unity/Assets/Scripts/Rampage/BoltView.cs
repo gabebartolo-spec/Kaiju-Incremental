@@ -13,6 +13,7 @@ public static class BoltShape
     // may land, and how far it may wander from its slot.
     const float APEX_FREE = 1.5f, EDGE_MARGIN = 0.97f, FAN_NEAR = 0.5f, FAN_FAR = 0.97f, SLOT_WANDER = 0.8f;
 
+    // The stream's next float, 0..1.
     static float R(S.RandomNumberGenerator rng) => (float)rng.Randf();
 
     // (right, up, t): sideways offsets are in lengths of the line, so one shape fits any span.
@@ -39,6 +40,7 @@ public static class BoltShape
         return pts;
     }
 
+    // Fits a (right, up, t) shape between `a` and `b` in world space; a zero-length span gives just `a`.
     public static List<Vector3> Place(List<Vector3> shape, Vector3 a, Vector3 b)
     {
         Vector3 axis = b - a;
@@ -59,6 +61,7 @@ public static class BoltShape
         return line;
     }
 
+    // The point `t` (0..1) of the way along a line's points.
     public static Vector3 AtT(List<Vector3> line, float t)
     {
         if (line.Count < 2) return line.Count == 1 ? line[0] : Vector3.zero;
@@ -138,12 +141,14 @@ public sealed class BoltView
     readonly List<int> tris = new List<int>();
     bool shown;
 
+    // A hex colour (no "#") as a linear Vector4.
     static Vector4 Hex(S.Variant v)
     {
         ColorUtility.TryParseHtmlString("#" + S.Gd.Str(v), out Color c);
         return c.linear;
     }
 
+    // Config number `key` as a float.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
     // width: full width in world units; minPx: the least width on screen at 1080p. cfg: tuning fx.bolt.
@@ -170,6 +175,7 @@ public sealed class BoltView
         block.SetFloat("_BoltSoft", soft);
     }
 
+    // Hide stops the bolt drawing; SetLevel sets its brightness level.
     public void Hide() => shown = false;
 
     public void SetLevel(float level) => block.SetFloat("_BoltLevel", level);
@@ -228,6 +234,7 @@ public sealed class BoltView
         mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f);
     }
 
+    // Draws the bolt this frame while it is shown.
     public void Draw()
     {
         if (shown) Graphics.DrawMesh(mesh, Matrix4x4.identity, mat, 0, null, 0, block, ShadowCastingMode.Off, false);

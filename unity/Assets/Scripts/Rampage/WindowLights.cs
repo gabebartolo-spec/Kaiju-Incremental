@@ -21,11 +21,13 @@ public static class WindowLights
 
     [ThreadStatic] static byte[] box;
 
+    // The building's lit window cells, lit shopfront cells, and slab cells outside its footprint.
     public sealed class Result
     {
         public readonly List<Vector3i> lit = new List<Vector3i>(), shopLit = new List<Vector3i>(), hiddenSlab = new List<Vector3i>();
     }
 
+    // One building being laid: its numbers and the byte box of cell keys, MARGIN cells of room round the footprint.
     sealed class Lay
     {
         public RampageSim.Building b;
@@ -35,6 +37,7 @@ public static class WindowLights
         public int nx, ny, nz;
         public byte[] cells;
 
+        // Sets one cell's key; throws when the cell falls outside the box.
         public void Put(long x, long y, long z, byte key)
         {
             long ix = x + MARGIN, iz = z + MARGIN;
@@ -43,8 +46,10 @@ public static class WindowLights
             cells[ix + iz * nx + y * nx * nz] = key;
         }
 
+        // One cell's key.
         public byte Get(long x, long y, long z) => cells[(x + MARGIN) + (z + MARGIN) * nx + y * nx * nz];
 
+        // Sets every cell between corners `a` and `c` (inclusive).
         public void Box(Vector3i a, Vector3i c, byte key)
         {
             for (long x = Math.Min(a.x, c.x); x <= Math.Max(a.x, c.x); x++)
@@ -53,6 +58,7 @@ public static class WindowLights
                         Put(x, y, z, key);
         }
 
+        // Sets the cell `layer` cells in from face `side` (negative: out from it), `p` along it, at height `y`.
         public void At(Vector2i side, long p, long y, long layer, byte key)
         {
             if (side.x < 0) Put(layer, y, p, key);
@@ -61,9 +67,11 @@ public static class WindowLights
             else Put(p, y, d - 1 - layer, key);
         }
 
+        // BuildingLayout's roll for this building and cell, 0 to `mod` - 1.
         public long Roll(Vector3i cell, long mod) => BuildingLayout.RollFor(b, cell, mod);
     }
 
+    // Lays building `b` at resolution `res` as BuildingLayout does and returns its lit and slab cells.
     public static Result Read(RampageSim.Building b, long res, GDict party, double litChance)
     {
         Lay l = Open(b, res, party, litChance);
@@ -89,6 +97,7 @@ public static class WindowLights
         return l;
     }
 
+    // Gathers the box's lit, shop-lit and outside slab cells, in building coordinates.
     static Result Collect(Lay l)
     {
         var result = new Result();
@@ -106,6 +115,7 @@ public static class WindowLights
         return result;
     }
 
+    // Lays cells another layout made: "slab" as SLAB, anything else as OTHER.
     static void Apply(Lay l, GDict laid)
     {
         foreach (Vector3i cell in laid) l.Put(cell.x, cell.y, cell.z, Gd.Str(laid[cell]) == "slab" ? SLAB : OTHER);
@@ -133,6 +143,7 @@ public static class WindowLights
             }
     }
 
+    // LIT (SHOP_LIT for a shopfront) when this window's roll comes under litChance, else OTHER.
     static byte LitOr(Lay l, bool shop, Vector2i side, long p, long y)
     {
         if (l.litChance > 0.0)
@@ -143,6 +154,7 @@ public static class WindowLights
         return OTHER;
     }
 
+    // Fills a face cell's spec: the wall plane, the recessed key, and the two layers proud of the wall.
     static void Spec(int[] s, int plane, int recessed, int proud, int further)
     {
         s[0] = plane;
@@ -151,6 +163,7 @@ public static class WindowLights
         s[3] = further;
     }
 
+    // The ground floor's spec: solid top rows and piers, recessed shopfront cells between.
     static void Ground(Lay l, long y, long p, int[] s)
     {
         if (y == l.res - 1) Spec(s, OTHER, 0, OTHER, OTHER);
@@ -159,6 +172,7 @@ public static class WindowLights
         else Spec(s, RECESS, SHOP, EMPTY, EMPTY);
     }
 
+    // An upper floor's spec, by the building's archetype.
     static void Upper(Lay l, long y, long p, int[] s)
     {
         long r = y % l.res, q = p % l.res;
@@ -173,6 +187,7 @@ public static class WindowLights
         else Stone(r, q, topRow || (r == 0 && Gd.Floori(Gd.Float(y) / l.res) % 5 == 0), topRow, s);
     }
 
+    // An office floor's spec: solid bands round recessed windows, a proud row on the top rows.
     static void Office(long r, long q, bool topRow, int[] s)
     {
         if (r <= 1) Spec(s, OTHER, 0, EMPTY, EMPTY);
@@ -181,6 +196,7 @@ public static class WindowLights
         else Spec(s, RECESS, OTHER, EMPTY, EMPTY);
     }
 
+    // A brick floor's spec: recessed punched windows, proud rows, and a balcony slab every other floor.
     static void Brick(long r, long q, long floorN, int[] s)
     {
         bool balcony = floorN % 2 == 0 && In(q, 1, 6), punched = In(q, 2, 5);
@@ -191,6 +207,7 @@ public static class WindowLights
         else Spec(s, OTHER, 0, EMPTY, EMPTY);
     }
 
+    // A stone floor's spec: proud courses and piers, recessed windows, proud rows above and below them.
     static void Stone(long r, long q, bool course, bool topRow, int[] s)
     {
         if (course) Spec(s, OTHER, 0, OTHER, topRow ? OTHER : EMPTY);
@@ -201,8 +218,10 @@ public static class WindowLights
         else Spec(s, OTHER, 0, EMPTY, EMPTY);
     }
 
+    // True when `v` lies in lo..hi, inclusive.
     static bool In(long v, long lo, long hi) => v >= lo && v <= hi;
 
+    // True when this curtain-wall panel's roll comes under litChance.
     static bool LitPanel(Lay l, long p, long y)
     {
         if (l.litChance <= 0.0) return false;
@@ -210,6 +229,7 @@ public static class WindowLights
         return l.Roll(panel, 1000) < l.litChance * 1000.0;
     }
 
+    // Fills each floor's empty cells inside the walls with slab, and closes the roof.
     static void Slabs(Lay l)
     {
         for (long floorY = 0; floorY < l.h; floorY += l.res)
@@ -221,6 +241,7 @@ public static class WindowLights
                 l.Put(x, l.h - 1, z, OTHER);
     }
 
+    // The roof: parapet, a stair hut on a big enough roof, the archetype's roof parts, then small posts by roll.
     static void Roof(Lay l)
     {
         long top = l.h;
@@ -247,6 +268,7 @@ public static class WindowLights
         }
     }
 
+    // A two-cell wall round the roof's edge.
     static void Parapet(Lay l, long top)
     {
         for (long x = 0; x < l.w; x++)
@@ -254,6 +276,7 @@ public static class WindowLights
                 if (x == 0 || z == 0 || x == l.w - 1 || z == l.d - 1) l.Box(new Vector3i(x, top, z), new Vector3i(x, top + 1, z), OTHER);
     }
 
+    // An office roof's AC units, placed by roll.
     static void AcUnits(Lay l, long top)
     {
         for (long i = 0; i < Gd.Clampi(l.b.w, 1, 4); i++)
@@ -265,6 +288,7 @@ public static class WindowLights
         }
     }
 
+    // Three stepped tiers inset from the roof's edge.
     static void SteppedRoof(Lay l, long top)
     {
         for (long step = 0; step < 3; step++)
@@ -273,6 +297,7 @@ public static class WindowLights
                     l.Box(new Vector3i(x, top + step * 2, z), new Vector3i(x, top + step * 2 + 1, z), OTHER);
     }
 
+    // A glass tower's mast, ringed and capped, from tier 2 up.
     static void Mast(Lay l, long top)
     {
         if (l.b.tier < 2) return;
@@ -298,6 +323,7 @@ public static class WindowLights
         for (long y = l.res + 2; y < Gd.Mini(l.h - 6, l.res * 5); y++) SignRow(l, at, along, y);
     }
 
+    // One row of the sign, two to three cells out from the face; on an office, joined to it once a floor.
     static void SignRow(Lay l, Vector2i side, long along, long y)
     {
         for (long a = 0; a < 4; a++)

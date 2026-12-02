@@ -19,6 +19,11 @@ static class Program
     const double RADIUS = 62.0;
     const int MAX_BUILDINGS = 36;
 
+    // Parses --out=, --croc= and --rest= (an unknown argument is ignored). --rest= only dumps rest poses and returns.
+    // Otherwise it needs kaiju_core.dll (returns 1 without it) and writes to --out= (default
+    // unity/Assets/StreamingAssets/slice): buildings.bin ("KSB1", the count, then each picked building),
+    // slice.json, digests.json and the far beast's files, plus the croc's stages when --croc= is given. Returns 1
+    // with the reason on stderr when the beast or the croc export fails, else 0.
     static int Main(string[] args)
     {
         string outDir = "", croc = "", rest = "";
@@ -98,6 +103,7 @@ static class Program
         return table[stage - 1];
     }
 
+    // True for a building PickBlock may take: no landmark, model or hazard, not a span, and standing on base 0.
     static bool Plain(RampageSim.Building b) =>
         b.landmark == "" && b.model == "" && b.hazard == "" && !b.IsSpan() && Gd.IsZeroApprox((double)b.@base);
 
@@ -143,6 +149,8 @@ static class Program
         return near.GetRange(0, Math.Min(MAX_BUILDINGS, near.Count));
     }
 
+    // slice.json: the look, camera and destruction tuning, the time of day, the body scale, the model height, the
+    // window palette (colour and weight end per entry), its gain and on flag, and each building's meta row.
     static GDict SliceJson(RampageSim sim, GArray<Variant> meta)
     {
         var windows = new GArray<Variant>();
@@ -172,9 +180,12 @@ static class Program
         };
     }
 
+    // Writes data as Godot's JSON.stringify would, UTF-8 without a BOM.
     static void WriteJson(string dir, string file, GDict data) =>
         File.WriteAllBytes(Path.Combine(dir, file), new UTF8Encoding(false).GetBytes(GodotJson.Stringify(data)));
 
+    // The first folder up from the build output that holds unity/ProjectSettings; throws InvalidOperationException
+    // when there is none.
     static string RepoRoot()
     {
         string dir = AppContext.BaseDirectory;

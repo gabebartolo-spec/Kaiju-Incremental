@@ -14,12 +14,14 @@ namespace Kaiju.Game
         readonly List<string> keys = new List<string>();
         double sizePitch = 1.0;
 
+        // Shades the sounds of `table` with rng, which should be the "sfx" stream's generator (Seeds), never the sim's.
         public AudioShade(AudioTable table, RandomNumberGenerator rng)
         {
             this.table = table;
             this.rng = rng;
         }
 
+        // Ages every sound's time since its last play by delta seconds.
         public void Advance(double delta)
         {
             keys.Clear();
@@ -53,6 +55,8 @@ namespace Kaiju.Game
             return rng.RandfRange(-amount, amount);
         }
 
+        // The pitch to play `sound` at: basePitch times its row's pitch (1 without a row), times the size pitch for
+        // footsteps and stomps, times one roll of +-pitch_jitter (the row's, else tuning "sfx" pitch_jitter).
         public double Pitched(string sound, double basePitch)
         {
             AudioRow row = table.Get(sound);

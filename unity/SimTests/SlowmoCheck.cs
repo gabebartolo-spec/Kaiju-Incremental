@@ -26,6 +26,7 @@ static class SlowmoCheck
 
     static int failed, checks;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         failed = 0;
@@ -175,6 +176,7 @@ static class SlowmoCheck
         Console.WriteLine($"  slowmo on/off: {END_STEP} steps each; on {on.frames} frames ({on.frames * FRAME:F2} s), off {off.frames} frames ({off.frames * FRAME:F2} s), slowest {on.slowest}, slowed {on.slowedWithin} frame(s) after the fall");
     }
 
+    // What one played rampage showed: steps, frames, how slow it got and when, and the run's digest and trace.
     sealed class Play
     {
         public int steps, frames, slowedWithin = -1;

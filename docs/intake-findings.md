@@ -20,6 +20,7 @@ until triaged.
 | F-008 | `docs/DESIGN.md` gives Death Blast costs 2,540 / 8,128 / 17,780; the croc pays 120 / 4,633 / 9,560 | Low | docs | open | intake:existing-docs |
 | F-009 | `docs/DESIGN.md` says a rampage lasts 60 s; with no timer nodes the croc's lasts 40 s | Low | docs | open | intake:existing-docs |
 | F-010 | `docs/DESIGN.md` says the default graphics preset is Medium; below 2160 px tall the default is High | Low | docs | open | intake:existing-docs |
+| F-011 | C# comments name Godot sources that don't exist at those paths: `army_view.gd`, `sim/game/dash.gd`, `sim/game/momentum.gd` | Low | code comments | open | intake:document-codebase |
 
 ## Open questions
 
@@ -130,6 +131,16 @@ until triaged.
 - **Recommendation:** The owner decides which is right and corrects the other.
 - **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
 - **Tests:** none yet; intake:testing-features can pin `GraphicsLevel` for a 1080-px and a 2160-px screen
+
+### F-011 C# comments cite Godot sources that don't exist at those paths
+- **Severity:** Low (code comments). Row: Low, drift; no adjustment
+- **Status:** open; the four comments were corrected in intake:document-codebase, the finding stays for the owner to close
+- **Location:** `unity/Assets/Scripts/Game/Audio/RampageAudio.cs::RampageAudio` (header) and `::RampageAudio.Tank`, `unity/Assets/Scripts/Rampage/LeapFrames.cs::LeapFrames`, `unity/Assets/Scripts/Rampage/LeapView.cs`, `unity/Assets/Scripts/Rampage/SlamView.cs`
+- **What:** `RampageAudio.cs` named `army_view.gd` as the source of its tank cue, in the file header and above `Tank`. No file of that name exists or was ever committed (`git log --all -- '*army_view.gd'` is empty). The cue's real source is `scenes/tank_fx.gd::fire_shell`: `tank_fire` at the muzzle, then after `army.shell_flight` either `deflect` (armour) or `shell_hit`. `LeapFrames.cs` and `LeapView.cs` named `sim/game/dash.gd` and `SlamView.cs` named `sim/game/momentum.gd`; the files are `sim/dash.gd` and `sim/momentum.gd`. Their generated C# twins are `unity/Assets/Scripts/Sim/Game/Dash.cs` and `Momentum.cs`.
+- **Impact:** A reader porting or checking these files against Godot opens a file that isn't there. No behavior is affected.
+- **Recommendation:** Done in place, with the same line count. A lint that resolves every `*.gd` path named in a C# comment would catch the next one.
+- **Surfaced in:** the comments themselves (`grep -rn F-011 unity/`)
+- **Tests:** none: comment text, nothing to run; evidence: `git grep -n "F-011" -- unity` and `git ls-files sim/dash.gd sim/momentum.gd scenes/tank_fx.gd`
 
 ## Test coverage
 

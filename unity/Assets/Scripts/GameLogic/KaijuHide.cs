@@ -24,6 +24,7 @@ namespace Kaiju.Game
     {
         public N.Vector3 x, y, z, origin;
 
+        // `v` in the part's own frame to world.
         public N.Vector3 Apply(N.Vector3 v) => origin + x * v.X + y * v.Y + z * v.Z;
     }
 
@@ -35,6 +36,7 @@ namespace Kaiju.Game
         public bool hasDust;
     }
 
+    // The hide's geometry (depth, push-out) and city_falls.gd's break-up of a part that meets it.
     public static class KaijuHide
     {
         // kaiju_hide.gd:41 and fall_contact.gd:62: the floor under the axis' squared length.
@@ -60,6 +62,7 @@ namespace Kaiju.Game
         // kaiju_hide.gd:53-55 _follow: the collision capsule's height, end caps included, and where its middle sits.
         public static float Height(HideCapsule cap) => N.Vector3.Distance(cap.foot, cap.head) + 2f * cap.radius;
 
+        // Midway between the capsule's foot and head centres.
         public static N.Vector3 Centre(HideCapsule cap) => (cap.foot + cap.head) * 0.5f;
 
         // fall_contact.gd:59-63 hide_depth: how deep `p` is inside the capsule; <= 0 outside.

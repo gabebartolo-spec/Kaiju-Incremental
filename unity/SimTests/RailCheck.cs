@@ -19,6 +19,7 @@ static class RailCheck
     static int failures;
     static bool report;
 
+    // Runs this file's checks; returns how many failed.
     public static int Run()
     {
         failures = 0;

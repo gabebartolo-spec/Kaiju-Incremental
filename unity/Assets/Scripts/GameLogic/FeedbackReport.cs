@@ -19,6 +19,7 @@ namespace Kaiju.Game
         public string path = "", error = "";
     }
 
+    // Writes and checks a feedback report folder; every file it writes stays on the player's disk.
     public static class FeedbackReport
     {
         public const string TEXT_FILE = "report.txt";
@@ -60,6 +61,7 @@ namespace Kaiju.Game
             return line.Length > 0 ? line : ProjectVersion(projectText);
         }
 
+        // A res:// file's text, or null when it doesn't exist.
         static string ReadRes(string path) => S.FileAccess.FileExists(path) ? S.FileAccess.GetFileAsString(path) : null;
 
         // config/version under [application] in a project.godot's text; "unversioned" when it has none.
@@ -168,8 +170,10 @@ namespace Kaiju.Game
         // The local date and time as 2026-10-23T14:05:33 (Time.get_datetime_string_from_system).
         public static string Stamp(DateTime at) => at.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 
+        // The stamp for this moment, on the machine's local clock.
         public static string StampNow() => Stamp(DateTime.Now); // seed-ok: report folder stamp, not sim state
 
+        // root/name, or root/name_2, name_3 ... when it is taken: the first folder that doesn't exist yet.
         static string FreeFolder(string root, string name)
         {
             string folder = Path.Combine(root, name);
@@ -228,6 +232,7 @@ namespace Kaiju.Game
             return true;
         }
 
+        // Writes one PNG chunk: big-endian length, type, data, then the CRC-32 of type and data.
         static void Chunk(Stream s, string type, byte[] data)
         {
             WriteBE(s, (uint)data.Length);
@@ -247,6 +252,7 @@ namespace Kaiju.Game
             s.WriteByte((byte)v);
         }
 
+        // CRC-32 (the PNG polynomial, reflected) of data, continued from crc; the caller inverts the start and end.
         static uint Crc32(byte[] data, uint crc)
         {
             foreach (byte b in data)
@@ -257,6 +263,7 @@ namespace Kaiju.Game
             return crc;
         }
 
+        // Adler-32 of data, the zlib stream's trailer.
         static uint Adler32(byte[] data)
         {
             const uint MOD = 65521;

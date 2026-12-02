@@ -6,12 +6,14 @@ public sealed partial class RampageGame
 {
     BoatView boats;
 
+    // Builds the boats and logs how many are moored.
     void BuildBoats(Shader lit, Transform root)
     {
         boats = new BoatView(sim, lit, root);
         Debug.Log("boats: " + boats.Moored());
     }
 
+    // Logs how many boats moved, then disposes them.
     void DisposeBoats()
     {
         if (boats == null) return;

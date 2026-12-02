@@ -56,6 +56,7 @@ public sealed class ResultsCount : MonoBehaviour
         onContinue?.Invoke();
     }
 
+    // Writes each row's shown value for the current frame.
     public void ShowFrame()
     {
         if (model == null) return;

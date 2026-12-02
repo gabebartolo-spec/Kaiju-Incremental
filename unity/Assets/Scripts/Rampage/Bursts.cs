@@ -60,6 +60,7 @@ public sealed class Bursts : IDisposable
     // The share of each burst's particles drawn (the graphics preset's particles, Godot's amount_ratio).
     public float particles = 1f;
 
+    // One burst being drawn: its material and per-burst values, bounds, vertex and particle counts, and end time.
     sealed class Live
     {
         public MaterialPropertyBlock block = new MaterialPropertyBlock();
@@ -87,6 +88,7 @@ public sealed class Bursts : IDisposable
 
     public int Count => live.Count;
 
+    // Makes the burst materials on `shader`.
     public Bursts(Shader shader)
     {
         dustMat = Make(shader, "BURST_DUST", QUEUE_DUST);
@@ -95,6 +97,7 @@ public sealed class Bursts : IDisposable
         flashMat = Make(shader, "BURST_FLASH", QUEUE_GLOW);
     }
 
+    // A material on `shader` with `keyword` on, in queue `queue`.
     static Material Make(Shader shader, string keyword, int queue)
     {
         var mat = new Material(shader) { renderQueue = queue };
@@ -104,6 +107,7 @@ public sealed class Bursts : IDisposable
 
     Live Take() => free.Count > 0 ? free.Pop() : new Live();
 
+    // Godot axes to Unity's: z negated.
     static Vector3 Flip(Vector3 v) => new Vector3(v.x, v.y, -v.z);
 
     // at and box in Godot axes; window: seconds over which its particles start (1 - explosiveness of life).
@@ -176,6 +180,7 @@ public sealed class Bursts : IDisposable
         live.Add(b);
     }
 
+    // Draws every live burst at `time`, recycling those that have ended.
     public void Draw(float time)
     {
         Shader.SetGlobalFloat(TIME, time);
@@ -193,6 +198,7 @@ public sealed class Bursts : IDisposable
         }
     }
 
+    // Destroys the burst materials.
     public void Dispose()
     {
         UnityEngine.Object.Destroy(dustMat);

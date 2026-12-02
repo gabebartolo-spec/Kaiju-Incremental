@@ -16,6 +16,7 @@ public sealed partial class CityFx
     readonly float[] cloudStopAt = new float[CLOUD_STOPS];
     readonly Color[] cloudStops = new Color[CLOUD_STOPS];
 
+    // Puts one dust cloud of `size` over a bursting section at `at`, lasting `life` at `alpha`.
     public void LandmarkCloud(Vector3 at, float size, float life, float alpha)
     {
         if (landmarkCloud == null)

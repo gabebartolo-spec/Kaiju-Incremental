@@ -43,6 +43,7 @@ namespace Kaiju.Game
         // A sky-smoke puff: its layer, size and middle.
         public struct Puff { public int layer; public double size; public S.Vector3 at; }
 
+        // What one district's fires light: the fires, the lit x's, the burning and hero spots and their panes.
         public sealed class District
         {
             public readonly List<Fire> fires = new List<Fire>();
@@ -77,6 +78,7 @@ namespace Kaiju.Game
             return made;
         }
 
+        // Tower `n` round a focus: its fire, the window fires on it and, for the first hero_per_focus, a hero blaze.
         static void Tower(District made, S.GDict cfg, Stand tower, int n, S.RandomNumberGenerator rng, S.GDict far, S.GDict noSmoke)
         {
             // The tallest burn at the roof (with the smoke columns); the others part way up their street face.
@@ -147,6 +149,7 @@ namespace Kaiju.Game
             return (column + 0.5) / FAR_GRAIN;
         }
 
+        // A copy of `under` with `over`'s keys written on top.
         static S.GDict Merged(S.GDict under, S.GDict over)
         {
             S.GDict spec = under.Duplicate();

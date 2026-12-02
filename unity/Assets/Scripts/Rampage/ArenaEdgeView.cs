@@ -21,6 +21,7 @@ public sealed class ArenaEdgeView
 
     public int Count => count;
 
+    // Places a bollard at each ArenaEdge.Spots spot (which keeps clear of `trunks`), batched for instanced drawing.
     public ArenaEdgeView(S.RampageSim sim, IReadOnlyList<S.Vector2> trunks, Shader shader)
     {
         S.GDict cfg = S.Content.Tuning()["arena_edge"];
@@ -50,6 +51,7 @@ public sealed class ArenaEdgeView
         }
     }
 
+    // Draws every bollard this frame.
     public void Draw()
     {
         foreach (Matrix4x4[] batch in batches) Graphics.DrawMeshInstanced(box, 0, material, batch, batch.Length);

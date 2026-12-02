@@ -110,6 +110,7 @@ public static class TreeScreen
         return o.screen;
     }
 
+    // Sets `c`'s flexible width and height, adding a LayoutElement when it has none.
     static void Flex(Component c, float width, float height)
     {
         LayoutElement e = c.GetComponent<LayoutElement>();
@@ -118,6 +119,7 @@ public static class TreeScreen
         e.flexibleHeight = height;
     }
 
+    // The side column: the node readout panel, the RAMPAGE button and, when `onEndless` is set, ENDLESS MODE.
     static void BuildSide(Open o, RectTransform bodyRow, Action onRampage, Action onEndless)
     {
         RectTransform side = UiKit.Column(bodyRow, SIDE_GAP, "Side");
@@ -160,6 +162,7 @@ public static class TreeScreen
         if (o.plate != null) o.plate.Focused(id);
     }
 
+    // Buys `id` when the tree allows it (a deny sound when not), then selects it and refreshes.
     static void Press(Open o, string id)
     {
         long ringsBefore = TreeText.RingsOpen(o.tree);

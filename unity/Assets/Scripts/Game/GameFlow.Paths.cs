@@ -20,6 +20,7 @@ public sealed partial class GameFlow
     static bool smokeContinue, smokeBought;
     static long smokeLabCard;
 
+    // Clears the smoke's path flags for a new pass.
     static void ResetPaths()
     {
         smokeContinue = smokeBought = false;
@@ -49,12 +50,14 @@ public sealed partial class GameFlow
         Debug.Log($"flow: smoke left a cut-off file in slot {SMOKE_CUT_SLOT} and a version {SaveFile.Version + 1} file in slot {SMOKE_NEWER_SLOT}");
     }
 
+    // Fails the smoke if either planted slot file changed by a byte.
     static void UnreadableKept()
     {
         Expect(UserDir.ReadText(SaveFile.PathOf(SMOKE_CUT_SLOT)) == SMOKE_CUT, $"slot {SMOKE_CUT_SLOT}'s cut-off file was changed");
         Expect(UserDir.ReadText(SaveFile.PathOf(SMOKE_NEWER_SLOT)) == NewerFile(), $"slot {SMOKE_NEWER_SLOT}'s newer file was changed");
     }
 
+    // The text on the title's slot plate `name`; fails the smoke when it is missing.
     string PlateText(string name)
     {
         KitButton b = Find(screen, name);
@@ -112,6 +115,7 @@ public sealed partial class GameFlow
         Pass($"continued slot {SaveFile.Slot} after a restart: {Runs()} runs, biomass {Biomass()}, {SMOKE_NODE} level {level}, specimen {S.Num.I(Save.Get("specimen", 1L))}, unreadable slots kept");
     }
 
+    // How many nodes of `tree` are shown at all.
     static int Shown(S.UpgradeTree tree)
     {
         int n = 0;
@@ -146,6 +150,8 @@ public sealed partial class GameFlow
         Enter(State.Tree);
     }
 
+    // The tree screen's turn in the smoke: back to a rampage until SMOKE_RUNS, then the buy, the demo end once, and
+    // then the pass with every path checked.
     void SmokeTree()
     {
         if (smokeStep != 0) return;

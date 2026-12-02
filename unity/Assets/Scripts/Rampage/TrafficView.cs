@@ -26,6 +26,7 @@ public sealed class TrafficView
 
     public int Drawn { get; private set; }
 
+    // Bakes one car mesh per paint and the cruiser's two light-bar frames, with an instanced material.
     public TrafficView(Traffic traffic, S.RampageSim sim, Shader shader)
     {
         this.traffic = traffic;
@@ -51,6 +52,7 @@ public sealed class TrafficView
         counts = new int[meshes.Length];
     }
 
+    // A colour value "rrggbb" as an int.
     static int Rgb(S.Variant hex) => Convert.ToInt32(S.Gd.Str(hex), HEX);
 
     // A lit colour given as [r, g, b] floats (Godot's Color(r, g, b, 0)).
@@ -108,6 +110,7 @@ public sealed class TrafficView
                 Graphics.DrawMeshInstanced(meshes[bucket], 0, material, batches[bucket][from / BATCH], Mathf.Min(BATCH, counts[bucket] - from), null, ShadowCastingMode.On, true);
     }
 
+    // Destroys the car meshes and the material.
     public void Dispose()
     {
         foreach (Mesh mesh in meshes)

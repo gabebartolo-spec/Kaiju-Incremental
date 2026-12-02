@@ -37,6 +37,7 @@ public sealed class HeliDeathsCapture
     readonly IEnumerator<bool> run;
     public bool Done { get; private set; }
 
+    // The scripted shot on `simulation`; `view` gets the events it makes.
     public HeliDeathsCapture(S.RampageSim simulation, Action<S.GDict> view)
     {
         sim = simulation;
@@ -55,6 +56,7 @@ public sealed class HeliDeathsCapture
         return !Done;
     }
 
+    // The script, one physics step per yield: wait for the rise, settle, then stage the two helicopters' deaths.
     IEnumerator<bool> Run()
     {
         while (sim.emerge.active) yield return true;

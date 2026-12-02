@@ -23,6 +23,7 @@ public sealed class EventFx : System.IDisposable
     float stompWait, stompRadius, flashLeft0, flashLeft1, flashLeft2;
     string stompSide = "";
 
+    // Shorthands: a config number as a float, a sim vector as a Unity one (axes unchanged), a hex colour.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
     static Vector3 Godot(S.Vector3 v) => new Vector3((float)v.x, (float)v.y, (float)v.z);
@@ -51,6 +52,7 @@ public sealed class EventFx : System.IDisposable
         Cracks = new StompCracks(sim, F(species["stats"], "stomp_damage"));
     }
 
+    // Each frame: puts out expired fires, steps the cracks and counts down the stomp and flash timers.
     public void Step(float dt)
     {
         fx.PutOutExpired();
@@ -76,6 +78,7 @@ public sealed class EventFx : System.IDisposable
         return stomped;
     }
 
+    // Plays the effects of one sim event; `kaiju` is where the kaiju stands.
     public void OnEvent(S.GDict e, Vector3 kaiju)
     {
         float bs = (float)sim.BodyScale();
@@ -131,12 +134,14 @@ public sealed class EventFx : System.IDisposable
         }
     }
 
+    // A line of dust from the kaiju back `behind` him, as wide as the tail line for body scale `bs`.
     void TailLine(Vector3 kaiju, float behind, float bs)
     {
         var facing = new Vector3((float)(double)sim.facing.x, 0f, (float)(double)sim.facing.y);
         fx.DustLine(kaiju, kaiju - facing * behind + Vector3.up * FALL_LIFT, bs * TAIL_LINE_WIDTH);
     }
 
+    // Broken chunks: a bite or a blast break takes its own; otherwise collapse dust for a big break, then the break.
     void ChunksBroken(S.GDict e)
     {
         long index = S.Num.I(e["building"]);
@@ -159,11 +164,13 @@ public sealed class EventFx : System.IDisposable
         Broke(index, cells);
     }
 
+    // Hands building `index`'s broken chunks to the view, saying whether the building is gone.
     void Broke(long index, S.GArray<S.Vector3i> cells)
     {
         fx.Broke(index, cells, sim.buildings[index].frame.aliveCount == 0, chunkFade);
     }
 
+    // A piece starts to fall: dust at its pivot, and its chunks break.
     void FallStart(S.GDict e)
     {
         S.Vector3 pivot = e["pivot"];
@@ -172,6 +179,7 @@ public sealed class EventFx : System.IDisposable
         Broke(S.Num.I(e["building"]), cells);
     }
 
+    // A fallen piece lands: dust where it lands, or the topple's dust line; nothing for a landmark.
     void FallLand(S.GDict e)
     {
         S.RampageSim.Building site = sim.buildings[S.Num.I(e["building"])];
@@ -206,6 +214,7 @@ public sealed class EventFx : System.IDisposable
     public CityDraw City;
     public readonly StompCracks Cracks;
 
+    // Frees the cracks.
     public void Dispose() => Cracks.Dispose();
 
     // leap_view.gd "leap_land": one ripple, and the landing cracks the street as heavy as its blow is to a stomp.
@@ -231,6 +240,7 @@ public sealed class EventFx : System.IDisposable
         }
     }
 
+    // Sets building `index` burning: fires on the top chunk of one or two columns each way.
     void Burning(int index)
     {
         S.RampageSim.Building b = sim.buildings[index];
@@ -249,6 +259,7 @@ public sealed class EventFx : System.IDisposable
         }
     }
 
+    // The event's ground point.
     static Vector3 At(S.GDict e) => new Vector3(F(e, "x"), 0f, F(e, "z"));
 
     // scenes/blast_fx.gd _site: the box as it stands now; one already flat blows out of its rubble.
@@ -260,6 +271,7 @@ public sealed class EventFx : System.IDisposable
         centre = new Vector3((float)b.x, half.y, (float)b.z);
     }
 
+    // A site blows up: the blast, a fire, and the site's skin thrown.
     void Explode(string kind, S.GDict e)
     {
         float radius = F(e, "radius");
@@ -271,6 +283,7 @@ public sealed class EventFx : System.IDisposable
         City?.SiteThrow(kind, high, half);  // blast_fx.gd _throw: the site's skin, before its floors follow
     }
 
+    // A bomb lands: the blast and a fire, burning for water_seconds instead when it lands on water.
     void Bomb(S.GDict e)
     {
         float radius = F(e, "radius");
@@ -282,6 +295,7 @@ public sealed class EventFx : System.IDisposable
         fx.Fire(at, F(burn, "size") * radius / 5f, wet ? F(burn, "water_seconds") : F(burn, "seconds"));
     }
 
+    // A blast's core, fireball, shockwave, ring of dust puffs and flash; nearby buildings soon blow apart.
     void Blast(Vector3 high, Vector3 half, Vector3 at, float span, float radius, string tintKey)
     {
         fx.Core(high, half, radius);
@@ -301,6 +315,7 @@ public sealed class EventFx : System.IDisposable
         Flash(high, Hex(S.Gd.Str(flash[tintKey])), F(flash, "energy") * radius / 5f, F(flash, "seconds"));
     }
 
+    // One firework burst in a random colour above `at`.
     void Firework(Vector3 at)
     {
         S.GDict cfg = blast["fireworks"];

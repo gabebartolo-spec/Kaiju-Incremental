@@ -5,7 +5,7 @@ using UnityEngine;
 using S = Kaiju.Sim;
 
 // The rampage's sound (scenes/sfx.gd, sfx_beam.gd, sfx_crowd.gd, sfx_gate.gd, city_sound.gd, roar_cue.gd,
-// power_cues.gd, and the play calls of rampage.gd, rampage_footfall.gd, rampage_ability.gd, army_view.gd,
+// power_cues.gd, and the play calls of rampage.gd, rampage_footfall.gd, rampage_ability.gd, tank_fx.gd (F-011),
 // rooftop_view.gd, blast_fx.gd, rail_view.gd): the sim's events become sounds, and the beds and the music follow
 // the city each frame. It decides nothing: it only reads the sim. Positions are in the sim's axes (x, height, y).
 public sealed class RampageAudio : MonoBehaviour
@@ -380,8 +380,8 @@ public sealed class RampageAudio : MonoBehaviour
         }
     }
 
-    // army_view.gd: the shot at the tank, then the shell "shell_flight" on: armour rings, flesh thuds, a miss
-    // lands as its own event (stray_landed).
+    // tank_fx.gd fire_shell (F-011): the shot at the tank, then the shell "shell_flight" on: armour rings, flesh thuds,
+    // a miss lands as its own event (stray_landed).
     void Tank(S.GDict e)
     {
         long id = S.Num.I(e["tank"]);

@@ -115,6 +115,7 @@ public static class FeedbackPanel
         return field;
     }
 
+    // A horizontal row with its buttons centred.
     static RectTransform ButtonRow(Transform parent, string name)
     {
         RectTransform row = UiKit.Row(parent, GAP, name);
@@ -122,6 +123,7 @@ public static class FeedbackPanel
         return row;
     }
 
+    // A fixed-size button named `name`.
     static KitButton PanelButton(Transform row, string text, Color fill, Action onPress, string name)
     {
         KitButton b = UiKit.Button(row, text, onPress, UiKit.SIZE_HEAD, fill);

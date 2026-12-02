@@ -19,11 +19,15 @@ public static class SliceBuild
     const string SCENE = "Assets/Slice.unity";
     const string EXE = "Build/KaijuSlice.exe";
 
+    // Logs "slice: editor alive <version>": a batch-mode -executeMethod target that proves the editor starts.
     public static void Ping()
     {
         Debug.Log($"slice: editor alive {Application.unityVersion}");
     }
 
+    // The slice build (menu Slice/Build, or -executeMethod SliceBuild.Build): sets up HDRP, the player settings and
+    // Assets/Slice.unity (SliceGame alone), then builds Build/KaijuSlice.exe for Windows x64. Any exception or a
+    // failed build exits the editor with 1, open editor or not.
     [MenuItem("Slice/Build")]
     public static void Build()
     {
@@ -45,6 +49,8 @@ public static class SliceBuild
         }
     }
 
+    // Makes or reuses Assets/Settings/SliceHdrp.asset, sets it as the default and quality pipeline, and registers
+    // the AgX and post-fx passes (RegisterAgx).
     static void SetupRendering()
     {
         Directory.CreateDirectory(SETTINGS);
@@ -84,6 +90,7 @@ public static class SliceBuild
         Debug.Log($"slice: agx registered, new {added}, global settings {(global != null ? AssetDatabase.GetAssetPath(global) : "none")}");
     }
 
+    // The slice build's setup without the build: rendering, player settings, the slice scene, then save.
     public static void Setup()
     {
         SetupRendering();
@@ -98,6 +105,8 @@ public static class SliceBuild
         if (prop != null) prop.intValue = value;
     }
 
+    // Fixed player settings for every build: linear colour, D3D12 only, Mono, a resizable 1920x1080 window that
+    // runs in the background, no splash, and the old Input Manager (activeInputHandler 0).
     static void SetupPlayer()
     {
         PlayerSettings.colorSpace = ColorSpace.Linear;
@@ -159,6 +168,10 @@ public static class SliceBuild
         return version;
     }
 
+    // The game build tools/unity/build_release.py runs (-executeMethod SliceBuild.BuildRampage): copies every
+    // .json under data/, strings.csv, the version, the carved models, the run-time assets and the fonts into
+    // StreamingAssets/res (replacing the old copies) and Assets/Resources/Fonts (overwritten), makes Assets/Game.unity
+    // holding GameFlow alone, and builds Build/KaijuRampage.exe. A failure exits 1 in batch mode only.
     public static void BuildRampage()
     {
         bool ok = false;
@@ -242,6 +255,7 @@ public static class SliceBuild
         if (!ok && Application.isBatchMode) EditorApplication.Exit(1);
     }
 
+    // Makes Assets/Slice.unity with one "game" object carrying SliceGame and makes it the only build scene.
     static void SetupScene()
     {
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

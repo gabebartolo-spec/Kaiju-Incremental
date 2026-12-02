@@ -14,6 +14,7 @@ public sealed class Boats
     const int TRIES = 20;  // draws per boat wanted before the bay or river gives up
     const double STILL = 0.01, PITCH_RATE = 0.7, PITCH_SHIFT = 1.3, PITCH_SHARE = 0.4, BOB_RATE = 1.3, WAKE_BOB = 3.0;
 
+    // One boat: its model, where it is moored, motion, rocking numbers, state and the pose for the view.
     public sealed class Boat
     {
         public string id, where;
@@ -47,6 +48,7 @@ public sealed class Boats
         MoorRiver();
     }
 
+    // The model path of boat `id`.
     public static string File(string id) => DIR + id + TYPE;
 
     double F(string key) => S.Num.F(cfg[key]);
@@ -88,6 +90,7 @@ public sealed class Boats
         return boat.sea && S.CityHarbour.Holds(plan, p);
     }
 
+    // Sets `boat`'s pose for this frame: rocking and bobbing on the swell, harder in the kaiju's wake.
     void Pose(Boat boat, double delta)
     {
         double phase = boat.phase + t * S.Gd.TAU * boat.hz;
@@ -130,6 +133,7 @@ public sealed class Boats
         }
     }
 
+    // Maybe moors a boat beside `pier` at `u` of its length on `side` (pier_fill is the chance).
     void MoorAtPier(S.Rect2 pier, bool alongZ, double length, double u, double side)
     {
         if (rng.Randf() > F("pier_fill")) return;

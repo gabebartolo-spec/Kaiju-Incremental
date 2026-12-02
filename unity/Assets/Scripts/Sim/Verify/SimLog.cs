@@ -34,6 +34,8 @@ namespace Kaiju.Sim
             return failed;
         }
 
+        // One logged rampage: steps the sim tick by tick on the script's input and compares each tick's line's MD5
+        // with Godot's digest; returns how many ticks differ.
         static int Run(GDict run, double dt, Action<string> report, string textDir)
         {
             long tier = (long)(double)run["tier"];
@@ -75,6 +77,7 @@ namespace Kaiju.Sim
             return bad;
         }
 
+        // The run's sim as dump_sim_log.gd builds it: the species' run stats, hp times its toughness, the tier's city.
         static RampageSim Start(GDict run, long tier, long seed, string ability)
         {
             GDict stats = UpgradeTree.RunStats(
@@ -90,8 +93,11 @@ namespace Kaiju.Sim
             return sim;
         }
 
+        // The tick a script segment starts on.
         static long From(Variant segment) => (long)(double)((IGArray)segment.Obj).GetVariant(0);
 
+        // One tick's log line: events, position, facing, stand height, hp, time left, chunks and the rng state; every
+        // StateEvery ticks also each building's live cell count and the result.
         static string Line(RampageSim sim, GArray<GDict> events, long tick)
         {
             List<string> parts = new List<string>
@@ -171,12 +177,14 @@ namespace Kaiju.Sim
             return b.Append('"').ToString();
         }
 
+        // The line's MD5 as lowercase hex. Hex, Dbl, Flt: a number's bytes as hex and back.
         static string Md5(MD5 md5, string line) => Lower(md5.ComputeHash(Encoding.UTF8.GetBytes(line)));
         static string Hex(double v) => Lower(BitConverter.GetBytes(v));
         static double Dbl(string hex) => BitConverter.ToDouble(Bytes(hex), 0);
         static float Flt(string hex) => BitConverter.ToSingle(Bytes(hex), 0);
         static string Lower(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
 
+        // Lowercase or uppercase hex to its bytes.
         static byte[] Bytes(string hex)
         {
             byte[] bytes = new byte[hex.Length / 2];

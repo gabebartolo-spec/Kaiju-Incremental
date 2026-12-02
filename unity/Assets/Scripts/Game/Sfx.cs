@@ -44,6 +44,7 @@ public static class Sfx
     // (the lab's, the menus') goes straight out at its table level.
     public static void Play(string id) => Play(id, 0.0);
 
+    // The full form: `extraDb` on top of the table level; `bus` and `category` replace the table row's when set.
     public static void Play(string id, double extraDb, double pitch = 1.0, string bus = null, string category = null)
     {
         AudioHost host = AudioHost.Ensure();
@@ -166,6 +167,7 @@ public static class Sfx
         if (c.rate <= 0.0 && stop) host.Halt(c);
     }
 
+    // Stops sound `id`'s loop if it is playing.
     public static void Stop(string id)
     {
         AudioHost host = AudioHost.Ensure();
@@ -175,6 +177,7 @@ public static class Sfx
         if (Logging) Debug.Log("sfx: " + id + " (stop)");
     }
 
+    // True while sound `id`'s loop is playing.
     public static bool Looping(string id)
     {
         if (AudioHost.I == null) return false;
@@ -182,6 +185,7 @@ public static class Sfx
         return c != null && AudioHost.I.Sounding(c);
     }
 
+    // How many times key `id` was noted: a sound id, or "ui:" or "loop:" plus one.
     public static int Count(string id) => Counts.TryGetValue(id, out int n) ? n : 0;
 
     // A new run: the sound dice are the run's own "sfx" stream (rampage.gd: Seeds.make("sfx", run_index)), never
@@ -213,6 +217,7 @@ public static class Sfx
         Music.Play("theme");
     }
 
+    // Sound `id`'s table row, or null (warned once per id).
     static AudioRow Row(AudioHost host, string id)
     {
         AudioRow row = host.Table.Get(id);
@@ -220,6 +225,7 @@ public static class Sfx
         return row;
     }
 
+    // Counts a play of `key` and logs `line` when logging is on.
     internal static void Note(string key, string line)
     {
         Calls++;
@@ -242,6 +248,7 @@ public static class Music
         Calls = 0;
     }
 
+    // Switches the music to `track`; an empty track stops it, the same track does nothing.
     public static void Play(string track)
     {
         if (track == Track) return;
@@ -264,6 +271,7 @@ public static class Music
         if (Track != "" && AudioHost.I != null) AudioHost.I.Deck.Follow(phase, delta);
     }
 
+    // Stops the music.
     public static void Stop()
     {
         if (Track == "") return;

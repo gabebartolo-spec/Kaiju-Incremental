@@ -8,10 +8,13 @@ namespace Kaiju.Game
 {
     public static class AudioMix
     {
+        // Decibels to a linear gain (0 dB is 1).
         public static double Linear(double db) => Math.Pow(10.0, db / 20.0);
 
+        // A linear gain to decibels; -infinity at 0 or below.
         public static double Db(double linear) => linear <= 0.0 ? double.NegativeInfinity : 20.0 * Math.Log10(linear);
 
+        // from moved toward `to` by at most step (Godot's move_toward).
         public static double MoveToward(double from, double to, double step)
         {
             return Math.Abs(to - from) <= step ? to : from + Math.Sign(to - from) * step;
@@ -114,6 +117,8 @@ namespace Kaiju.Game
         public readonly List<string> names = new List<string>();
         public readonly GDict ducks;
 
+        // Reads tuning "audio": each bus's name and send (and duck, when it has one) from "buses", and the "ducks"
+        // table.
         public AudioBusMap(GDict audio)
         {
             GArray<Variant> buses = audio["buses"];
@@ -143,6 +148,7 @@ namespace Kaiju.Game
             return chain;
         }
 
+        // Whether `bus` passes through `parent` on its way to Master (or is it).
         public bool Under(string bus, string parent) => Chain(bus).Contains(parent);
 
         // The ducks a sound on `bus` passes through ("music", "bed").

@@ -10,6 +10,7 @@ public static class CrocStages
     public static readonly string[] STAGES = { "baby", "adolescent", "adult" };
     const long BABY_TIER = 1, ADOLESCENT_TIER = 2;
 
+    // The stage of size tier `sizeTier`: 1 or less is the baby, 2 the adolescent, above that the adult.
     public static string StageFor(long sizeTier) =>
         sizeTier <= BABY_TIER ? "baby" : sizeTier == ADOLESCENT_TIER ? "adolescent" : "adult";
 
@@ -23,6 +24,7 @@ public static class CrocStages
         return STAGES[STAGES.Length - 1];
     }
 
+    // True when both lash sides are layer clips; Sweeps also needs both sweep sides.
     public static bool Lashes(ICollection<string> layers) => layers.Contains("lash_r") && layers.Contains("lash_l");
 
     public static bool Sweeps(ICollection<string> layers) =>

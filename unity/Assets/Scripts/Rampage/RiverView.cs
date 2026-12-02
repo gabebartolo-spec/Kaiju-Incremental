@@ -30,6 +30,7 @@ public sealed class RiverView
         this.foam = foam;
     }
 
+    // Makes the next splash once its moment comes: the rise starting, the head surfacing, the rise over.
     public void Step()
     {
         S.Emergence emerge = sim.emerge;
@@ -38,6 +39,7 @@ public sealed class RiverView
         else if (beat == 2 && !emerge.active) Splash(OUT);
     }
 
+    // A foam ring of `size` on the water, ahead at the head for the first two, round the body after.
     void Splash(float size)
     {
         beat++;

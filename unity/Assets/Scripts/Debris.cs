@@ -26,6 +26,8 @@ public sealed unsafe class Debris
     public long Spawned => spawned;
     public int Live => (int)System.Math.Min(spawned, pool);
 
+    // The particle ring, heightfield and staging buffers for tuning `t`, drawn with `shader` as `cubeMesh`, the grid
+    // centred on `centre`.
     public Debris(Tuning t, ComputeShader cs, Shader shader, Mesh cubeMesh, Vector3 centre)
     {
         tuning = t;
@@ -104,9 +106,12 @@ public sealed unsafe class Debris
         presses++;
     }
 
+    // Spawns from a body's carved cells, in its own world matrix.
     public void Spawn(VoxelBody b, int* index, int n, Vector3 centre, Vector3 velocity, float burst, uint tick) =>
         Spawn(b.mesher, b.transform.localToWorldMatrix, index, n, centre, velocity, burst, tick);
 
+    // Stages every debris_keep_every-th carved cell of `index` as a particle (kc_debris), as many as the staging has
+    // room for; Step uploads them.
     public void Spawn(System.IntPtr mesher, Matrix4x4 mat, int* index, int n, Vector3 centre, Vector3 velocity, float burst, uint tick)
     {
         int every = Mathf.Max(1, tuning.debris_keep_every);
@@ -120,6 +125,7 @@ public sealed unsafe class Debris
         stagingCount += Native.kc_debris(mesher, picked, count, (float*)&mat, (float*)&v, (float*)&c, burst, tuning.debris_up, tuning.debris_scatter, tick, output, room);
     }
 
+    // Uploads the staged particles into the ring (wrapping), then steps every live one on the GPU.
     public void Step(float dt)
     {
         if (stagingCount > 0)
@@ -150,6 +156,7 @@ public sealed unsafe class Debris
         compute.Dispatch(kernel, Mathf.CeilToInt(Live / 256f), 1, 1);
     }
 
+    // Draws the live particles as instanced cubes; nothing before the first spawn.
     public void Draw()
     {
         if (spawned == 0) return;
@@ -158,6 +165,7 @@ public sealed unsafe class Debris
             tuning.debris_shadows ? ShadowCastingMode.On : ShadowCastingMode.Off, true);
     }
 
+    // Frees the GPU and native buffers.
     public void Dispose()
     {
         particles.Dispose();

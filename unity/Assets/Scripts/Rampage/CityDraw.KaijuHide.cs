@@ -13,6 +13,7 @@ using S = Kaiju.Sim;
 // the bite's and the blast break's do.
 public sealed unsafe partial class CityDraw
 {
+    // The part of Fall that holds what a contact landing breaks up into.
     sealed partial class Fall
     {
         // Its pivot and its samples at rest (Godot axes, CarveJob.samples): what it breaks up into on a contact
@@ -93,6 +94,7 @@ public sealed unsafe partial class CityDraw
         };
     }
 
+    // A Unity point in Godot axes (z negated).
     static N.Vector3 Mirror(Vector3 v) => new N.Vector3(v.x, v.y, -v.z);
 
     // city_falls.gd land: a landing with a "contact" goes to _shatter. The piece breaks up into city debris and goes;

@@ -13,6 +13,7 @@ namespace Kaiju.Game
     {
         public N.Vector2 position, size;
 
+        // Rect2(position, size).
         public FootRect(N.Vector2 position, N.Vector2 size)
         {
             this.position = position;
@@ -29,6 +30,7 @@ namespace Kaiju.Game
             p.X >= position.X && p.Y >= position.Y && p.X < position.X + size.X && p.Y < position.Y + size.Y;
     }
 
+    // kaiju_footprint.gd: the ground box read from the sculpt, or from the drawn model when there is none.
     public static class KaijuFootprint
     {
         // kaiju_footprint.gd _sculpt: the stages a model falls back through, as KaijuModel does.

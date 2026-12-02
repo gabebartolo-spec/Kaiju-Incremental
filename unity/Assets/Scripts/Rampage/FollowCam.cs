@@ -13,10 +13,12 @@ public sealed class FollowCam
     const float OFFSET_FOLLOW = 5f;
     const float LOOK_UP = 3.5f;
 
+    // A critically damped follow (damped.gd): a value and its velocity.
     sealed class Damped
     {
         public Vector3 value, velocity;
 
+        // Moves the value toward `target` over `smooth` seconds; a `maxAccel` above 0 caps its acceleration.
         public Vector3 Step(Vector3 target, float smooth, float maxAccel, float dt)
         {
             if (dt <= 0f) return value;
@@ -49,8 +51,10 @@ public sealed class FollowCam
     float yaw, swing, tilt, movingFor, framedScale = 1f;
     bool yawSet, hasLast;
 
+    // Camera config number `key` as a float.
     static float F(S.GDict c, string key) => (float)S.Num.F(c[key]);
 
+    // Starts the camera's aim at `start`, sized by body scale `scale`, from the camera config.
     public FollowCam(Vector3 start, float scale)
     {
         S.GDict c = S.Content.Section("camera");
@@ -81,12 +85,14 @@ public sealed class FollowCam
         framedScale = scale;
     }
 
+    // `v` turned by `a` radians about the up axis.
     static Vector3 Rotated(Vector3 v, float a)
     {
         float s = Mathf.Sin(a), c = Mathf.Cos(a);
         return new Vector3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c);
     }
 
+    // One frame's follow of the body: the aim, the offset behind `facing`, the lead, the swing and the head-frame tilt.
     public void Step(Vector3 target, Vector2 facing, Vector3 bodyAt, float scale, bool hold, float dip, float swingTurn, float dt)
     {
         float zoom = zoomBase + zoomPer * scale;
@@ -134,6 +140,7 @@ public sealed class FollowCam
         lead = leadChase.Step(aim, 1f / leadEase, 0f, dt);
     }
 
+    // Where the camera sits; LookAt is where it looks, raised by LOOK_UP for the body's size.
     public Vector3 Eye() => focus + Rotated(offset, yaw + swing) + lead;
     public Vector3 LookAt(float scale) => focus + lead + new Vector3(0, LOOK_UP * scale, 0);
 

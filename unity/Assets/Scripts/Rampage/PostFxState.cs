@@ -21,6 +21,7 @@ public sealed class PostFxState
     double since = double.PositiveInfinity;  // seconds since the last fringe began
     double lastHp = 1.0;
 
+    // Reads tuning "post_fx" and starts with its vignette colour and strength.
     public PostFxState()
     {
         S.GDict cfg = S.Content.Section("post_fx");
@@ -61,6 +62,7 @@ public sealed class PostFxState
         return Collapse(from.DistanceTo(to));
     }
 
+    // Starts a fringe unless the last one began under fringe.cooldown_s ago; true when it started.
     bool Begin()
     {
         if (since < S.Num.F(fringe["cooldown_s"])) return false;

@@ -15,6 +15,7 @@ public sealed partial class CityFx
 
     BurstStyle treePuff;
 
+    // Puts the dust puffs over the stump at `at`, sized by `size`, rising to `peak`.
     public void TreePuff(Vector3 at, float size, float peak)
     {
         treePuff ??= new BurstStyle

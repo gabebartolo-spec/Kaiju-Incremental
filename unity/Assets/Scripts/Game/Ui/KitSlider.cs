@@ -15,6 +15,7 @@ public sealed class KitSlider : Slider
     public float step = 1f;
     public HazardBox grabber;
 
+    // `v` rounded to the nearest step from minValue, kept in range; unchanged when there is no step.
     float Snap(float v)
     {
         if (step <= 0f) return v;

@@ -17,12 +17,14 @@ public static class CrowdBuild
     // A .kvox (LandmarkCells._Read's format): where the first pose's voxels begin, and each one's size.
     const int KVOX_DATA = 14, KVOX_VOXEL = 10, KVOX_RGB = 6;
 
+    // Cells and their colours, in file order.
     public sealed class Model
     {
         public S.Vector3i[] cells;
         public int[] rgb;  // 0xRRGGBB
     }
 
+    // A fan's colours by name: shirt, pants, hair and skin.
     public struct Outfit
     {
         public string shirt, pants, hair, skin;
@@ -53,6 +55,7 @@ public static class CrowdBuild
         return model;
     }
 
+    // A hex colour string as 0xRRGGBB.
     static int Hex(string color) => Convert.ToInt32(color, HEX);
 
     // How far two colours are apart, on their widest channel, as Godot's float colours.

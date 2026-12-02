@@ -20,6 +20,7 @@ namespace Kaiju.Sim
             }
         }
 
+        // True when kaiju_core loads and reports sim version 1 or later.
         static bool Probe()
         {
             try { return kc_sim_version() >= 1; }
@@ -43,8 +44,10 @@ namespace Kaiju.Sim
         [DllImport(Dll)] public static extern double kc_water_step(float[] fl, float[] d, float[] body, float[] f, long n, long nx, int rx, int ry, int rw, int rh, long subs, double h, double keep, double g, double cell, double rest, int open);
     }
 
+    // The settle extension's calls (labels, islands, floors, take, land, wear and the rest), by name.
     public sealed class KaijuSettle : RefCounted
     {
+        // True for the call names Call answers.
         public override bool HasMethod(string name)
         {
             switch (name)
@@ -57,6 +60,7 @@ namespace Kaiju.Sim
             }
         }
 
+        // Runs the named call with its Godot arguments; throws on an unknown name.
         public override Variant Call(string name, params Variant[] a)
         {
             switch (name)
@@ -76,6 +80,7 @@ namespace Kaiju.Sim
             }
         }
 
+        // A zeroed int array of length `n`.
         static PackedInt32Array Ints(long n)
         {
             PackedInt32Array p = new PackedInt32Array();
@@ -83,6 +88,7 @@ namespace Kaiju.Sim
             return p;
         }
 
+        // [labels per cell, label count]; empty labels and 0 when the sizes do not match.
         static GArray<Variant> Label(PackedByteArray cells, PackedByteArray fix, Vector3i dims, bool hasFixtures)
         {
             long n = (long)dims.X * dims.Y * dims.Z;
@@ -99,6 +105,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // Each island's cell indices, one array per island; empty when the sizes do not match.
         static GArray<Variant> Islands(PackedInt32Array labels, PackedByteArray cells, PackedByteArray fix, Vector3i dims, bool hasFixtures)
         {
             GArray<Variant> o = new GArray<Variant>();
@@ -117,6 +124,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // Per label and floor: mass, x and z sums ("mass", "sx", "sz") and the floor boxes ("box", -1 where unset).
         static GDict Floors(PackedInt32Array labels, PackedByteArray cells, PackedByteArray fix, Vector3i dims, long count)
         {
             long n = (long)dims.X * dims.Y * dims.Z, slots = count * (dims.Y + 1);
@@ -136,6 +144,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // [box low corner, box high corner, cells] from kc_cells; empty on bad input or a negative size.
         static GArray<Variant> Cells(PackedInt32Array ints, PackedFloat64Array nums, PackedInt32Array ids)
         {
             GArray<Variant> o = new GArray<Variant>();
@@ -152,6 +161,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // The cell indices kc_gather collects from cell `from` for `label`; empty when the sizes do not match.
         static PackedInt32Array Gather(PackedInt32Array labels, PackedByteArray cells, long from, long label)
         {
             int n = (int)cells.Size();
@@ -195,6 +205,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // kc_land's nine numbers for one part; zeros when the cells do not match `dims`.
         static PackedInt64Array Land(PackedInt32Array part, PackedByteArray cells, Vector3i dims)
         {
             PackedInt64Array o = new PackedInt64Array();
@@ -204,6 +215,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // One count per chunk from kc_chunk_counts; zeros when the grid sizes do not match.
         static PackedInt32Array ChunkCounts(PackedByteArray cells, PackedInt32Array cx, PackedInt32Array cz, PackedInt32Array fy, PackedInt32Array geo, long chunks)
         {
             PackedInt32Array o = Ints(Math.Max(0, chunks));
@@ -214,6 +226,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // [the live counts after the part (a copy), its 11 info numbers].
         static GArray<Variant> PartInfo(PackedInt32Array index, PackedByteArray cells, PackedInt32Array cx, PackedInt32Array cz, PackedInt32Array fy, PackedInt32Array geo, PackedInt32Array live)
         {
             PackedInt32Array lv = live.Duplicate(), info = Ints(11);
@@ -224,6 +237,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // Wears copies of the cells, wear and live counts: [cells, wear, live, removed cell indices, their materials].
         static GArray<Variant> Wear(PackedByteArray cells, PackedFloat32Array wear, PackedFloat32Array at, PackedFloat32Array amounts, PackedInt32Array spans, PackedFloat32Array strength, PackedFloat64Array nums, PackedInt32Array ints, PackedInt32Array cx, PackedInt32Array cz, PackedInt32Array fy, PackedInt32Array live)
         {
             GArray<Variant> o = new GArray<Variant>();
@@ -245,6 +259,7 @@ namespace Kaiju.Sim
             return o;
         }
 
+        // kc_beam_at's grid of ints[0] x ints[1] floats.
         static PackedFloat32Array BeamAt(PackedInt32Array spans, PackedInt32Array ints, PackedFloat64Array nums)
         {
             PackedFloat32Array o = new PackedFloat32Array();
@@ -254,10 +269,12 @@ namespace Kaiju.Sim
         }
     }
 
+    // The water extension: one step of the basin water ("step").
     public sealed class KaijuWater : RefCounted
     {
         public override bool HasMethod(string name) => name == "step";
 
+        // Steps depth and flow in place over rect a[5]: [depth, flow, stir]; empty when the sizes do not match.
         public override Variant Call(string name, params Variant[] a)
         {
             if (name != "step") throw new InvalidOperationException(name);

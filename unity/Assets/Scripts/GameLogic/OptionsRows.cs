@@ -32,6 +32,7 @@ namespace Kaiju.Game
             return percent / PERCENT_MAX;
         }
 
+        // A percentage as whole-number text ("85%"), halves rounded away from zero.
         public static string PercentText(double percent)
         {
             return Tr.Format("%d%%", (int)Math.Round(percent, MidpointRounding.AwayFromZero));
@@ -43,16 +44,19 @@ namespace Kaiju.Game
             return "< " + value + " >";
         }
 
+        // A stepping ON or OFF.
         public static string OnOff(bool on)
         {
             return Cycle(Tr.T(on ? "ON" : "OFF"));
         }
 
+        // The fullscreen row's value.
         public static string Fullscreen()
         {
             return OnOff(PlayerSettings.Fullscreen);
         }
 
+        // The UI scale row's value, as a percentage.
         public static string UiScale()
         {
             return Cycle(PercentText(PlayerSettings.UiScale * PERCENT_MAX));
@@ -64,6 +68,7 @@ namespace Kaiju.Game
             return cap <= 0 ? Tr.T("UNLIMITED") : Tr.F("%d FPS", cap);
         }
 
+        // The frame cap row's value.
         public static string Fps()
         {
             return Cycle(FpsText(PlayerSettings.Cap()));
@@ -75,26 +80,31 @@ namespace Kaiju.Game
             return Tr.T((level ?? "").ToUpperInvariant());
         }
 
+        // The graphics level row's value.
         public static string Graphics()
         {
             return Cycle(LevelName(PlayerSettings.GraphicsLevel()));
         }
 
+        // The time-of-day row's value, in capitals.
         public static string TimeOfDay()
         {
             return Cycle(Tr.T(S.TimeOfDay.Label(PlayerSettings.TimeOfDay)).ToUpperInvariant());
         }
 
+        // The weather row's value, in capitals.
         public static string Weather()
         {
             return Cycle(Tr.T(S.Weather.Label(PlayerSettings.Weather)).ToUpperInvariant());
         }
 
+        // The signature button row's value: HOLD or TOGGLE.
         public static string Held()
         {
             return Cycle(Tr.T(PlayerSettings.HoldToggle ? "TOGGLE" : "HOLD"));
         }
 
+        // The gore row's value: ON or REDUCED.
         public static string Gore()
         {
             return Cycle(Tr.T(PlayerSettings.Gore ? "ON" : "REDUCED"));
@@ -144,6 +154,7 @@ namespace Kaiju.Game
             return KeyBinds.Text(action, slot);
         }
 
+        // What Take makes of a press while a binding waits.
         public enum Press { Ignore, Cancel, Bind }
 
         // What the press `input` does to the binding waiting in `slot` (controls_menu.gd _input): Esc keeps the

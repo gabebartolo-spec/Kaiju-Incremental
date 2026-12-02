@@ -21,6 +21,7 @@ public static class DemoCardCheck
 
     static string Rows(DemoCardModel m) => string.Join(", ", m.rows.ConvertAll(r => r.label + "=" + r.value));
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         checks = 0;

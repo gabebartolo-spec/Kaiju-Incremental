@@ -21,6 +21,7 @@ static class ArenaEdgeCheck
     static readonly string[] SIDES = { "n", "s", "e", "w" };
     static int failed, checks;
 
+    // One golden case: the stage, map seed, arena size, Godot's street trees, and the roads and posts it found.
     sealed class Case
     {
         public int stage, mapSeed;
@@ -30,6 +31,7 @@ static class ArenaEdgeCheck
         public string[] sides, dry;
     }
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         S.FileAccess.Root = repoRoot;

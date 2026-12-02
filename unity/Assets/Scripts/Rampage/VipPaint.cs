@@ -7,6 +7,7 @@ public static class VipPaint
     // scenes/helicopter_model.gd _paint: a painted voxel keeps this much of its own light and shade.
     const float SHADE_MIN = 0.8f, SHADE_MAX = 1.15f, SHADE_FLOOR = 0.01f;
 
+    // A colour's luminance, 0..1.
     public static float Luminance(int rgb) => (((rgb >> 16) & 255) * LUM_R + ((rgb >> 8) & 255) * LUM_G + (rgb & 255) * LUM_B) / 255f;
 
     // Repaints `rgb` in place (one colour per voxel of `xyz`, three ints a voxel): every voxel takes `paint`
@@ -41,6 +42,7 @@ public static class VipPaint
         return glow;
     }
 
+    // A colour channel scaled by `lit`, rounded and capped at 255.
     static int Channel(int value, float lit)
     {
         int v = (int)(value * lit + 0.5f);

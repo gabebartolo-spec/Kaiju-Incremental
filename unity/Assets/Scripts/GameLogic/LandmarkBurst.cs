@@ -43,6 +43,7 @@ namespace Kaiju.Game
         // GDScript floats: a life ends on the frame Godot's summed clock reaches it, to the bit.
         public double chunkLife, cloudLife;
 
+        // Reads tuning "landmark_burst" (`cfg`); chunk_voxels and chunk_speed are [min, max] pairs.
         public static LandmarkBurstTuning From(S.GDict cfg)
         {
             S.GArray<S.Variant> voxels = cfg["chunk_voxels"], speed = cfg["chunk_speed"];
@@ -77,6 +78,7 @@ namespace Kaiju.Game
         public float dustSize;
     }
 
+    // landmark_burst.gd's plan for one section's burst: the chunks, the dust cloud, and their poses over time.
     public static class LandmarkBurst
     {
         // carve_job.gd SAMPLES (BuildingMesher.SAMPLES_PER_CHUNK) per CHUNK_CELLS (a structural chunk, 8 cells a side).
@@ -163,6 +165,8 @@ namespace Kaiju.Game
             return plan;
         }
 
+        // One chunk from every n-th sample (about tuning.chunks in all): flung outward with a random turn and rise, lit
+        // or dark at random, drawing from `rng` in Godot's order.
         static void Throw(IReadOnlyList<BurstPart> parts, N.Vector2 middle, S.RandomNumberGenerator rng,
             LandmarkBurstTuning tuning, LandmarkBurstPlan plan)
         {
@@ -182,6 +186,7 @@ namespace Kaiju.Game
             }
         }
 
+        // The cloud's size from the section's span, and tuning.clouds puffs at random inside its box.
         static void Cover(N.Vector3 lo, N.Vector3 hi, S.RandomNumberGenerator rng, LandmarkBurstTuning tuning,
             LandmarkBurstPlan plan)
         {
@@ -199,6 +204,7 @@ namespace Kaiju.Game
         // _process: the spray is gone once t reaches the chunks' life; before that it shrinks over the last part.
         public static bool SprayAlive(double t, LandmarkBurstTuning tuning) => t < tuning.chunkLife;
 
+        // A chunk's scale at `t`: 1, then down to 0 over the last SHRINK_SHARE of chunk_life.
         public static float Shrink(double t, LandmarkBurstTuning tuning)
         {
             double life = tuning.chunkLife;
@@ -226,6 +232,7 @@ namespace Kaiju.Game
         // _draw_clouds: a puff's size and alpha at k.
         public static float CloudScale(float cloudSize, double k) => (float)(cloudSize * (CLOUD_START + CLOUD_SWELL * k));
 
+        // The cloud's alpha: cloud_alpha falling as 1 - k squared.
         public static float CloudAlpha(LandmarkBurstTuning tuning, double k) => (float)(tuning.cloudAlpha * (1.0 - k * k));
 
         // _outward: flat, away from the landmark's middle; zero stays zero.

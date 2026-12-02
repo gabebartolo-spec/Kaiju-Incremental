@@ -12,6 +12,7 @@ static class WaterCheck
     const long MostBytesPerStep = 4096;
     const double Inside = 7.0, Outside = 9.0;
 
+    // Runs this file's checks; returns how many failed.
     public static int Run()
     {
         WaterBasin basin = new WaterBasin(new Vector2(0.0, 0.0), 1.0, new Vector2i(Side, Side), 0.0);

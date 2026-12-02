@@ -60,11 +60,13 @@ namespace Kaiju.Game
             return tree.CanBuy(id, rubble) ? "buy" : "poor";
         }
 
+        // The node is not shown at all yet.
         public static bool Hidden(UpgradeTree tree, string id)
         {
             return tree.RevealOf(id) == UpgradeTree.Reveal.HIDDEN;
         }
 
+        // The node shows only its shape (SHAPE_TEXT for a title, no role).
         public static bool ShapeOnly(UpgradeTree tree, string id)
         {
             return tree.RevealOf(id) == UpgradeTree.Reveal.SHAPE;
@@ -142,6 +144,7 @@ namespace Kaiju.Game
             return o;
         }
 
+        // The readout's bank line.
         public static string Biomass(long value)
         {
             return Tr.F("BIOMASS  %d", value);
@@ -153,6 +156,7 @@ namespace Kaiju.Game
             return Tr.F("SPECIMEN  %s   STAGE %d / %d", Tr.T(Gd.Str(species["name"])).ToUpperInvariant(), tree.Stage(), STAGES);
         }
 
+        // The node's name in the player's language, or SHAPE_TEXT while only its shape shows.
         public static string Title(UpgradeTree tree, string id)
         {
             if (ShapeOnly(tree, id)) return SHAPE_TEXT;
@@ -160,6 +164,7 @@ namespace Kaiju.Game
             return Tr.T(Gd.Str(def["name"]));
         }
 
+        // EVOLUTION or ULTIMATE for those roles, "" otherwise and while only its shape shows.
         public static string RoleText(UpgradeTree tree, string id)
         {
             if (ShapeOnly(tree, id)) return "";
@@ -180,6 +185,7 @@ namespace Kaiju.Game
             return sizeTier == 2 ? "adolescent" : "adult";
         }
 
+        // The evolution line for the stage it grows into; any stage but baby or adolescent reads as the adult.
         static string GrowsInto(string stage)
         {
             if (stage == "baby") return Tr.T("Grows into the baby.");
@@ -311,6 +317,7 @@ namespace Kaiju.Game
             return parts[parts.Length - 1].Trim();
         }
 
+        // A growth stage's name in the player's language; anything else as it is.
         static string StageName(string stage)
         {
             return stage == "baby" || stage == "adolescent" || stage == "adult" ? Tr.T(stage) : stage;

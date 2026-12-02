@@ -68,6 +68,8 @@ namespace Kaiju.Game
         public static N.Vector3 Euler(N.Vector3 bx, N.Vector3 by, N.Vector3 bz) =>
             Angles(new float[,] { { bx.X, by.X, bz.X }, { bx.Y, by.Y, bz.Y }, { bx.Z, by.Z, bz.Z } });
 
+        // get_euler_normalized: orthonormalizes the columns, flips the basis when its determinant is negative, then
+        // reads YXZ angles; within GIMBAL_EPSILON of straight up or down the roll is folded into the yaw.
         static N.Vector3 Angles(float[,] b)
         {
             // orthonormalize: Gram-Schmidt on the columns.
@@ -104,6 +106,7 @@ namespace Kaiju.Game
 
         static float Length(N.Vector3 v) => MathF.Sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z);
 
+        // A zero vector stays zero, as Godot's normalize leaves it.
         static N.Vector3 Normalize(N.Vector3 v)
         {
             float lengthSq = v.X * v.X + v.Y * v.Y + v.Z * v.Z;

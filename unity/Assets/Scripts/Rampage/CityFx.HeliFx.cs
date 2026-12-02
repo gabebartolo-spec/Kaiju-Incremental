@@ -29,6 +29,7 @@ public sealed partial class CityFx
     // The flash quad is placed by its shader: bounds that never cull it.
     const float FLARE_BOUNDS = 1e6f;
 
+    // One heli flare: where, how big, when it began and how long it lasts.
     sealed class HeliFlash
     {
         public Vector3 at;
@@ -41,6 +42,7 @@ public sealed partial class CityFx
         internal float carry;
         internal bool on = true;
 
+        // Stops the trail leaving puffs.
         public void End() => on = false;
     }
 
@@ -97,6 +99,7 @@ public sealed partial class CityFx
             Now, Seed());
     }
 
+    // A new smoke trail, on until End.
     public HeliTrail StartTrail() => new HeliTrail();
 
     // smoke_trail, one frame: the puffs born since the last frame, left in the air where the wreck is now (Godot's
@@ -178,6 +181,7 @@ public sealed partial class CityFx
         }
     }
 
+    // Destroys the flare material and quad.
     void DisposeHeliFx()
     {
         if (flareMat != null) Object.Destroy(flareMat);

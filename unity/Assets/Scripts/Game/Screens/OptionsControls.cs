@@ -18,6 +18,7 @@ public sealed class OptionsControls : MonoBehaviour
     // The frame the wait began: the pad A that opened it is not a press during it.
     int waitFrame = -1;
 
+    // Opens the Controls page over `host`; Close gives focus back to `opener`.
     public static OptionsPage Open(Transform host, Selectable opener)
     {
         OptionsPage page = OptionsPage.Open("Controls", "CONTROLS", host, opener);
@@ -44,6 +45,7 @@ public sealed class OptionsControls : MonoBehaviour
         return page;
     }
 
+    // A binding button for `action` in `slot`; pressing it waits for the new binding.
     KitButton Cell(OptionsPage page, string action, string slot)
     {
         KitButton b = page.Choice(() => Wait(action, slot));
@@ -51,6 +53,7 @@ public sealed class OptionsControls : MonoBehaviour
         return b;
     }
 
+    // Starts waiting for a new binding of `action` in `slot`, unless this click is swallowed.
     void Wait(string action, string slot)
     {
         if (TakeSwallow()) return;
@@ -60,6 +63,7 @@ public sealed class OptionsControls : MonoBehaviour
         Inputs.BeginCapture(slot);
     }
 
+    // Puts every binding back to its default, unless this click is swallowed.
     void ResetAll()
     {
         if (TakeSwallow()) return;
@@ -69,6 +73,7 @@ public sealed class OptionsControls : MonoBehaviour
         Debug.Log($"flow: settings controls reset, {Resets} resets");
     }
 
+    // True once, eating the click, when the binding just captured was the left mouse button.
     bool TakeSwallow()
     {
         if (!swallowClick) return false;
@@ -76,6 +81,7 @@ public sealed class OptionsControls : MonoBehaviour
         return true;
     }
 
+    // Stops waiting for a binding and ends the input capture.
     void StopWaiting()
     {
         waitAction = waitSlot = null;
@@ -120,6 +126,7 @@ public sealed class OptionsControls : MonoBehaviour
         XInput.START, XInput.BACK, XInput.LB, XInput.RB, XInput.L3, XInput.R3, XInput.LT, XInput.RT,
     };
 
+    // True when any of the PAD_BITS buttons went down this frame.
     static bool PadPressed()
     {
         foreach (int bit in PAD_BITS) if (Inputs.PadDown(bit)) return true;

@@ -19,6 +19,7 @@ public sealed class CaptureScout
     readonly int frames;
     int index;
 
+    // Opens the log at `path` and writes its head line: the frame size and the buildings.
     public CaptureScout(string path, int frames, S.RampageSim simulation, Croc body, int width, int height)
     {
         this.frames = frames;
@@ -45,6 +46,7 @@ public sealed class CaptureScout
 
     StringBuilder Num(float v) => line.Append(v.ToString("F3", CultureInfo.InvariantCulture));
 
+    // Appends `v` as a JSON array.
     StringBuilder Vec(Vector3 v)
     {
         line.Append('[');

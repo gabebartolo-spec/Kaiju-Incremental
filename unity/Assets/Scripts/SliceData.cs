@@ -15,6 +15,7 @@ public sealed class BuildingBlob
     public NativeArray<byte> cells, drawn, looks, palette, finish, fixtures;
 }
 
+// A sphere on a bone (the body and tail lists): the bone's name and the radius.
 [Serializable]
 public sealed class SphereDef
 {
@@ -22,6 +23,7 @@ public sealed class SphereDef
     public float r;
 }
 
+// The slice's numbers from StreamingAssets/tuning.json, with their defaults.
 [Serializable]
 public sealed class Tuning
 {
@@ -94,6 +96,7 @@ public sealed class Tuning
     // Values live only in tuning.json (as light_match_m does in fire.json).
     public float lab_key_match_m, lab_rim_match_m, lab_screens_match_m, lab_focus_match_m, lab_wash_match_m, lab_bolt_match_m;
 
+    // The match distance of lab lamp `lamp`; any other name gets the wash's.
     public float LabMatch(string lamp) => lamp switch
     {
         "key" => lab_key_match_m, "rim" => lab_rim_match_m, "screens" => lab_screens_match_m,
@@ -125,21 +128,25 @@ public sealed class Tuning
     public SphereDef[] tail = new SphereDef[0];
 }
 
+// Loads the slice's data from StreamingAssets.
 public static class SliceData
 {
     public static string Dir => Path.Combine(Application.streamingAssetsPath, "slice");
 
+    // Reads tuning.json.
     public static Tuning LoadTuning()
     {
         string path = Path.Combine(Application.streamingAssetsPath, "tuning.json");
         return JsonUtility.FromJson<Tuning>(File.ReadAllText(path));
     }
 
+    // Reads slice/`name` as a JSON object.
     public static Dictionary<string, object> LoadJson(string name)
     {
         return MiniJson.Obj(MiniJson.Parse(File.ReadAllText(Path.Combine(Dir, name))));
     }
 
+    // Copies `size` bytes from `raw` at `at` into a new persistent array and moves `at` past them.
     static NativeArray<byte> Take(byte[] raw, ref int at, int size)
     {
         var a = new NativeArray<byte>(size, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
@@ -148,6 +155,7 @@ public static class SliceData
         return a;
     }
 
+    // Reads slice/buildings.bin (header "KSB1", a count, then the buildings); throws on a bad header.
     public static List<BuildingBlob> LoadBuildings()
     {
         byte[] raw = File.ReadAllBytes(Path.Combine(Dir, "buildings.bin"));
@@ -190,6 +198,7 @@ public static class SliceData
         return list;
     }
 
+    // Frees a building's native arrays.
     public static void Dispose(BuildingBlob b)
     {
         b.palette.Dispose();
@@ -197,6 +206,7 @@ public static class SliceData
         b.fixtures.Dispose();
     }
 
+    // A "RRGGBB..." string as an opaque Color.
     public static Color Hex(object value)
     {
         string s = (string)value;
@@ -204,6 +214,7 @@ public static class SliceData
         return new Color(((v >> 16) & 255) / 255f, ((v >> 8) & 255) / 255f, (v & 255) / 255f, 1);
     }
 
+    // `key` as a float, or `fallback` when it is missing or not a number.
     public static float F(Dictionary<string, object> d, string key, float fallback)
     {
         return d.TryGetValue(key, out object v) && v is double x ? (float)x : fallback;

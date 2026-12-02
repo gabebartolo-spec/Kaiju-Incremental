@@ -6,6 +6,7 @@ using S = Kaiju.Sim;
 // an umbrella with a lounger under it at every BeachLayout spot, and the volleyball courts' lines and nets.
 public static class BeachProps
 {
+    // Config shorthands: a hex colour as 0xRRGGBB, a count as an int.
     static int Hex(S.GDict colors, string key) => System.Convert.ToInt32(S.Gd.Str(colors[key]), 16);
 
     static int Cells(S.Variant v) => (int)S.Num.I(v);

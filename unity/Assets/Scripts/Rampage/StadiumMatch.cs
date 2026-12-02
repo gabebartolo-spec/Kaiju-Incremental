@@ -29,6 +29,7 @@ public sealed class StadiumMatch
     const double KICK_SPREAD = 0.8, PASS = 0.8, KICK_MIN = 0.3;
     const double ARC = 4.0, ARC_MAX = 1.5, ARC_PER_M = 0.25;
 
+    // One player: position, home spot, flight exit, heading, team, skin, gait phase, pull and wait.
     public sealed class Player
     {
         public S.Vector2 pos, home, exit;
@@ -160,6 +161,7 @@ public sealed class StadiumMatch
         return dead;
     }
 
+    // One step: panics once the stadium has lost a part, then plays or flees, and steps the crowd.
     public void Step(double delta)
     {
         clock += delta;
@@ -277,6 +279,7 @@ public sealed class StadiumMatch
         if (kickIn <= 0.0 && holder.pos.DistanceTo(ball) < REACH) Kick(holder);
     }
 
+    // The holder kicks the ball, usually to a team-mate, else to a random spot on the pitch; schedules the next kick.
     void Kick(Player from)
     {
         var mates = new List<Player>();

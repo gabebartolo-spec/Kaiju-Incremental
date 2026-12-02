@@ -19,6 +19,7 @@ static class PoliceCheck
     static int failed, checks;
     static GDict cfg;
 
+    // A live city for the check: the sim, its street people, traffic and police, stepped together.
     sealed class World
     {
         public RampageSim sim;
@@ -28,6 +29,7 @@ static class PoliceCheck
         public int c;  // the crossing the kaiju is aimed at
         public Vector2 u;  // the street from the kaiju to it
 
+        // One frame of traffic, police (unless `withPolice` is false) and street people.
         public void Frame(bool withPolice = true)
         {
             traffic.Step(Dt);
@@ -35,12 +37,14 @@ static class PoliceCheck
             people.Step(Dt, sim.kaijuPos, 1.0, true);
         }
 
+        // Frames for `seconds`.
         public void Run(double seconds, bool withPolice = true)
         {
             int n = (int)Math.Ceiling(seconds / Dt);
             for (int k = 0; k < n; k++) Frame(withPolice);
         }
 
+        // The police cars now in traffic.
         public int PoliceCars()
         {
             int n = 0;
@@ -49,6 +53,7 @@ static class PoliceCheck
             return n;
         }
 
+        // The officers now on the street.
         public List<Police.Officer> Officers()
         {
             var o = new List<Police.Officer>();
@@ -58,6 +63,7 @@ static class PoliceCheck
         }
     }
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         failed = 0;

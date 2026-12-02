@@ -32,6 +32,7 @@ public sealed class StadiumView
 
     public int FansDrawn { get; private set; }
 
+    // Builds the match and every mesh it needs: pitch marks, tunnel mouths, ball, kits and the fans' outfits.
     public StadiumView(S.RampageSim sim, int index, CityFx fx, Shader shader, S.RandomNumberGenerator rng, int crowdMax)
     {
         match = new StadiumMatch(sim, index, at => fx.Puff(new Vector3((float)at.x, (float)at.y, (float)at.z)), rng, crowdMax);
@@ -69,6 +70,7 @@ public sealed class StadiumView
         }
     }
 
+    // A plain voxel material with GPU instancing on.
     static Material Instanced(Shader shader, float voxel)
     {
         Material m = ArmyView.PlainMaterial(shader, voxel);
@@ -76,6 +78,7 @@ public sealed class StadiumView
         return m;
     }
 
+    // A colour value "rrggbb" as an int.
     static int Hex(S.Variant color) => Convert.ToInt32(S.Gd.Str(color), HEX);
 
     // scenes/pitch_props.gd mesh: the sport's lines, posts and strip in its colours.
@@ -143,8 +146,10 @@ public sealed class StadiumView
         return meshes.ToArray();
     }
 
+    // Steps the match by `dt`.
     public void Step(float dt) => match.Step(dt);
 
+    // Draws the pitch marks, tunnel mouths, players, the ball while it shows, and the fans.
     public void Draw()
     {
         Graphics.DrawMesh(props, pitch, marks, 0);
@@ -158,6 +163,7 @@ public sealed class StadiumView
         if (match.crowd != null) Fans(match.crowd);
     }
 
+    // Draws the players, batched by kit and pose.
     void Players()
     {
         Array.Clear(playerCounts, 0, playerCounts.Length);
@@ -171,6 +177,7 @@ public sealed class StadiumView
             if (playerCounts[k] > 0) Graphics.DrawMeshInstanced(kits[k], 0, people, playerBatches[k], playerCounts[k]);
     }
 
+    // The rotation that looks along a sim heading (z flipped), or none for a zero heading.
     static Quaternion Facing(S.Vector2 heading)
     {
         var forward = new Vector3((float)heading.x, 0f, -(float)heading.y);
@@ -211,6 +218,7 @@ public sealed class StadiumView
         return world * Matrix4x4.TRS(new Vector3(0f, (float)pose.lift, 0f), own, Vector3.one);
     }
 
+    // Destroys every mesh and material.
     public void Dispose()
     {
         foreach (Mesh[] set in new[] { kits, seated, standing, new[] { props, mouth, ball } })

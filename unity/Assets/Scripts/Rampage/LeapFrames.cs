@@ -1,7 +1,7 @@
 using System;
 
 // scenes/clip_leap.gd: which frame of the keyed leap the sim's dash is on. The sim owns the timing and the
-// height (sim/game/dash.gd); the clip only poses the body. No engine types, so unity/SimTests runs it.
+// height (sim/dash.gd, F-011); the clip only poses the body. No engine types, so unity/SimTests runs it.
 public static class LeapFrames
 {
     // clip_leap.gd _init: the frame the feet leave the ground and the frame they are back on it, read from

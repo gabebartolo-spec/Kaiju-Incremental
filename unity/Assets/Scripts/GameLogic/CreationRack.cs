@@ -15,6 +15,7 @@ namespace Kaiju.Game
         public bool Locked, Selectable;
     }
 
+    // creation_rack.gd: which titans the lab's rack holds for a save.
     public static class CreationRack
     {
         // creation_rack.gd titans(save).

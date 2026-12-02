@@ -57,6 +57,7 @@ public sealed class TreeReveal : Selectable, IPointerClickHandler, ISubmitHandle
         if (age >= END_S) Finish();
     }
 
+    // The swap: shows the new stage's headline and lines.
     void Swap()
     {
         swapped = true;
@@ -64,6 +65,7 @@ public sealed class TreeReveal : Selectable, IPointerClickHandler, ISubmitHandle
         lines.text = reveal.lines;
     }
 
+    // Ends the reveal once: removes it and calls the done callback.
     public void Finish()
     {
         if (finished) return;
@@ -72,6 +74,7 @@ public sealed class TreeReveal : Selectable, IPointerClickHandler, ISubmitHandle
         done?.Invoke();
     }
 
+    // A click or press ends the reveal, once SKIP_AFTER_S has passed.
     void TrySkip()
     {
         if (age >= SKIP_AFTER_S) Finish();

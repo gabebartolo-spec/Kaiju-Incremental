@@ -20,6 +20,8 @@ namespace Kaiju.Game
         public int slices, windowFrames, perChunk, debris;
         public float push, up;
 
+        // Reads tuning "blast_fx": slices, window_frames, per_chunk, push and up from its "break" section, debris
+        // from the top level.
         public static BlastBreakTuning From(S.GDict blastFx)
         {
             S.GDict cfg = blastFx["break"];
@@ -63,6 +65,7 @@ namespace Kaiju.Game
         public float dustSize;
     }
 
+    // The break itself (see the file header): fresh blasts, the breaks still running, and their dice.
     public sealed class BlastBreak
     {
         // building_view.gd:12-13 BITTEN, BITE_CHANCE: a chunk next to a hole keeps this share of its voxels, and this
@@ -114,6 +117,7 @@ namespace Kaiju.Game
         readonly List<Fresh> blasts = new List<Fresh>();
         readonly List<Running> queue = new List<Running>();
 
+        // rng is the break's own stream ("Own stream is fine"), never the sim's.
         public BlastBreak(BlastBreakTuning tuning, S.RandomNumberGenerator rng)
         {
             this.tuning = tuning;

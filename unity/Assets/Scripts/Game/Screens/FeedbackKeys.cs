@@ -119,6 +119,7 @@ public sealed class FeedbackKeys : MonoBehaviour
         Debug.Log($"flow: feedback sent, ok {result.ok}, path {reportPath}, {box.text.Trim().Length} chars, picture {(shot != null ? "taken" : "placeholder")}, problems [{problems}]");
     }
 
+    // Opens the folder of the written report; does nothing before a report exists.
     public void OpenFolder()
     {
         if (string.IsNullOrEmpty(reportPath)) return;

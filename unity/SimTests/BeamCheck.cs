@@ -7,6 +7,7 @@ static class BeamCheck
 {
     const int Cases = 200;
 
+    // Runs this file's checks; returns how many failed.
     public static int Run()
     {
         Random rng = new Random(1);

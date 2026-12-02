@@ -7,6 +7,7 @@ using UnityEngine.Rendering;
 
 public static class GlobeSphere
 {
+    // The sphere mesh at `radius`, with GlobeOrbit's segments and rings.
     public static Mesh Make(float radius)
     {
         int segments = GlobeOrbit.SEGMENTS, rows = GlobeOrbit.RINGS + 1;

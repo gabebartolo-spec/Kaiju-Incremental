@@ -72,6 +72,7 @@ public static class GraphicsView
         Camera(data, GraphicsPreset.Current());
     }
 
+    // Sets one camera's AA, dynamic resolution and upscaler, FSR sharpness, SSAO and SSGI from the preset.
     static void Camera(HDAdditionalCameraData data, GraphicsPreset p)
     {
         data.antialiasing = p.aa == CameraAa.Smaa ? HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing
@@ -91,6 +92,7 @@ public static class GraphicsView
     static DynamicResUpscaleFilter Filter(Upscaler u) =>
         u == Upscaler.Bilinear ? DynamicResUpscaleFilter.CatmullRom : DynamicResUpscaleFilter.EdgeAdaptiveScalingUpres;
 
+    // Overrides one HDRP frame setting on the camera.
     static void FrameSetting(HDAdditionalCameraData data, FrameSettingsField field, bool on)
     {
         data.customRenderingSettings = true;
@@ -98,6 +100,7 @@ public static class GraphicsView
         data.renderingPathCustomFrameSettings.SetEnabled(field, on);
     }
 
+    // The sun's shadow resolution (one cascade's) and its angular size.
     static void Sun(HDAdditionalLightData light, GraphicsPreset p)
     {
         light.SetShadowResolutionOverride(true);
@@ -105,6 +108,7 @@ public static class GraphicsView
         light.angularDiameter = (float)p.sunAngular;
     }
 
+    // The volume profile's shadow distance, cascades, SSAO and SSGI; warns if the look asks for the unported far blur.
     static void Profile(VolumeProfile look, GraphicsPreset p)
     {
         HDShadowSettings shadows = Get<HDShadowSettings>(look);
@@ -119,5 +123,6 @@ public static class GraphicsView
     // The look's far blur (looks.json far_blur_amount; D-360 ships it at 0, so no camera carries one).
     static double LookFarBlur() => S.Num.F(S.Content.Look().Get("far_blur_amount", 0.0));
 
+    // The profile's component of type T, added when it has none.
     static T Get<T>(VolumeProfile look) where T : VolumeComponent => look.TryGet(out T found) ? found : look.Add<T>(true);
 }

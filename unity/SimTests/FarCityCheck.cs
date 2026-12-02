@@ -12,6 +12,7 @@ static class FarCityCheck
     const int RUN = 0;
     static int failed, checks;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         failed = 0;

@@ -26,6 +26,7 @@ public sealed partial class Croc
         for (int i = 0; i < pushers.Length; i++) pushers[i].MovePosition(prevBody[i]);
     }
 
+    // Destroys the pusher bodies, if any.
     void DropPushers()
     {
         if (pushers == null) return;

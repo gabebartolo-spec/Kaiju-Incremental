@@ -13,6 +13,7 @@ public sealed partial class RampageGame
     SkylineRampage farRampage;
     readonly List<(Material mat, Bounds bounds)> bayGlow = new List<(Material mat, Bounds bounds)>();
 
+    // Builds the boats, the skyline, the far rampage when on, the bay glow, then the wildlife.
     void BuildFarCity(Shader lit, int seed, Transform root)
     {
         BuildBoats(lit, root);
@@ -70,6 +71,7 @@ public sealed partial class RampageGame
         wildlife.Step(dt);
     }
 
+    // Logs the far rampage and its beast, then disposes the wildlife, rampage, skyline, bay glow and boats.
     void DisposeFarCity()
     {
         DisposeWildlife();

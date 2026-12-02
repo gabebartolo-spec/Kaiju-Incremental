@@ -17,6 +17,7 @@ public static class QuietWindow
     const uint SWP_NOSIZE = 0x0001, SWP_NOACTIVATE = 0x0010;
     static readonly IntPtr HWND_BOTTOM = new IntPtr(1);
 
+    // Win32 calls to find this process's Unity window and move it.
     [DllImport(USER, CharSet = CharSet.Unicode)]
     static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string windowClass, string title);
     [DllImport(USER)] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
@@ -37,6 +38,8 @@ public static class QuietWindow
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Late() => Hide();
 
+    // With -quiet-window: moves this process's window past the right edge of the desktop, at the back, without
+    // activating it.
     static void Hide()
     {
         if (!on) return;

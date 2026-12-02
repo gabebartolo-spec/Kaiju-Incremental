@@ -3,7 +3,7 @@ using UnityEngine;
 using S = Kaiju.Sim;
 
 // scenes/slam_view.gd (D-337): what the player sees of the croc's slam into a building at or over his shoulder
-// (sim/game/momentum.gd): a camera kick sized by the slam's strength, the building shuddering along the blow
+// (sim/momentum.gd, F-011): a camera kick sized by the slam's strength, the building shuddering along the blow
 // and easing out (slam_fx), the body stopped in its keyed take (scenes/gait_clip.gd run), and the run's dust
 // trail while momentum is up (scenes/powers_view.gd update). Presentation only: the sim decided the slam,
 // its dent and the stop.
@@ -12,6 +12,7 @@ public sealed class SlamView
     // scenes/gait_clip.gd run: the take a slam stops him in.
     const string SLAM_CLIP = "slam_stop";
 
+    // One building shuddering: which, along what line, its rest and current offsets, size and age.
     sealed class Shudder
     {
         public int building;
@@ -33,6 +34,7 @@ public sealed class SlamView
     public int Slams { get; private set; }
     public int Shuddering => live.Count;
 
+    // Reads the shudder size and timing from tuning slam_fx.
     public SlamView(S.RampageSim sim, CityDraw city, CityFx fx, CameraShake shake, Croc croc, Tuning tuning)
     {
         this.sim = sim;

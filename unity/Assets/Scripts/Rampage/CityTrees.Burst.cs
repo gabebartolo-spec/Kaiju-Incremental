@@ -51,6 +51,7 @@ public sealed partial class CityTrees
         cells.ContainsKey(c + Vector3Int.right) && cells.ContainsKey(c + Vector3Int.left) && cells.ContainsKey(c + Vector3Int.up)
         && cells.ContainsKey(c + Vector3Int.down) && cells.ContainsKey(c + new Vector3Int(0, 0, 1)) && cells.ContainsKey(c + new Vector3Int(0, 0, -1));
 
+    // A Unity point in Godot axes (z negated).
     static Vector3 Godot(Vector3 unity) => new Vector3(unity.x, unity.y, -unity.z);
 
     // crush: every tree whose base lies within `radius` of `at` (Godot axes) goes down.
@@ -121,6 +122,7 @@ public sealed partial class CityTrees
 
     public int Debris => (leafField?.Live ?? 0) + (barkField?.Live ?? 0);
 
+    // Each frame: throws the felled trees' debris, ticks the leaf and bark fields, and remakes the changed tiles.
     public void Tick()
     {
         Throw();

@@ -21,6 +21,7 @@ public sealed class PostFxView
     readonly PostFxState state = new PostFxState();
     readonly PostFxPass pass;
 
+    // Adds a PostFxPass to `profile`, sets its vignette inner, outer and tint, and shows the first frame.
     public PostFxView(S.RampageSim sim, VolumeProfile profile)
     {
         this.sim = sim;
@@ -59,6 +60,7 @@ public sealed class PostFxView
     // One frame (scenes/post_fx.gd _process): `motion` is the 0..1 camera-motion setting.
     public void Step(float dt, float motion) => Step(dt, sim.hp / System.Math.Max(sim.maxHp, 0.001), motion);
 
+    // Writes this frame's vignette and fringe to the pass, or zeroes both when off; logs a hurt fringe.
     void Step(float dt, double hpShare, float motion)
     {
         if (!Enabled)

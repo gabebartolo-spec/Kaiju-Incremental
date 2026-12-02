@@ -5,16 +5,19 @@ using System.Runtime.CompilerServices;
 
 namespace Kaiju.Sim
 {
+    // Godot's RefCounted: the base of every object a Variant can hold.
     public class RefCounted
     {
         static long nextId;
         long id;
+        // A per-process id, handed out on first ask and kept.
         public long GetInstanceId() => id != 0 ? id : (id = System.Threading.Interlocked.Increment(ref nextId));
         public virtual bool HasMethod(string name) => false;
         // Only the native classes (Native.cs) answer this.
         public virtual Variant Call(string name, params Variant[] args) => throw new InvalidOperationException(name);
     }
 
+    // What every GArray and packed array offers, whatever its element type.
     public interface IGArray
     {
         long Size();
@@ -23,6 +26,8 @@ namespace Kaiju.Sim
         void AppendVariant(Variant v);
     }
 
+    // `_t` is the Godot type; numbers and small vectors sit in `_a` and `_b` (floats as their bits, two 32-bit parts
+    // packed low then high), everything else in `_o`.
     public struct Variant : IEquatable<Variant>
     {
         readonly byte _t;
@@ -35,6 +40,7 @@ namespace Kaiju.Sim
         public bool IsNil => _t == Gd.TYPE_NIL;
         public object Obj => _o;
 
+        // The packing helpers for the inline values.
         static long Bits(double d) => BitConverter.DoubleToInt64Bits(d);
         static long Pack(float x, float y) =>
             (long)(uint)BitConverter.SingleToInt32Bits(x) | ((long)BitConverter.SingleToInt32Bits(y) << 32);
@@ -42,6 +48,7 @@ namespace Kaiju.Sim
         static float Lo32(long v) => BitConverter.Int32BitsToSingle((int)v);
         static float Hi32(long v) => BitConverter.Int32BitsToSingle((int)(v >> 32));
 
+        // Each value becomes a Variant of its Godot type; a null dictionary, callable or object becomes nil.
         public static implicit operator Variant(bool v) => new Variant(Gd.TYPE_BOOL, v ? 1 : 0, 0, null);
         public static implicit operator Variant(long v) => new Variant(Gd.TYPE_INT, v, 0, null);
         public static implicit operator Variant(double v) => new Variant(Gd.TYPE_FLOAT, Bits(v), 0, null);
@@ -62,14 +69,18 @@ namespace Kaiju.Sim
         public static implicit operator Variant(Callable v) => v == null ? default : new Variant(Gd.TYPE_CALLABLE, 0, 0, v);
         public static implicit operator Variant(RefCounted v) => v == null ? default : new Variant(Gd.TYPE_OBJECT, 0, 0, v);
 
+        // An array as a Variant of the given array `type`; null becomes nil.
         internal static Variant OfArray(object array, long type) => array == null ? default : new Variant(type, 0, 0, array);
 
+        // Reading back: bool is GDScript truthiness, long and double read an int or a float either way (a float to long
+        // cuts toward zero), and a string reads nil as "" and other non-strings as Godot's str().
         public static implicit operator bool(Variant v) => Gd.Truthy(v);
         public static implicit operator long(Variant v) =>
             v._t == Gd.TYPE_FLOAT ? (long)BitConverter.Int64BitsToDouble(v._a) : v._a;
         public static implicit operator double(Variant v) =>
             v._t == Gd.TYPE_FLOAT ? BitConverter.Int64BitsToDouble(v._a) : v._a;
         public static implicit operator string(Variant v) => v._t == Gd.TYPE_NIL ? "" : v._o as string ?? Gd.Str(v);
+        // A Vector2i reads as a Vector2 too.
         public static implicit operator Vector2(Variant v) =>
             v._t == Gd.TYPE_VECTOR2I ? new Vector2((int)v._a, (int)(v._a >> 32)) : new Vector2(Lo32(v._a), Hi32(v._a));
         public static implicit operator Vector2i(Variant v) => new Vector2i((int)v._a, (int)(v._a >> 32));
@@ -110,15 +121,20 @@ namespace Kaiju.Sim
             }
         }
 
+        // The held dictionary's value at `key`, or `fallback`.
         public Variant Get(Variant key, Variant fallback = default) =>
             ((GDict)_o).Get(key, fallback);
+        // GDScript's `key in this`.
         public bool Has(Variant key) => Gd.In(key, this);
+        // The size of the held dictionary, array or string.
         public long Size() => _o is GDict d ? d.Size() : _o is IGArray a ? a.Size() : ((string)_o).Length;
         public bool IsEmpty() => Size() == 0;
 
         public bool IsNumber => _t == Gd.TYPE_INT || _t == Gd.TYPE_FLOAT;
         double Num => _t == Gd.TYPE_FLOAT ? BitConverter.Int64BitsToDouble(_a) : _a;
 
+        // GDScript's ==: the same type compares by value (dictionaries and arrays deeply, strings ordinally); across
+        // types only an int and a float compare, by value.
         public bool Equals(Variant o)
         {
             if (_t == o._t)
@@ -135,6 +151,7 @@ namespace Kaiju.Sim
 
         public override bool Equals(object o) => o is Variant v && Equals(v);
 
+        // By content for strings, dictionaries and arrays, by identity for objects, else from the inline bits and type.
         public override int GetHashCode()
         {
             if (_o is string s) return s.GetHashCode();
@@ -172,6 +189,9 @@ namespace Kaiju.Sim
         public static bool operator ==(Variant a, RefCounted b) => a.Equals((Variant)b);
         public static bool operator !=(Variant a, RefCounted b) => !a.Equals((Variant)b);
 
+        // Arithmetic as GDScript does it: int with int stays an int (division cuts toward zero), a string joins,
+        // Vector2 and Vector2i add and subtract part by part, a Vector2 times a number scales, anything else is done
+        // in doubles. Comparisons read both sides as numbers.
         static bool BothInt(Variant a, Variant b) => a._t == Gd.TYPE_INT && b._t == Gd.TYPE_INT;
         public static Variant operator +(Variant a, Variant b)
         {
@@ -244,12 +264,15 @@ namespace Kaiju.Sim
         public static bool operator >=(double a, Variant b) => a >= b.Num;
     }
 
+    // Godot's Callable: a function over Variant arguments.
     public class Callable
     {
         readonly Func<Variant[], Variant> _f;
+        // An empty Callable; IsValid is false and Call throws.
         public Callable() { }
         public Callable(Func<Variant[], Variant> f) { _f = f; }
         public bool IsValid() => _f != null;
+        // Calls the function with `args`.
         public Variant Call(params Variant[] args) => _f(args);
     }
 }

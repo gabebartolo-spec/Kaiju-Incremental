@@ -35,6 +35,7 @@ namespace Kaiju.Game
     {
         bool latched;
 
+        // Held: `down` as is. Hold-to-toggle: each press flips the latch, and the latch is the answer.
         public bool Read(bool down, bool pressed, bool holdToggle)
         {
             if (!holdToggle) { latched = false; return down; }
@@ -49,6 +50,8 @@ namespace Kaiju.Game
         public double Width, Strength;
         double shown, flash, beat, lastHp = -1.0;
 
+        // One frame: eases toward the hurt share of `hp`, adds the heartbeat pulse below heartbeatBelow and a flash on
+        // any drop in hp, then sets Width and Strength (0..1).
         public void Step(double hp, double maxHp, double dt, double widthMax, double alphaMax, double easeRate,
             double heartbeatBelow, double heartbeatHz, double heartbeatDepth, double flashS, double flashAlpha)
         {
@@ -73,6 +76,7 @@ namespace Kaiju.Game
     // The live news strip's queue and timing: one crawl at a time slides in, is read, slides out.
     public sealed class HudNewsQueue
     {
+        // What Tick tells the strip to do this frame.
         public enum Step { None, SlideIn, SlideOut, Gone }
 
         public readonly List<string> Shown = new List<string>();
@@ -90,6 +94,7 @@ namespace Kaiju.Game
         // How far through its slide out the leaving crawl is (0 none, 1 gone).
         public double Leaving => slideS <= 0.0 ? 1.0 : 1.0 - Math.Max(0.0, leaving) / slideS;
 
+        // Queues a crawl; an empty line is dropped, and past `max` the oldest waiting one goes.
         public void Add(string line)
         {
             if (string.IsNullOrEmpty(line)) return;

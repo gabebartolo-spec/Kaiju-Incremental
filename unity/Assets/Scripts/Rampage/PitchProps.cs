@@ -29,6 +29,7 @@ public static class PitchProps
         return new S.Vector2i(S.Gd.Roundi(half.x * RES * share), S.Gd.Roundi(half.y * RES * share));
     }
 
+    // The sport's cells: its field outline (an oval, or a rectangle with a halfway line) and its posts.
     public static Dictionary<S.Vector3i, int> Cells(S.GDict sport, S.Vector2 half)
     {
         var v = new Dictionary<S.Vector3i, int>();
@@ -50,6 +51,7 @@ public static class PitchProps
         return v;
     }
 
+    // Australian rules: a centre circle, and goal and behind posts at both ends.
     static void AflPosts(Dictionary<S.Vector3i, int> v, int fx)
     {
         Ellipse(v, AFL_RING, AFL_RING);  // centre circle
@@ -61,6 +63,7 @@ public static class PitchProps
             }
     }
 
+    // Gridiron: yard lines, and an upright with its crossbar at each end.
     static void Uprights(Dictionary<S.Vector3i, int> v, int fx, int fz)
     {
         for (int k = 1; k < YARD_LINES; k++)  // yard lines between the end zones
@@ -75,6 +78,7 @@ public static class PitchProps
         }
     }
 
+    // Football: a centre circle, a penalty box and a goal at each end.
     static void Goals(Dictionary<S.Vector3i, int> v, int fx)
     {
         Ellipse(v, GOAL_RING, GOAL_RING);
@@ -87,6 +91,7 @@ public static class PitchProps
         }
     }
 
+    // Cricket: the pitch strip, a crease and three stumps at each end.
     static void Stumps(Dictionary<S.Vector3i, int> v)
     {
         Box(v, -STRIP_X, 0, -1, STRIP_X, 0, 1, STRIP);  // the pitch strip
@@ -97,6 +102,7 @@ public static class PitchProps
         }
     }
 
+    // An ellipse outline of radii `rx`, `rz` in line cells.
     static void Ellipse(Dictionary<S.Vector3i, int> v, int rx, int rz)
     {
         int steps = Math.Max(MIN_STEPS, (int)S.Gd.Roundi((rx + rz) * PER_RADIUS));
@@ -107,6 +113,7 @@ public static class PitchProps
         }
     }
 
+    // A rectangle outline from (ax, az) to (bx, bz) in line cells.
     static void Rect(Dictionary<S.Vector3i, int> v, int ax, int az, int bx, int bz)
     {
         int lx = Math.Min(ax, bx), lz = Math.Min(az, bz), hx = Math.Max(ax, bx), hz = Math.Max(az, bz);
@@ -116,6 +123,7 @@ public static class PitchProps
         Box(v, hx, 0, lz, hx, 0, hz, LINE);
     }
 
+    // Cell shorthands: a line across the field at `x`, a post `cells` tall, a filled box of one kind.
     static void LineZ(Dictionary<S.Vector3i, int> v, int x, int halfZ) => Box(v, x, 0, -halfZ, x, 0, halfZ, LINE);
 
     static void Post(Dictionary<S.Vector3i, int> v, int x, int z, int cells) => Box(v, x, 0, z, x, cells - 1, z, POST);

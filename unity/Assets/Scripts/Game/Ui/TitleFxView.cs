@@ -70,6 +70,7 @@ public sealed class TitleFxView : IDisposable
     ComputeBuffer eyeBuf;
     readonly List<Vector4> eye = new List<Vector4>();
 
+    // Builds the glow materials, smoke banks and window-pane quads from the shore, district and title config.
     public TitleFxView(Shader shader, TitleShoreView shore, TitleCity.District district, S.GDict title, float smokeStrength)
     {
         this.shader = shader;
@@ -87,6 +88,7 @@ public sealed class TitleFxView : IDisposable
         Panes(district.heroPanes, hero);
     }
 
+    // A material on the TitleFx shader with `keyword` on, blending `src` over `dst`, in queue `queue`.
     Material Make(string keyword, BlendMode src, BlendMode dst, int queue)
     {
         var mat = new Material(shader) { renderQueue = queue };
@@ -97,6 +99,7 @@ public sealed class TitleFxView : IDisposable
         return mat;
     }
 
+    // A compute buffer holding `data` (at least one slot), released on Dispose.
     ComputeBuffer Buffer(List<Vector4> data)
     {
         var buf = new ComputeBuffer(Mathf.Max(1, data.Count), sizeof(float) * 4);
@@ -105,6 +108,7 @@ public sealed class TitleFxView : IDisposable
         return buf;
     }
 
+    // Appends one quad's three float4s: the position and width, `b`, then the height.
     static void Quad(List<Vector4> into, Vector3 at, float width, float height, Vector4 b)
     {
         into.Add(new Vector4(at.x, at.y, at.z, width));
@@ -134,6 +138,7 @@ public sealed class TitleFxView : IDisposable
         }
     }
 
+    // The window panes in `list` as one bank of quads; none when the list is empty.
     void Panes(List<TitleCity.Pane> list, S.GDict cfg)
     {
         if (list == null || list.Count == 0) return;
@@ -168,6 +173,7 @@ public sealed class TitleFxView : IDisposable
         eyeMat = Make("TITLE_GLOW", BlendMode.SrcAlpha, BlendMode.One, (int)RenderQueue.Transparent + EYE_PRIORITY);
     }
 
+    // Config number `key` as a float.
     static float N(S.GDict d, string key) => (float)S.Num.F(d[key]);
 
     // A flash at `at` (Godot axes): far_flash.gd with its spec; an additive one takes the player's flash scale.
@@ -180,6 +186,7 @@ public sealed class TitleFxView : IDisposable
         });
     }
 
+    // Moves the time on by `dt` and rebuilds this frame's lamp, fire, colossus and flash quads.
     public void Step(float dt)
     {
         time += dt;
@@ -241,6 +248,7 @@ public sealed class TitleFxView : IDisposable
         }
     }
 
+    // Draws `data`'s quads with `mat`, growing `buf` to the next power of two when it is too small.
     void Draw(Material mat, ref ComputeBuffer buf, List<Vector4> data, Bounds bounds)
     {
         if (data.Count == 0) return;
@@ -267,6 +275,7 @@ public sealed class TitleFxView : IDisposable
         return tex;
     }
 
+    // Releases the buffers and destroys the materials.
     public void Dispose()
     {
         foreach (ComputeBuffer b in buffers) b.Release();

@@ -36,6 +36,7 @@ public sealed class FlowStills : MonoBehaviour
     };
     public static readonly string[] SCREENS = { "title", "settings", "creation", "globe", "loading", "results", "tree", "demo_end" };
 
+    // A still asked for and not yet taken: its name, the frame to wait for, and the screen's conditions.
     sealed class Ask
     {
         public string name;
@@ -65,6 +66,7 @@ public sealed class FlowStills : MonoBehaviour
     public static bool On => dir != null;
     // True while a still is owed: the smoke run waits.
     public static bool Busy => owed.Count > 0;
+    // True once the still `name` has been written.
     public static bool Taken(string name) => taken.Contains(name);
 
     // Reads -flow-still <dir> once; the folder is made and the stills' host outlives scene reloads.
@@ -148,6 +150,7 @@ public sealed class FlowStills : MonoBehaviour
         Want("loading_meter", () => Loading.Shown, 0, () => Loading.Done >= LOADING_METER_STAGE);
     }
 
+    // Queues the still `name`; a name already taken or queued is skipped.
     public static void Want(string name, Func<bool> on, int settle = SETTLE, Func<bool> ready = null)
     {
         if (!On || taken.Contains(name) || owed.Any(a => a.name == name)) return;
@@ -184,6 +187,7 @@ public sealed class FlowStills : MonoBehaviour
         catch (Exception) { return false; }
     }
 
+    // Captures the frame at its end and writes <dir>/<name>.png at 1080p.
     IEnumerator Take(Ask ask)
     {
         yield return new WaitForEndOfFrame();

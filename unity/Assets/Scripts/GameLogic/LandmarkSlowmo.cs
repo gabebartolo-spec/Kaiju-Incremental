@@ -32,6 +32,8 @@ namespace Kaiju.Game
         // Real seconds the slow motion in play has run; negative when none is.
         double age = -1.0;
 
+        // `tuning` defaults to the "slowmo" section. While `suppressed` is true no fall starts slow motion and one
+        // playing stops; null means never.
         public LandmarkSlowmo(GDict tuning, Func<bool> suppressed)
         {
             cfg = tuning ?? Content.Section("slowmo");

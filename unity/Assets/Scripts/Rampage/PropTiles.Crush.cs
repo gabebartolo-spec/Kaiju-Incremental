@@ -9,6 +9,7 @@ using N = System.Numerics;
 // Godot hides a cell buried in its tile's merged cells; here a cell buried in its own prop's.
 public sealed partial class PropTiles
 {
+    // One drawn cell of a shape, kept for laying it out when the prop is crushed.
     struct CrushCell
     {
         // From the prop's base in Godot axes: _index's origin, (cell + 0.5 up) * voxel.
@@ -21,6 +22,7 @@ public sealed partial class PropTiles
     // One cube a voxel wide per colour, centred on its origin.
     readonly Dictionary<int, Shape> cubes = new Dictionary<int, Shape>();
 
+    // Stores a new shape's crush cells: every cell not buried in its own cells, flagged when its colour folds.
     void Keep(Dictionary<Vector3Int, int> cells, ICollection<int> folds)
     {
         var drawn = new List<CrushCell>();
@@ -36,6 +38,7 @@ public sealed partial class PropTiles
         shapeCells.Add(drawn.ToArray());
     }
 
+    // True when all six neighbours of `c` are cells of the shape.
     static bool Buried(Dictionary<Vector3Int, int> cells, Vector3Int c) =>
         cells.ContainsKey(c + Vector3Int.right) && cells.ContainsKey(c + Vector3Int.left) && cells.ContainsKey(c + Vector3Int.up)
         && cells.ContainsKey(c + Vector3Int.down) && cells.ContainsKey(c + new Vector3Int(0, 0, 1)) && cells.ContainsKey(c + new Vector3Int(0, 0, -1));
@@ -75,6 +78,7 @@ public sealed partial class PropTiles
         tile.dirty = true;
     }
 
+    // The crushed prop's mesh: each crush cell posed by PropCrush.Cell around the prop's base, away from `at`.
     Shape Flat(Prop prop, N.Vector3 at)
     {
         var baseAt = new N.Vector3(prop.at.x, 0f, -prop.at.z);
@@ -101,6 +105,7 @@ public sealed partial class PropTiles
         return new Shape { verts = verts.ToArray(), normals = normals.ToArray(), colors = colors.ToArray(), uvs = uvs.ToArray(), tris = tris.ToArray() };
     }
 
+    // The one-voxel cube mesh of a colour, made on first use and cached.
     Shape Cube(int color)
     {
         if (cubes.TryGetValue(color, out Shape cube)) return cube;

@@ -28,6 +28,7 @@ public sealed class WaterView : IDisposable
     // scenes/fire.gd WIND: the run's wind, which the waves run with.
     static readonly Vector2 WIND = new Vector2(2.2f, 0.9f);
 
+    // One vertex as the water mesh stores it (sequential layout, packed normal and tangent).
     [StructLayout(LayoutKind.Sequential)]
     struct Vertex
     {
@@ -96,6 +97,7 @@ public sealed class WaterView : IDisposable
     static float F(S.Variant v) => (float)S.Num.F(v);
     static Vector4 Linear(string look) => SliceData.Hex(S.Gd.Str(S.Content.Look()[look])).linear;
 
+    // Steps the ocean, writes the moving basins' heights, and clears the sim's splashes.
     public void Step(float dt)
     {
         ocean?.Step(dt);
@@ -105,6 +107,7 @@ public sealed class WaterView : IDisposable
 
     // ---- basins (scenes/water_view.gd) ----
 
+    // Sets up basin `n`'s height arrays (its fixed bed written once) and its height texture.
     void MakeBasin(int n)
     {
         S.WaterBasin basin = sim.water.basins[n];
@@ -376,6 +379,7 @@ public sealed class WaterView : IDisposable
         return mesh;
     }
 
+    // Disposes the ocean and destroys every mesh, material and texture.
     public void Dispose()
     {
         ocean?.Dispose();

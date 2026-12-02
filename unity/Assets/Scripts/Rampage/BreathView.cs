@@ -35,8 +35,10 @@ public sealed class BreathView : IDisposable
     Vector3 hit;
     int charges;
 
+    // Config number `key` as a float.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
+    // Builds the bolt rig, spine charge, scorch and cues for the croc's breath.
     public BreathView(S.RampageSim sim, CityFx fx, Croc croc, CityTrees trees, int seed, float exposureUnit, float lightMatch)
     {
         this.sim = sim;
@@ -66,6 +68,7 @@ public sealed class BreathView : IDisposable
         cues = new UpgradeCues(sim, fx, croc, tint);
     }
 
+    // Plays the breath's windup, beam and hits from the sim's events.
     public void OnEvent(S.GDict e)
     {
         string type = S.Gd.Str(e["type"]);
@@ -145,6 +148,7 @@ public sealed class BreathView : IDisposable
         return 1f;
     }
 
+    // Lists in `near` the buildings whose footprints overlap the box round line `a`-`b`.
     void NearLine(Vector3 a, Vector3 b)
     {
         near.Clear();
@@ -168,6 +172,7 @@ public sealed class BreathView : IDisposable
         cues.Step(dt, croc.position);
     }
 
+    // Frees the rig, the scorch and the cues.
     public void Dispose()
     {
         rig.Dispose();
@@ -188,10 +193,12 @@ public sealed class SpineCharge
     float t, wait, strike, lead, gap, jawShutAt = -1f, beamSeconds;
     bool live, jawOpened;
 
+    // Config shorthands: a number, and item `i` of an array, as floats.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
     static float At(S.GArray<S.Variant> a, int i) => (float)(double)S.Num.F(a[i]);
 
+    // The charge's bolt view and timings from the breath's `bolt` config, sized by `scale`.
     public SpineCharge(Croc croc, Shader boltShader, float scale, S.GDict bolt)
     {
         this.croc = croc;
@@ -221,6 +228,8 @@ public sealed class SpineCharge
         gap = (strikeIn - lead - hopLife) / Mathf.Max(1f, count - 1f);
     }
 
+    // Moves the charge on by `dt`: opens the jaw before the strike, redraws the arcs every so often, hides them at the
+    // strike and shuts the jaw after the beam.
     public void Step(float dt)
     {
         if (jawShutAt > 0f)
@@ -251,6 +260,7 @@ public sealed class SpineCharge
         view.Draw();
     }
 
+    // Draws a fresh set of arcs climbing the ridge.
     void Redraw()
     {
         lines.Clear();

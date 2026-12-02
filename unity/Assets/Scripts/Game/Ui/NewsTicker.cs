@@ -56,6 +56,7 @@ public sealed class NewsTicker : MonoBehaviour
         return t;
     }
 
+    // Builds the red strip, the crawl label and the tag box for `lines`; `scrolling` says whether the crawl moves.
     void Build(IList<string> lines, bool scrolling)
     {
         scroll = scrolling;
@@ -106,6 +107,7 @@ public sealed class NewsTicker : MonoBehaviour
         Place();
     }
 
+    // Puts the crawl at its current x.
     void Place()
     {
         crawlRect.anchoredPosition = new Vector2(x, 0f);
@@ -131,6 +133,7 @@ public sealed class NewsTicker : MonoBehaviour
         crawlRect.sizeDelta = new Vector2(Mathf.Max(TAG_WIDTH, Width(crawl.text) + TAG_WIDTH), 0f);
     }
 
+    // `cycle` written REPEAT times in a row.
     static string Repeated(string cycle)
     {
         return string.Concat(System.Linq.Enumerable.Repeat(cycle, REPEAT));

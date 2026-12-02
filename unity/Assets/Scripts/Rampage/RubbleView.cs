@@ -17,6 +17,7 @@ public sealed class RubbleView
     const float SETTLE = -0.01f;
     const int HEAP_SALT = 0, STRIP_SALT = 101, PILE_SALT = 211;
 
+    // A shape being laid one layer a frame: its columns, colours, and the layer and column it reached.
     sealed class Job
     {
         public List<RubbleColumn> columns;
@@ -40,6 +41,7 @@ public sealed class RubbleView
     public long Strips => strips;
     public long Grains => grains;
 
+    // Gathers the rubble numbers from tuning, topple_fx and the debris grid.
     public RubbleView(S.RampageSim sim, Tuning tuning, CityDraw city, Debris debris)
     {
         this.sim = sim;
@@ -76,6 +78,7 @@ public sealed class RubbleView
         grey = g;
     }
 
+    // Checks broken and falling buildings for a due heap, lays a landed fall's pile, and forgets a regrown one.
     public void OnEvent(S.GDict e)
     {
         switch (S.Gd.Str(e["type"]))
@@ -150,6 +153,7 @@ public sealed class RubbleView
             if (Layer(jobs[k])) jobs.RemoveAt(k);
     }
 
+    // Queues a shape to be laid when it has grains and colours; returns its grain count.
     int Lay(List<RubbleColumn> columns, Color32[] colors, double blockY, int salt)
     {
         int top = 0, total = 0;

@@ -31,6 +31,7 @@ public static class ResultsCheck
 
     static ResultsRow Row(ResultsModel m, string key) => m.rows.Find(r => r.key == key);
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         checks = 0;

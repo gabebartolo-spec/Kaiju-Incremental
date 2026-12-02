@@ -22,12 +22,14 @@ public sealed class DebrisField
     const float GROUND_SPAN = 800f;
     const int HEX = 16;
 
+    // A piece waiting to spawn: where, which way it flies, its colour.
     struct Item
     {
         public Vector3 pos, away;
         public Color color;
     }
 
+    // A live piece: its object and when it goes.
     sealed class Piece
     {
         public GameObject go;
@@ -50,6 +52,7 @@ public sealed class DebrisField
     // keep_out: pos (Godot axes) moved clear of a body pieces must never start inside (CityDraw: the kaiju's hide).
     public System.Func<Vector3, Vector3> keepOut;
 
+    // A field of at most `cap` physics pieces under `parent`, drawn with `material`, from stream `rng`.
     public DebrisField(S.RandomNumberGenerator rng, int cap, float sizeScale, bool shadows, Material material, Transform parent, string name)
     {
         this.rng = rng;
@@ -145,6 +148,7 @@ public sealed class DebrisField
         return mesh;
     }
 
+    // Destroys piece `k` and drops it from the list.
     void Forget(int k)
     {
         Object.Destroy(pieces[k].go);

@@ -37,6 +37,7 @@ public sealed class HideHitView
     // The body shots land on (KaijuModel); null lands every shot on its aim point.
     public Croc Kaiju { get; set; }
 
+    // Reads the hide_hit tuning and readies the impact's effects.
     public HideHitView(CityFx fx, Bursts bursts)
     {
         this.fx = fx;
@@ -74,6 +75,7 @@ public sealed class HideHitView
             .Colors(new[] { 0f, MIST_PEAK_AT, 1f }, clear, new Color(blood.r, blood.g, blood.b, F(tune, "mist_alpha")), clear);
     }
 
+    // Config shorthands: a number as a float, a hex colour.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
     static Color Hex(S.GDict d, string key)
@@ -82,6 +84,7 @@ public sealed class HideHitView
         return c;
     }
 
+    // A System.Numerics vector as a Unity one, axes unchanged.
     static Vector3 V(System.Numerics.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
 
     // hide_hit.gd land: lands a shot on the kaiju along from -> aim: the real hit if the segment meets the hide
@@ -106,6 +109,7 @@ public sealed class HideHitView
         return got;
     }
 
+    // Land, discarding where the shot hit.
     public bool Land(Vector3 from, Vector3 aim) => Land(from, aim, out _);
 
     // tank_fx.gd fire_shell on arrival: against armour (the armor stat) ability_fx.gd deflect's glance, off away

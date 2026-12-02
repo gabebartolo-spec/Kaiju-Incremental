@@ -15,6 +15,7 @@ public sealed partial class Wildlife
     double whaleT;
     long whaleLeft;
 
+    // Rolls how many times the whale will surface and when it first does.
     void BuildWhale()
     {
         S.GDict w = cfg["whale"];
@@ -35,6 +36,7 @@ public sealed partial class Wildlife
     // Its node's -basis.z: ahead, for rotation (0, yaw, 0).
     S.Vector3 Ahead() => new S.Vector3(-MathF.Sin(whaleYaw), 0f, -MathF.Cos(whaleYaw));
 
+    // Moves the whale through its wait, rise, swim and dive; it spouts each time it reaches the top.
     void MoveWhale(double delta)
     {
         if (whaleState == "gone") return;
@@ -64,6 +66,7 @@ public sealed partial class Wildlife
         }
     }
 
+    // Sinks the whale over dive_seconds as it swims, then hides it and waits a gap.
     void MoveDive(S.GDict w, double low, double high, double delta)
     {
         double k = S.Gd.Clampf(whaleT / S.Num.F(w["dive_seconds"]), 0.0, 1.0);
@@ -75,6 +78,7 @@ public sealed partial class Wildlife
         whaleT = -Range(w["gap"]);
     }
 
+    // Starts a rise at a random spot and heading in the bay, or ends the whale when its surfacings are used up.
     void Surface(S.GDict w, double low)
     {
         if (whaleLeft <= 0)

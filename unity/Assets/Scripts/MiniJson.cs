@@ -6,6 +6,7 @@ using System.Text;
 // A small JSON reader: objects to Dictionary<string, object>, arrays to List<object>, numbers to double.
 public static class MiniJson
 {
+    // The JSON value in `text`.
     public static object Parse(string text)
     {
         int at = 0;
@@ -13,15 +14,18 @@ public static class MiniJson
     }
 
     public static Dictionary<string, object> Obj(object o) => (Dictionary<string, object>)o;
+    // Casts of a parsed value: an array, a number as a float or an int.
     public static List<object> Arr(object o) => (List<object>)o;
     public static float F(object o) => (float)(double)o;
     public static int I(object o) => (int)(double)o;
 
+    // Moves `at` past any whitespace.
     static void Skip(string s, ref int at)
     {
         while (at < s.Length && char.IsWhiteSpace(s[at])) at++;
     }
 
+    // Reads the value at `at`: an object, array, string, true, false, null or number.
     static object Value(string s, ref int at)
     {
         Skip(s, ref at);
@@ -53,6 +57,7 @@ public static class MiniJson
         }
     }
 
+    // Reads the array at `at` into a list.
     static List<object> Array(string s, ref int at)
     {
         var a = new List<object>();
@@ -66,6 +71,7 @@ public static class MiniJson
         }
     }
 
+    // Reads the string at `at`, its escapes decoded.
     static string Str(string s, ref int at)
     {
         var b = new StringBuilder();

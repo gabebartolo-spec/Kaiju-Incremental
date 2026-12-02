@@ -11,6 +11,7 @@ namespace Kaiju.Game
         // Where the legacy file is kept once a slot holds it: renamed, never deleted.
         public const string LegacyBackup = "save.json.pre_slots";
 
+        // Deletes the legacy save and its backup.
         static void WipeLegacy()
         {
             UserDir.Delete(LegacyPath);

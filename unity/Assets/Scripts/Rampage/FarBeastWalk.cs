@@ -34,6 +34,7 @@ public sealed class FarBeastWalk
     // The little world's scale: one of its units is this many in the skyline.
     public double Size => height / modelHeight;
 
+    // The rig's bone list from the data rows.
     static List<FarBeastRig.Bone> Bones(S.GArray<S.Variant> rows)
     {
         var bones = new List<FarBeastRig.Bone>();
@@ -54,6 +55,7 @@ public sealed class FarBeastWalk
         return bones;
     }
 
+    // An array of numbers as doubles.
     static double[] Numbers(S.GArray<S.Variant> list)
     {
         var f = new double[list.Size()];

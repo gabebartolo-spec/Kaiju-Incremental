@@ -22,6 +22,7 @@ namespace Kaiju.Game
         public (int x, int y, int z) cell;
     }
 
+    // One skinned hide: its cubes per bone, the ray walk that finds a hit, and the wounds it holds.
     public sealed class SkinHits
     {
         // Wound points the skin shader reads at most (tuning "fx" "hide_hit" "max_wounds" must not exceed).
@@ -49,6 +50,7 @@ namespace Kaiju.Game
 
         public N.Vector4[] Wounds => wounds;
 
+        // Empties the hide for `boneCount` bones at `voxelSize`, wounds capped at SHADER_CAP; no wounds left.
         public void Setup(int boneCount, float voxelSize, int maxWounds)
         {
             voxel = voxelSize;
@@ -85,6 +87,7 @@ namespace Kaiju.Game
         // The bones the hide was set up for.
         public int Bones => cells.Count;
 
+        // Files a cube under `bone` and widens that bone's grid bounds; a bone past the set-up count is ignored.
         public void AddCell(int bone, (int x, int y, int z) cell, N.Vector3 color)
         {
             if (bone >= cells.Count) return;

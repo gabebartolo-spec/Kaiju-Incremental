@@ -32,6 +32,7 @@ public sealed partial class RampageGame
     // scenes/rampage.gd add_trauma: an amount at a place, faded by its distance from him.
     void DeathKick(float amount, Vector3 at) => shake.AddAmountAt(amount, at, Focus(Feet()), (float)sim.BodyScale());
 
+    // The death's counts for the run log, or "death_burst False" when he never died.
     string DeathStats() => death == null ? "death_burst False" :
         $"death_burst {death.Burst} death_debris {death.Debris} death_shards {death.Shards} shards_landed {death.Landed} death_blast {death.Blasted}";
 }

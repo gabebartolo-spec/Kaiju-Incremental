@@ -15,8 +15,10 @@ public sealed class CameraShake
     readonly float decay, kickS, rise, gain, hz, near, far, seedAt;
     float trauma, shown, time, kick, kickLeft;
 
+    // Config number `key` as a float.
     static float F(S.GDict c, string key) => (float)S.Num.F(c[key]);
 
+    // Reads the camera_shake config and its trauma sources.
     public CameraShake()
     {
         cfg = S.Content.Section("camera_shake");
@@ -53,6 +55,7 @@ public sealed class CameraShake
         trauma = Mathf.Clamp01(trauma + amount * fade);
     }
 
+    // A one-off nod of `rad`, played out over kick_s seconds.
     public void Kick(float rad)
     {
         kick = rad;

@@ -51,6 +51,7 @@ public sealed class GlobeStage
         return stage;
     }
 
+    // Builds the stage: the camera, the tilt and spin pivots and the globe's spheres.
     void Make(Shader shader, byte[] mask, int width, int height)
     {
         root = new GameObject("globe_stage");
@@ -88,6 +89,7 @@ public sealed class GlobeStage
         if (mask != null) Sphere("land", (float)(GlobeOrbit.RADIUS * GlobeOrbit.LAND_LIFT), land);
     }
 
+    // Sets the tint and scan-line uniforms that both globe materials share.
     void Shared(Material m)
     {
         m.SetColor("_GlobeTint", UiKit.ACCENT.linear);
@@ -95,12 +97,14 @@ public sealed class GlobeStage
         m.SetFloat("_ScanSpeed", SCAN_SPEED);
     }
 
+    // Keeps `o` to destroy on Close, and returns it.
     T Owned<T>(T o) where T : UnityEngine.Object
     {
         owned.Add(o);
         return o;
     }
 
+    // The stage camera, with GlobeOrbit's field of view and the NEAR and FAR clip planes.
     void Camera()
     {
         var go = new GameObject("camera");
@@ -137,6 +141,7 @@ public sealed class GlobeStage
         return t;
     }
 
+    // A sphere of `radius` with material `m` on the spin pivot, casting and taking no shadows.
     void Sphere(string name, float radius, Material m)
     {
         var go = new GameObject(name);
@@ -169,11 +174,13 @@ public sealed class GlobeStage
     // The continent under the pointer, by mask value (0 none).
     public void SetHover(int value) => land.SetFloat(HoverId, value);
 
+    // Shows or hides the whole stage.
     public void Show(bool on)
     {
         if (root != null) root.SetActive(on);
     }
 
+    // Destroys the stage and every mesh and material it made.
     public void Close()
     {
         if (root != null) UnityEngine.Object.Destroy(root);

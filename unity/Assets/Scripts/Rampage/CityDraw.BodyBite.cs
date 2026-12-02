@@ -16,6 +16,7 @@ using S = Kaiju.Sim;
 // BiteTakes tears it off when the break arrives. The fall runs on the game's clock, as Godot's tween.
 public sealed unsafe partial class CityDraw
 {
+    // One torn-off piece: its body, its hinge, its samples at rest, the tear and its time.
     sealed class Bite
     {
         public FineBody body;

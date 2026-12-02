@@ -13,6 +13,8 @@ using Kaiju.Sim;
 
 static partial class CrocBake
 {
+    // One rig bone as the bakes build it: its name and parent name, its head in rig units, its direction (head to
+    // tail) and its rest transform relative to the parent.
     sealed class Bone
     {
         public string name = "", parent = "";
@@ -39,6 +41,9 @@ static partial class CrocBake
         return "";
     }
 
+    // Writes croc_<stage>.rig.json (each bone's rest and bind, the clips' fit scale and origin), the gunzipped
+    // .vskin and the copied clips for one croc. Returns "" on success, else why it stopped (a missing file, a
+    // .kvox with no height, clips that don't fit); a file left half-written stays.
     static string Export(string croc, string stage, string outDir, string repo)
     {
         foreach (string ext in new[] { ".rig.json", ".kvox", ".kclip", ".vskin" })
@@ -85,6 +90,7 @@ static partial class CrocBake
         return f.ReadUInt16();
     }
 
+    // A JSON array's first three numbers as a Vector3.
     static Vector3 Vec(JsonElement a) => new Vector3(a[0].GetDouble(), a[1].GetDouble(), a[2].GetDouble());
 
     // KaijuRig._build / _add_bone: heads scaled to rig units, each bone placed at its head less its
@@ -183,6 +189,7 @@ static partial class CrocBake
         return (scale, cr - cm * scale, "");
     }
 
+    // One cofactor of m for Basis::invert, in Godot's float order.
     static float Cofac(Basis m, int r1, int c1, int r2, int c2) =>
         (float)(Row(m, r1).At(c1) * Row(m, r2).At(c2)) - (float)(Row(m, r1).At(c2) * Row(m, r2).At(c1));
 

@@ -15,6 +15,7 @@ static class StompCrackCheck
     const double GLOW_AT_FROM = 2.5, GLOW_PER_POWER = 3.0;
     static int failed, checks;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         S.FileAccess.Root = repoRoot;

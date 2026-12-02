@@ -6,11 +6,16 @@ using System.IO;
 using System.Text.Json;
 using Kaiju.Sim;
 
+// The SimTests runner (CI job sim-csharp, twice: SIM_NATIVE on and off). Each *Check.Run returns its failure count.
 static class Program
 {
     static int failures;
     static int checks;
 
+    // Runs every check, then Godot's golden RNG, hash and seed values (golden/rng.json), then the tick-by-tick
+    // replay (SimLog.Check on golden/log.json; SIM_LOG_TEXT names a folder for text logs), then the checks that
+    // must run after the replay. "<n> checks, <m> failed" counts this file's own golden checks but every failure
+    // so far. Returns 0 only when nothing failed and no tick differs; 1 at once when SIM_NATIVE=on finds no DLL.
     static int Main()
     {
         // SIM_NATIVE: off replays on the C# passes alone; on fails without the DLL, which CI needs,
@@ -111,6 +116,8 @@ static class Program
         return failures == 0 && differ == 0 ? 0 : 1;
     }
 
+    // The first folder up from the build output that holds data/tuning.json. With none, it throws once it
+    // passes the drive root.
     static string RepoRoot()
     {
         string at = AppContext.BaseDirectory;
@@ -118,6 +125,8 @@ static class Program
         return at;
     }
 
+    // Replays one golden RNG stream (randi, randf, randf_range, randi_range) on Rng and compares each value and
+    // the final state; any other op throws InvalidDataException.
     static void CheckStream(JsonElement stream)
     {
         Rng rng = new Rng(stream.GetProperty("seed").GetUInt64());
@@ -149,10 +158,13 @@ static class Program
         Same("state", stream.GetProperty("state").GetString(), unchecked((long)rng.State).ToString(CultureInfo.InvariantCulture));
     }
 
+    // A float's bits as 8 hex digits, the form the golden file stores floats in.
     static string Hex(float value) => BitConverter.SingleToInt32Bits(value).ToString("x8", CultureInfo.InvariantCulture);
 
+    // The double whose bits are the 16-hex-digit string.
     static double Dbl(string hex) => BitConverter.Int64BitsToDouble(long.Parse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
 
+    // Counts a check; on a mismatch counts a failure and prints it (the first 20 only).
     static void Same<T>(string what, T want, T got)
     {
         checks++;
