@@ -21,6 +21,8 @@ until triaged.
 | F-009 | `docs/DESIGN.md` says a rampage lasts 60 s; with no timer nodes the croc's lasts 40 s | Low | docs | open | intake:existing-docs |
 | F-010 | `docs/DESIGN.md` says the default graphics preset is Medium; below 2160 px tall the default is High | Low | docs | open | intake:existing-docs |
 | F-011 | C# comments name Godot sources that don't exist at those paths: `army_view.gd`, `sim/game/dash.gd`, `sim/game/momentum.gd` | Low | code comments | open | intake:document-codebase |
+| F-012 | `RampageLoad.cs` comment says the rampage's slice comes from `data/slice.json`; it is read from `StreamingAssets/slice/slice.json` | Low | code comments | open | intake:document-file-tree |
+| F-013 | The committed Unity build settings list `Assets/Slice.unity`; the game build rewrites them to the git-ignored `Assets/Game.unity` | Low | build config | open | intake:document-file-tree |
 
 ## Open questions
 
@@ -141,6 +143,26 @@ until triaged.
 - **Recommendation:** Done in place, with the same line count. A lint that resolves every `*.gd` path named in a C# comment would catch the next one.
 - **Surfaced in:** the comments themselves (`grep -rn F-011 unity/`)
 - **Tests:** none: comment text, nothing to run; evidence: `git grep -n "F-011" -- unity` and `git ls-files sim/dash.gd sim/momentum.gd scenes/tank_fx.gd`
+
+### F-012 RampageLoad.cs names a data/slice.json that doesn't exist
+- **Severity:** Low (code comments). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Rampage/RampageLoad.cs::RampageGame`, `unity/Assets/Scripts/SliceData.cs::SliceData.LoadJson`
+- **What:** The comment above the `slice, look` fields of `RampageGame` (in `RampageLoad.cs`) reads "data/slice.json and its look section". The repo has no `data/slice.json` (`git ls-files data`). The field is filled by `SliceData.LoadJson("slice.json")`, which reads `slice.json` under `SliceData.Dir`, that is `unity/Assets/StreamingAssets/slice/`. That folder is git-ignored and written by `tools/unity/export_slice.gd` or `tools/unity/bake_slice.sh`.
+- **Impact:** A reader looking for the rampage's look data opens `data/` and finds nothing. No behavior is affected.
+- **Recommendation:** Reword the comment to "StreamingAssets/slice/slice.json (SliceData.LoadJson)". Not applied: the director asked for it to be recorded only.
+- **Surfaced in:** [architecture/file-tree.md](architecture/file-tree.md)
+- **Tests:** none: comment text, nothing to run; evidence: `git grep -n "data/slice.json" -- unity` and `git ls-files data`
+
+### F-013 Unity build settings in git name the slice scene, the game build rewrites them
+- **Severity:** Low (build config). Row: Low, drift, inconsistency; no adjustment
+- **Status:** open
+- **Location:** `unity/ProjectSettings/EditorBuildSettings.asset` (key `m_Scenes`), `unity/Assets/Editor/SliceBuild.cs::SliceBuild.BuildRampage`
+- **What:** The committed `EditorBuildSettings.asset` lists one scene, `Assets/Slice.unity` (written by `SliceBuild.SetupScene` for the U0 to U3 slice). `SliceBuild.BuildRampage`, the build of the game `tools/unity/build_release.py` ships, sets `EditorBuildSettings.scenes` to `Assets/Game.unity` and saves the assets, which rewrites that tracked file. `unity/.gitignore` ignores `Assets/Game.unity`, so after a game build the tracked setting names a scene git doesn't hold, and before one it names the old slice scene.
+- **Impact:** Every game build leaves a modified tracked file in the working tree. A commit that picks it up records a build scene a fresh clone doesn't have. The player build itself passes its scene list to `BuildPipeline.BuildPlayer` directly, so the shipped exe is not affected.
+- **Recommendation:** Either commit the setting the game build writes, or have `BuildRampage` restore the previous scene list after building. Not applied: the director asked for it to be recorded only.
+- **Surfaced in:** [architecture/file-tree.md](architecture/file-tree.md)
+- **Tests:** none: an editor setting, no test runs the Unity editor; evidence: `git show HEAD:unity/ProjectSettings/EditorBuildSettings.asset` and `git grep -n "EditorBuildSettings.scenes" -- unity/Assets/Editor`
 
 ## Test coverage
 
