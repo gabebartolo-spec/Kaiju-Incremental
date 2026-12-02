@@ -40,7 +40,7 @@ sources:
   - scenes/main.gd
   - scenes/globe_missions.gd
   - autoload/save_file.gd
-related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, intake-existing-docs.md]
+related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, intake-existing-docs.md, domain/user-model.md]
 ---
 # API Reference
 

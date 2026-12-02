@@ -28,6 +28,7 @@ until triaged.
 | F-016 | The Unity player setting `submitAnalytics` is 1 while every Unity cloud service is off; whether a built player contacts Unity is unconfirmed | Low | build config | open | intake:document-integrations |
 | F-017 | The Godot `EventBus` emits three signals (`run_started`, `run_ended`, `upgrade_bought`) that nothing connects to | Low | code | open | intake:document-api |
 | F-018 | A non-numeric value for a numeric `-rampage-*` or `-slice-shot-at` flag throws `FormatException` instead of falling back to the default | Low | code | open | intake:document-api |
+| F-019 | `docs/DESIGN.md` (D-425) ends the demo at the second conquest with no Colossus; the code ends it when every tree node is owned, Colossus included (D-156), and no conquest ends it | Low | docs | open | intake:document-user-model |
 
 ## Open questions
 
@@ -35,6 +36,8 @@ until triaged.
 |---|---------|----------|----------------|
 | 1 | intake:document-integrations | Does a built Unity player (`KaijuRampage.exe`) contact Unity at startup because of `submitAnalytics: 1` (F-016)? The director to confirm on a built exe. | Recorded as unconfirmed; the doc says the repo can't show it |
 | 2 | intake:document-api | The game has no flag registry: each command-line flag is read where it is used, so the flag inventory in [architecture/api-reference.md](architecture/api-reference.md) was built by grepping for flag strings, not from a listing. Does a registry need to exist? | Recorded, no change |
+| 3 | intake:document-user-model | With tuning `demo.enabled` false (a full build), nothing sets `demo_done` (`Demo.Complete` is false), so the tree never shows ENDLESS MODE and Endless can't be reached. Is Endless meant to exist outside the demo? | Unruled; recorded, no change. [domain/user-model.md](domain/user-model.md) states the behaviour |
+| 4 | intake:document-user-model | Starting over on a slot copies its old save's `titans_unlocked` into the new one (`Campaign.CarryUnlocks`, D-466), even when the old save is a demo save the full build won't continue. D-145 says demo saves don't carry over to the full game. Which rule wins for titan unlocks? | Unruled; recorded, no change. [domain/user-model.md](domain/user-model.md) states what the code does |
 
 ## Findings
 
@@ -220,6 +223,16 @@ until triaged.
 - **Recommendation:** The owner parses with `int.TryParse` / `float.TryParse`, logs a warning and keeps the default. Not applied: the director asked for it to be recorded only.
 - **Surfaced in:** [architecture/api-reference.md](architecture/api-reference.md)
 - **Tests:** none yet: it needs a Unity player run with a bad flag, which CI doesn't do; evidence: `git grep -n "int.Parse\|float.Parse" -- unity/Assets/Scripts/Rampage/RampageGame.cs unity/Assets/Scripts/SliceGame.cs`
+
+### F-019 DESIGN.md's demo end is not the code's demo end
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/GameLogic/TreeText.cs::Kaiju.Game.TreeText.DemoOver`, `unity/Assets/Scripts/Sim/Game/Demo.cs::Kaiju.Sim.Demo.Complete` (generated from `sim/demo.gd::complete`), `unity/Assets/Scripts/GameLogic/GlobeMissions.cs::Kaiju.Game.GlobeMissions` (no `demo_done` write), Godot `scenes/main.gd::_on_bought`; `data/tuning.json` `demo`, `data/upgrades.json` `evolve2`
+- **What:** The `docs/DESIGN.md` "Demo" line (D-050, D-145, D-156, D-425) says the demo is Ostia Minor, then one pick of Carthago or Thule, with no Colossus, and that the second conquest ends the demo, shows the thanks screen and unlocks Endless. D-425 (`docs/archive/decisions_2026-10.md`) rules the same. The code follows D-156 instead: `demo_done` is set only by a tree buy that leaves every node owned (`TreeText.DemoOver`, `Demo.Complete`), and that tree includes `evolve2` "EVOLVE: Colossus", which has no species filter. No conquest writes `demo_done`; the comment on `GlobeMissions` says so. The tuning `demo` note also cites D-156 for the trigger.
+- **Impact:** A demo player who conquers the two continents D-425 names doesn't get the thanks screen or Endless; they have to own every node, Colossus included, which D-425 leaves out of the demo.
+- **Recommendation:** Record only, as the director ruled on 2026-12-03; no code change. The owner decides which is right and corrects the other.
+- **Surfaced in:** [domain/user-model.md](domain/user-model.md)
+- **Tests:** none yet; evidence: `git grep -n "demo_done" -- unity/Assets/Scripts scenes sim`
 
 ## Test coverage
 
