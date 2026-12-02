@@ -23,6 +23,7 @@ until triaged.
 | F-011 | C# comments name Godot sources that don't exist at those paths: `army_view.gd`, `sim/game/dash.gd`, `sim/game/momentum.gd` | Low | code comments | open | intake:document-codebase |
 | F-012 | `RampageLoad.cs` comment says the rampage's slice comes from `data/slice.json`; it is read from `StreamingAssets/slice/slice.json` | Low | code comments | open | intake:document-file-tree |
 | F-013 | The committed Unity build settings list `Assets/Slice.unity`; the game build rewrites them to the git-ignored `Assets/Game.unity` | Low | build config | open | intake:document-file-tree |
+| F-014 | The save's `noise_log` is said to get one entry per mission; nothing in either engine ever writes to it | Low | data model | open | intake:document-data-model |
 
 ## Open questions
 
@@ -163,6 +164,16 @@ until triaged.
 - **Recommendation:** Either commit the setting the game build writes, or have `BuildRampage` restore the previous scene list after building. Not applied: the director asked for it to be recorded only.
 - **Surfaced in:** [architecture/file-tree.md](architecture/file-tree.md)
 - **Tests:** none: an editor setting, no test runs the Unity editor; evidence: `git show HEAD:unity/ProjectSettings/EditorBuildSettings.asset` and `git grep -n "EditorBuildSettings.scenes" -- unity/Assets/Editor`
+
+### F-014 The save's noise_log is never written
+- **Severity:** Low (data model). Row: Low, dead code, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Campaign` (ported from `autoload/save_file.gd::campaign`)
+- **What:** Every new save, and every save migrated to v6, gets an empty `noise_log` list. The comment on `SaveFile.Campaign` calls it "the noise log, one entry per mission", and the Godot comment on `campaign` adds "(the overworld writes its entries)". No code in `unity/`, `sim/`, `scenes/` or `autoload/` appends to it. The only readers are the save round-trip tests (`unity/SimTests/SaveCheck.cs::SaveCheck.Run`, `tests/run_slots_tests.gd`), which load a hand-written fixture (`git grep -n noise_log`). `sim/campaign.gd` says Threat and noise "land here later".
+- **Impact:** Every slot file carries a field that never changes. A reader of the comments expects a per-mission log that doesn't exist.
+- **Recommendation:** The owner either builds the writer when the noise rules land, or drops the key and the comment until then. Not applied: the director asked for it to be recorded only.
+- **Surfaced in:** [architecture/data-model.md](architecture/data-model.md)
+- **Tests:** none yet; intake:testing-features can pin that a won mission (`GlobeMissions.Win`) leaves `noise_log` empty
 
 ## Test coverage
 

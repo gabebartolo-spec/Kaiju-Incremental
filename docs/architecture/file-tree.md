@@ -14,7 +14,7 @@ sources:
   - tools/lint/cs_source.py
   - project.godot
   - .github/workflows/*.yml
-related: [intake-existing-docs.md]
+related: [intake-existing-docs.md, architecture/data-model.md]
 ---
 # File Tree
 
