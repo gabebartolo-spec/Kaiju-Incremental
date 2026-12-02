@@ -24,11 +24,14 @@ until triaged.
 | F-012 | `RampageLoad.cs` comment says the rampage's slice comes from `data/slice.json`; it is read from `StreamingAssets/slice/slice.json` | Low | code comments | open | intake:document-file-tree |
 | F-013 | The committed Unity build settings list `Assets/Slice.unity`; the game build rewrites them to the git-ignored `Assets/Game.unity` | Low | build config | open | intake:document-file-tree |
 | F-014 | The save's `noise_log` is said to get one entry per mission; nothing in either engine ever writes to it | Low | data model | open | intake:document-data-model |
+| F-015 | `com.unity.pipeline` 0.10.0-exp.1 is declared in the Unity manifest; no assembly, script or editor file references it | Low | build config | open | intake:document-integrations |
+| F-016 | The Unity player setting `submitAnalytics` is 1 while every Unity cloud service is off; whether a built player contacts Unity is unconfirmed | Low | build config | open | intake:document-integrations |
 
 ## Open questions
 
 | # | Command | Question | Draft decision |
 |---|---------|----------|----------------|
+| 1 | intake:document-integrations | Does a built Unity player (`KaijuRampage.exe`) contact Unity at startup because of `submitAnalytics: 1` (F-016)? The director to confirm on a built exe. | Recorded as unconfirmed; the doc says the repo can't show it |
 
 ## Findings
 
@@ -174,6 +177,26 @@ until triaged.
 - **Recommendation:** The owner either builds the writer when the noise rules land, or drops the key and the comment until then. Not applied: the director asked for it to be recorded only.
 - **Surfaced in:** [architecture/data-model.md](architecture/data-model.md)
 - **Tests:** none yet; intake:testing-features can pin that a won mission (`GlobeMissions.Win`) leaves `noise_log` empty
+
+### F-015 com.unity.pipeline is declared but unused
+- **Severity:** Low (build config). Row: Low, dead code, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/Packages/manifest.json` (key `dependencies`, entry `com.unity.pipeline`), `unity/Packages/packages-lock.json`
+- **What:** The manifest declares `com.unity.pipeline` 0.10.0-exp.1, an experimental package added in 35578f0e. The lock shows it pulls in `com.unity.test-framework`, `com.unity.nuget.mono-cecil` and `com.unity.nuget.newtonsoft-json`. No assembly definition, script or editor file in the repo references it; only the manifest and the lock name it. `docs/LICENSING_REGISTER.md` clears it as "Pipeline".
+- **Impact:** Every package resolve fetches an experimental package and its dependencies that the project doesn't use. A reader of the manifest can't tell what it is for.
+- **Recommendation:** The owner confirms whether anything needs it and, if not, removes it from the manifest and the register row. Not applied: the director asked for it to be recorded only.
+- **Surfaced in:** [architecture/external-integrations.md](architecture/external-integrations.md)
+- **Tests:** none: a package declaration, nothing to run; evidence: `git grep -n "com.unity.pipeline"`
+
+### F-016 Unity player setting submitAnalytics is on; whether a build contacts Unity is unconfirmed
+- **Severity:** Low (build config). Row: Low, applicability unconfirmed; no adjustment
+- **Status:** open
+- **Location:** `unity/ProjectSettings/ProjectSettings.asset` (key `submitAnalytics`), `unity/ProjectSettings/UnityConnectSettings.asset`
+- **What:** `ProjectSettings.asset` sets `submitAnalytics: 1`. Every service in `UnityConnectSettings.asset` is off (Connect, Analytics, Ads, Purchasing, cloud crash reporting, performance reporting) and `cloudProjectId` is empty. The setting is likely the Player Settings "Hardware Statistics" option, which a Unity Personal licence may not be able to switch off. The repo can't show whether a built player sends anything to Unity at startup. No code in `unity/Assets` makes a network request.
+- **Impact:** If the engine does send hardware statistics, the shipped game makes a network call at startup that nothing in the project's code or docs mentions. Unconfirmed.
+- **Recommendation:** The director checks a built exe's traffic at startup (Open question 1). If it calls out, either switch the option off where the licence allows or note it in the release docs. Not applied: the director asked for it to be recorded only.
+- **Surfaced in:** [architecture/external-integrations.md](architecture/external-integrations.md)
+- **Tests:** none: an engine setting whose effect only a built player shows; evidence: `git grep -n "submitAnalytics" -- unity/ProjectSettings`
 
 ## Test coverage
 

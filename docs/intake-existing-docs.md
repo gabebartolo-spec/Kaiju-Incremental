@@ -2,7 +2,7 @@
 command: intake:existing-docs
 verified: 28f13415
 sources: []
-related: [architecture/file-tree.md, architecture/data-model.md]
+related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md]
 ---
 # Existing Docs
 

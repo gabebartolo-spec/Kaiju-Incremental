@@ -23,7 +23,7 @@ sources:
   - data/schemas/*.schema.json
   - tools/lint/data_schemas.py
   - tools/unity/slicebake/Program.cs
-related: [architecture/file-tree.md, intake-existing-docs.md]
+related: [architecture/file-tree.md, intake-existing-docs.md, architecture/external-integrations.md]
 ---
 # Data Model
 

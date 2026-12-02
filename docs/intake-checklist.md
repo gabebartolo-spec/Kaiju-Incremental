@@ -25,7 +25,9 @@ bug fixes only, D-470/D-472). Run goes through Phase 3, attended.
 - [x] `intake:document-data-model`
   - 2026-12-03: docs/architecture/data-model.md at ce8c0398: save slot v6 (21 keys, migration table), legacy save, settings (with bindings), first_load_done, feedback folder; content entities with ids and cross-file checks (links data/schemas/README.md); Unity-only inputs and slice files at file level; RunRequest, result keys and golden files; ER diagram, enumerations, relationships, 7 gotchas (Godot save carry-over cites docs/HANDOFF.md). Flags: money 4, privilege 5, state 12, owner 0. Back-links added in file-tree.md and intake-existing-docs.md. guard docs-check "docs consistent", exit 0. Findings: F-014. Re-rated: none. Skills: fullstack-dev-skills:spec-miner, fullstack-dev-skills:code-documenter, fullstack-dev-skills:architecture-designer, fullstack-dev-skills:csharp-developer, fullstack-dev-skills:game-developer. human-voice: by hand
   - Checkpoint: director confirmed the scope on 2026-12-03 (F-014 Low, record only; Godot save carry-over a gotcha citing HANDOFF.md; slice files at file level).
-- [ ] `intake:document-integrations`
+- [x] `intake:document-integrations`
+  - 2026-12-03: docs/architecture/external-integrations.md: 17 integrations (runtime, build/CI, dev tooling); runtime check: no network request in either engine's code, no runtime AI; Meshy/Mixamo/Steam/NuGet not integrated; LICENSING_REGISTER.md linked; audited against 01a87772; related: two-way with file-tree.md, data-model.md, intake-existing-docs.md; tools/capture/ not checked (capture-gate hook); guard docs-check "docs consistent", exit 0. Findings: F-015, F-016 (Open question 1). Re-rated: none. Skills: fullstack-dev-skills:spec-miner, fullstack-dev-skills:code-documenter, fullstack-dev-skills:cloud-architect, fullstack-dev-skills:api-designer, fullstack-dev-skills:csharp-developer, fullstack-dev-skills:game-developer. human-voice: by hand
+  - Checkpoint: director confirmed the scope on 2026-12-03 (F-015 Low, record only; F-016 Low, unconfirmed, with Open question 1).
 - [ ] `intake:document-api`
 - [ ] `intake:document-user-model`
 - [ ] `intake:document-features`
