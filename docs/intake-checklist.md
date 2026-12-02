@@ -13,7 +13,9 @@ bug fixes only, D-470/D-472). Run goes through Phase 3, attended.
 
 - [x] Start the findings tracker: `docs/intake-findings.md` with the shape in `references/intake/findings.md`, commit trailer `Intake: intake:findings-tracker`
   - 2026-12-03: tracker created empty with the findings.md shape, header names intake/2026-12-03 170d3d23 (same base as this checklist). Findings: none. Done in the intake session, no agent.
-- [ ] `intake:existing-docs`: `docs/intake-existing-docs.md`, every doc the project already has, mapped to the intake docs and checked against the code
+- [x] `intake:existing-docs`: `docs/intake-existing-docs.md`, every doc the project already has, mapped to the intake docs and checked against the code
+  - 2026-12-03: docs/intake-existing-docs.md inventories 23 current owner docs in three tiers (A claim by claim, B data-checkable, C historical), maps 13 intake topics with gaps; capture-tools paths not checked (blocked by the capture-gate hook); docs/UNLANDED.md is untracked (main checkout's .git/info/exclude), not audited; guard docs-check "docs consistent", exit 0. Findings: F-001..F-010. Re-rated: none. Skills: fullstack-dev-skills:spec-miner, fullstack-dev-skills:code-documenter, fullstack-dev-skills:csharp-developer, fullstack-dev-skills:game-developer. human-voice: by hand
+  - Checkpoint: director confirmed the A/B/C split and F-001..F-005 on 2026-12-03; F-006..F-010 came from the confirmed DESIGN.md data pass and were shown to him.
 - [ ] `intake:document-codebase`: docstrings across the code; tests pass before and after, no executable line changed
 - [ ] `intake:document-file-tree`
 - [ ] `intake:document-data-model`

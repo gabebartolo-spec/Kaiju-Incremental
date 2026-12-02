@@ -10,6 +10,16 @@ until triaged.
 
 | ID | Finding | Severity | Area | Status | Surfaced by |
 |----|---------|----------|------|--------|-------------|
+| F-001 | `unity/README.md` says the approved croc export is on PR #579, which closed unmerged; CI bakes the croc from main | Low | docs | open | intake:existing-docs |
+| F-002 | `tests/README.md` Suites table has no row for the `globe_mission` suite | Low | docs | open | intake:existing-docs |
+| F-003 | `docs/HANDOFF.md` says CI compiles only `GameLogic/` and `Sim/`; SimTests also compiles 37 `Rampage/` files | Low | docs | open | intake:existing-docs |
+| F-004 | `docs/VFX_STYLE.md` names deleted files and calls built effects "NOT BUILT" or "unmerged" | Low | docs | open | intake:existing-docs |
+| F-005 | `docs/release/checklist.md` says the release version comes from project.godot; the Unity release reads `version.txt` | Low | docs | open | intake:existing-docs |
+| F-006 | `docs/DESIGN.md` says the city falls at 85% destroyed; the sim ends the run at 100% of in-arena chunks | Low | docs | open | intake:existing-docs |
+| F-007 | `docs/DESIGN.md` describes a combo window and cap; no combo system exists, and results show a dash | Low | docs | open | intake:existing-docs |
+| F-008 | `docs/DESIGN.md` gives Death Blast costs 2,540 / 8,128 / 17,780; the croc pays 120 / 4,633 / 9,560 | Low | docs | open | intake:existing-docs |
+| F-009 | `docs/DESIGN.md` says a rampage lasts 60 s; with no timer nodes the croc's lasts 40 s | Low | docs | open | intake:existing-docs |
+| F-010 | `docs/DESIGN.md` says the default graphics preset is Medium; below 2160 px tall the default is High | Low | docs | open | intake:existing-docs |
 
 ## Open questions
 
@@ -17,6 +27,109 @@ until triaged.
 |---|---------|----------|----------------|
 
 ## Findings
+
+### F-001 unity/README.md points at a closed PR for the croc export
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `.github/workflows/unity.yml::jobs.sim-csharp`
+- **What:** `unity/README.md` step 2 says "The approved croc's export is on PR #579 until it merges." PR #579 was closed without merging on 2026-11-13 (`gh pr view 579`). The `sim-csharp` job bakes the slice with `bash tools/unity/bake_slice.sh assets/kaiju/reptilian_adult`, and those croc files (`.kvox`, `.rig.json`, `.vskin`, `.kclip`) are tracked on main.
+- **Impact:** Someone building the Unity slice from a fresh clone goes looking for a PR that will never merge, instead of using the croc files already in `assets/kaiju/`.
+- **Recommendation:** The owner rewrites step 2 to name where the approved croc export lives now. `docs/HANDOFF.md` item 8 already asks this.
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none: a claim in an owner doc, no test can express it; evidence: `gh pr view 579 --json state,mergedAt,closedAt`
+
+### F-002 tests/README.md suite table is missing globe_mission
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `tests/run_globe_mission_tests.gd`
+- **What:** `tests/README.md` says suites are found by filename and "a new suite needs only its file and a row below". The repo has 93 `tests/run_*_tests.gd` suites, and the Suites table has 92 rows: `globe_mission` (added in #581) has none. CI still runs it: `tools/plan_ci_shards.sh` gives a suite with no timing `DEFAULT_SECS`.
+- **Impact:** A reader of the table doesn't learn that the suite exists or what it covers.
+- **Recommendation:** The owner adds a `globe_mission` row to the Suites table.
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none: a claim in an owner doc, no test can express it; evidence: compare `ls tests/run_*_tests.gd` with the `| \`<suite>\`` rows of `tests/README.md`
+
+### F-003 docs/HANDOFF.md understates what CI compiles
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/SimTests/SimTests.csproj`
+- **What:** `docs/HANDOFF.md` open item 1 says "CI compiles only `GameLogic/` and `Sim/` (the `sim-csharp` job)." Besides `Sim/**` and `GameLogic/**`, `SimTests.csproj` compiles 37 files under `unity/Assets/Scripts/Rampage/` (for example `RooftopAim.cs`, `WindowLights.cs`, `Boats.cs`). The point the item makes still holds: `Game/Ui/CreationGenomeView.cs` is in no CI compile.
+- **Impact:** Someone reading the handoff may think a `Rampage/` change gets no CI compile check, when some of those files do.
+- **Recommendation:** The owner rewords the line to say CI compiles `Sim/`, `GameLogic/` and the `Rampage/` files `SimTests.csproj` lists.
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none: a claim in an owner doc, no test can express it; evidence: the `Compile Include` items of `unity/SimTests/SimTests.csproj`
+
+### F-004 docs/VFX_STYLE.md is stale against scenes/
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `scenes/bolt_view.gd::BoltView`
+- **What:** Three sections of the look sheet contradict the Godot scenes on main:
+  - §6 is headed "Electric / thunder: NOT BUILT" and says the breath is "`beam.gdshader` cylinder + `breath_curtain.gdshader` flame wall". Main has `scenes/bolt.gdshader`, `scenes/bolt_view.gd::BoltView` and `scenes/thunder_beam.gd::ThunderBeam`, and neither named shader exists.
+  - §7's heading names `claw_slash.gd` as an owner file. It was deleted in 956583b7 (#576, D-459: the tail replaces the claws).
+  - §10 is headed "Post effects (D-142, claude/post-fx, unmerged)". `scenes/post_fx.gd::PostFx` is on main.
+- **Impact:** An agent following the sheet for the Unity port looks for files that are gone and may rebuild effects that already exist.
+- **Recommendation:** The owner (the VFX lead under the sheet's own rule) updates §6, §7, §10 and the "Two looks today" table to name today's files.
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none: a claim in an owner doc, no test can express it; evidence: `ls scenes/bolt.gdshader scenes/beam.gdshader scenes/breath_curtain.gdshader scenes/claw_slash.gd scenes/post_fx.gd`
+
+### F-005 docs/release/checklist.md names the wrong version source
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `tools/unity/build_release.py::project_version`
+- **What:** The checklist's Build gate says "`config/version` in project.godot bumped; ... the Unity build carries it to res/version.txt (tools/unity/build_release.py checks they match)." `project_version` reads the first line of the root `version.txt`. `tools/unity/build_release.py::stage` then checks the build's `res/version.txt` against that value, not against project.godot. `tools/lint/tests/test_godot_mirror.py` keeps the two files equal while Godot is on main.
+- **Impact:** A release manager who bumps only project.godot fails the mirror test, and the Unity build keeps the old version.
+- **Recommendation:** The owner changes the line to bump `version.txt` (and project.godot while Godot is on main).
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none: a claim in an owner doc, no test can express it; evidence: read `tools/unity/build_release.py::project_version` and `tools/unity/build_release.py::stage`
+
+### F-006 DESIGN.md's 85% city fall is not in the sim
+- **Severity:** Low (docs). Row: Low, drift (the design doc and the code disagree, and which is meant is the owner's call); no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Sim/Game/Endless.cs::Endless.OverReason` (ported from `sim/endless.gd::over_reason`)
+- **What:** `docs/DESIGN.md` says "the city "falls" at 85% destroyed, a win beat (D-259)". `OverReason` returns `city_fallen` only when `chunksDestroyed >= chunksTotal`, where `chunksTotal` is every in-arena building chunk (`sim/rampage_sim.gd` setup). The fall comes at 100%. No 85% threshold exists in `data/` or `sim/`.
+- **Impact:** The win beat is harder to reach than the design says. Docs written from DESIGN.md would state the wrong rule.
+- **Recommendation:** The owner decides which is right: add the 85% threshold to tuning and the sim, or correct DESIGN.md.
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none yet; intake:testing-features can pin `OverReason` at a destruction share between 85% and 100%
+
+### F-007 DESIGN.md describes a combo system that does not exist
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Sim/Game/RunTally.cs::RunTally.Result` (ported from `sim/run_tally.gd::result`)
+- **What:** `docs/DESIGN.md` says "**Combo (D-259, D-263):** small and quick: any kill or building break keeps a ~3 s window going, cap about x2, a pop on the biomass figure", and results show "best combo". `RunTally.Result`'s comment says `best_combo` "is absent until the combo lands, and the screen shows a dash". `scenes/results_screen.gd` shows a dash for it "until the combo system feeds it". No combo key exists in `data/tuning.json`.
+- **Impact:** DESIGN.md is meant to describe what the game is today, so a reader would expect a combo multiplier on biomass that the game never applies.
+- **Recommendation:** The owner marks the combo as not built in DESIGN.md, or schedules it.
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none yet; intake:testing-features can pin that a rampage result has no `best_combo`
+
+### F-008 DESIGN.md's Death Blast costs differ from the data
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Sim/Game/UpgradeTree.cs::UpgradeTree.Cost` (ported from `sim/upgrade_tree.gd::cost`), costs in `data/upgrades.json` `death_blast1` to `death_blast3`
+- **What:** `docs/DESIGN.md` says "Death Blast nodes: Overload, Meltdown, Supernova at 2,540 / 8,128 / 17,780 biomass". The node names hold. `data/upgrades.json` gives costs 106, 4100 and 8460. `Cost` multiplies them by the species' `cost_mult` (1.13 for `reptilian` in `data/species.json`) and rounds, so the croc pays 120, 4,633 and 9,560.
+- **Impact:** Balance discussion that starts from DESIGN.md starts from the wrong prices.
+- **Recommendation:** The owner updates DESIGN.md to the data, or the data to DESIGN.md, after deciding which holds (D-363 holds balance until the game is "beautiful and working").
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none yet; intake:testing-features can pin `UpgradeTree.Cost` for the three nodes
+
+### F-009 DESIGN.md's 60 s rampage is 40 s in the data
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Sim/Game/UpgradeTree.cs::UpgradeTree.RunStats` (ported from `sim/upgrade_tree.gd::run_stats`), base in `data/tuning.json` `kaiju.run_seconds`
+- **What:** `docs/DESIGN.md` says "a rampage of 60 s, up to 3 min with timer nodes (D-259)". `RunStats` starts from tuning `kaiju` (`run_seconds: 40`), puts the species' own stats over it (`reptilian` sets no `run_seconds`), then adds upgrades. With no timer nodes bought, the croc's rampage is 40 s. The 3-minute cap was not checked.
+- **Impact:** First rampages are a third shorter than the design states.
+- **Recommendation:** The owner decides which is right and corrects the other.
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none yet; intake:testing-features can pin the croc's `run_seconds` with an empty tree
+
+### F-010 DESIGN.md's default graphics preset is Medium only on 4K screens
+- **Severity:** Low (docs). Row: Low, drift; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/GameLogic/PlayerSettings.cs::PlayerSettings.GraphicsLevel` (ported from `autoload/player_settings.gd::graphics_level`)
+- **What:** `docs/DESIGN.md` says "presets Potato / Low / Medium / High / Max; the default Medium holds 60 fps at 1080p". The five presets hold. `GraphicsLevel` uses tuning `display.graphics_default` when the player has picked nothing: `large` ("medium") on a screen at least `min_height` (2160) px tall, else `small` ("high"). On a 1080p screen the default is High.
+- **Impact:** The 1080p baseline (D-339) is judged on Medium while 1080p players start on High.
+- **Recommendation:** The owner decides which is right and corrects the other.
+- **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
+- **Tests:** none yet; intake:testing-features can pin `GraphicsLevel` for a 1080-px and a 2160-px screen
 
 ## Test coverage
 
