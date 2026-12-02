@@ -29,6 +29,7 @@ until triaged.
 | F-017 | The Godot `EventBus` emits three signals (`run_started`, `run_ended`, `upgrade_bought`) that nothing connects to | Low | code | open | intake:document-api |
 | F-018 | A non-numeric value for a numeric `-rampage-*` or `-slice-shot-at` flag throws `FormatException` instead of falling back to the default | Low | code | open | intake:document-api |
 | F-019 | `docs/DESIGN.md` (D-425) ends the demo at the second conquest with no Colossus; the code ends it when every tree node is owned, Colossus included (D-156), and no conquest ends it | Low | docs | open | intake:document-user-model |
+| F-020 | The pause menu's END RAMPAGE confirm says "you keep your biomass"; an Endless run banks nothing | Low | ui text | open | intake:document-features |
 
 ## Open questions
 
@@ -233,6 +234,16 @@ until triaged.
 - **Recommendation:** Record only, as the director ruled on 2026-12-03; no code change. The owner decides which is right and corrects the other.
 - **Surfaced in:** [domain/user-model.md](domain/user-model.md)
 - **Tests:** none yet; evidence: `git grep -n "demo_done" -- unity/Assets/Scripts scenes sim`
+
+### F-020 The END RAMPAGE confirm promises biomass an Endless run never banks
+- **Severity:** Low (ui text). Row: Low, wrong behavior that stores nothing; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Game/Screens/PauseMenu.cs::PauseMenu.Confirm`, `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Bank`, `data/tuning.json` `pause.end_line`; Godot `scenes/end_confirm.gd`, `scenes/main.gd::_on_rampage_finished`
+- **What:** The pause menu's "ARE YOU SURE?" card shows tuning `pause.end_line`, "The rampage ends now and you keep your biomass.", on every rampage. `PauseMenu.Confirm` (and Godot's `end_confirm.gd`) reads no Endless flag. In an Endless run, `SaveFile.Bank` records the lab card and specimen and then returns without adding rubble, runs or bests; its comment says "Endless banks nothing", as does `scenes/main.gd`. The card's promise holds in normal mode only.
+- **Impact:** A player who ends an Endless run on that card's word expects biomass that never reaches the tree. Nothing is lost that Endless would have banked; the text is wrong, the save is not.
+- **Recommendation:** Record only, as the director ruled on 2026-12-03; no code change. If the owner changes it later, the confirm can show a separate Endless line.
+- **Surfaced in:** [domain/features.md](domain/features.md)
+- **Tests:** none yet; evidence: `git grep -n "end_line\|banks nothing" -- unity/Assets/Scripts scenes data/tuning.json`
 
 ## Test coverage
 
