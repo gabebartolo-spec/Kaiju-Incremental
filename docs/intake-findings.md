@@ -35,12 +35,13 @@ until triaged.
 | F-023 | The Signature Power, Recharge and Reach nodes (and Thunderhead) say they improve "your signature attack"; for the croc their `ability_*` stats drive the breath, not the Tail Lash signature | Low | ui text | open | intake:document-glossary |
 | F-024 | The Unity release ships whatever git-ignored `kaiju_core.dll` is on the build PC; the release script neither builds it from `unity/native/` nor checks it | Low | build config | open | intake:document-security |
 | F-025 | Hard rule 5 and the licensing register say nothing enters `tools/` unless CLEARED; the register lint never looks at `tools/` | Low | licensing | open | intake:document-security |
-| F-026 | CI downloads the Godot editor and export templates with no checksum and builds the Godot release zip with them; third-party actions are pinned by tag, not commit | Low | CI supply chain | open | intake:document-security |
+| F-026 | CI downloads the Godot editor and export templates with no checksum and builds the Godot release zip with them; third-party actions are pinned by tag, not commit; CI's pip installs are not exact-pinned and there is no lockfile | Low | CI supply chain | open | intake:document-security |
 | F-027 | The `-graphics` flag's comment says the forced level is never saved unless the player changes it; quitting saves it to the settings file | Low | settings | open | intake:document-authorization |
 | F-028 | The first-load note is keyed on `Application.version`, which is the committed `bundleVersion` 1.0 for every build, so a new build never brings the note back | Low | build config | open | intake:document-config |
 | F-029 | `unity/Assets/StreamingAssets/tuning.json` (84 keys) is read by the shipped game but sits outside `data/` with no schema; six C# field defaults disagree with it and `settle_per_tick` is never read | Low | build config | open | intake:document-config |
 | F-030 | No script or workflow runs the Unity player or its view code: CI runs only SimTests, `-flow-smoke` is never run, and the type check is local | Low | testing | open | intake:testing-setup |
 | F-031 | `SaveCheck` and `FarBeastCheck` used fixed temp folders, so two SimTests runs at once could delete each other's files, and `FarBeastCheck` left its folder behind | Low | testing | fixed (eabcfbb7) | intake:testing-setup |
+| F-032 | The save and settings JSON parser has no nesting limit; a deeply nested file in the user folder crashes the game at the title | Low | code | open | intake:testing-owasp |
 
 ## Open questions
 
@@ -312,12 +313,12 @@ until triaged.
 ### F-026 CI's Godot downloads are not integrity-checked
 - **Severity:** Low (CI supply chain). Row: Low, a hardening gap with no exploit path shown; no adjustment
 - **Status:** open
-- **Location:** `.github/actions/setup-godot/action.yml` (step "Download Godot"), `.github/workflows/build.yml` and `.github/workflows/release.yml` (the Godot and export-template download steps)
-- **What:** The Godot 4.7.2 editor (Linux and Windows) and the Windows export templates are fetched with `curl` from GitHub releases (Linux falls back to `downloads.godotengine.org`) and unpacked with no checksum, then cached by version. `release.yml` exports the Godot itch zip with them. Only gitleaks is hash-checked (`lint.yml` `GITLEAKS_SHA256`). scons is installed unpinned. Every third-party action (`actions/checkout@v4`, `setup-python@v5`, `cache@v4`, `upload-artifact@v4` and the rest) is pinned by tag, not by commit SHA.
+- **Location:** `.github/actions/setup-godot/action.yml` (step "Download Godot"), `.github/workflows/build.yml` and `.github/workflows/release.yml` (the Godot and export-template download steps), the `pip install` lines in `.github/actions/native-build/action.yml`, `build.yml`, `release.yml`, `lint.yml`, `tests.yml` and `unity.yml`
+- **What:** The Godot 4.7.2 editor (Linux and Windows) and the Windows export templates are fetched with `curl` from GitHub releases (Linux falls back to `downloads.godotengine.org`) and unpacked with no checksum, then cached by version. `release.yml` exports the Godot itch zip with them. Only gitleaks is hash-checked (`lint.yml` `GITLEAKS_SHA256`). Every third-party action (`actions/checkout@v4`, `setup-python@v5`, `cache@v4`, `upload-artifact@v4` and the rest) is pinned by tag, not by commit SHA. No CI pip install is exact-pinned and the repo has no Python lockfile: scons is unpinned (`native-build/action.yml`, `build.yml`, `release.yml`), `gdtoolkit==4.*` takes any 4.x (`lint.yml`, `unity.yml`), and `jsonschema`, `fonttools` and `numpy` take version ranges (`lint.yml`, `tests.yml`).
 - **Impact:** A swapped download or retagged action would run in CI and, for Godot, build the Godot release zip, with no check failing. No such path is shown, and the Unity build, which comes first, is made on a PC, not in CI.
 - **Recommendation:** Check the Godot zip and templates against published SHA-512 sums, the way gitleaks is checked, and pin third-party actions to commit SHAs. Not applied: intake records only.
 - **Surfaced in:** [security/security.md](security/security.md), [architecture/external-integrations.md](architecture/external-integrations.md) (Gotcha 5)
-- **Tests:** none: CI configuration, nothing to run; evidence: `git grep -n "curl\|sha256sum" -- .github`
+- **Tests:** `tools/lint/tests/test_owasp_ci.py::SupplyChain` pins today's state (`test_F026_third_party_actions_pinned_by_tag_current`, `test_F026_godot_download_has_no_checksum_current`, `test_F026_pip_installs_not_exact_pinned_and_no_lockfile_current`) and holds the intended state as strict expected-fails (`test_F026_third_party_actions_pinned_by_commit_sha_intended`, `test_F026_godot_download_checked_against_a_pinned_hash_intended`, `test_F026_every_pip_install_exact_pinned_intended`)
 
 ### F-027 The `-graphics` comment says the forced level is never saved; quitting saves it
 - **Severity:** Low (settings). Row: Low, drift; the comment contradicts the code and the only effect is the player's own graphics setting after a developer flag; no adjustment
@@ -369,6 +370,16 @@ until triaged.
 - **Surfaced in:** [architecture/file-tree.md](architecture/file-tree.md) (SimTests)
 - **Tests:** `unity/SimTests/SaveCheck.cs::SaveCheck.Run` and `unity/SimTests/FarBeastCheck.cs::FarBeastCheck.Run`, now on per-run folders; evidence: `SIM_NATIVE=on` and `SIM_NATIVE=off` `dotnet run --project unity/SimTests -c Release` ("save: 127 checks, 0 failed", "far beast: ok (9 checks)", exit 0), and afterwards no `kaiju_save_check_*` or `kaiju_far_beast_check_*` folder in `%TEMP%`
 
+### F-032 The save and settings JSON parser has no nesting limit; a deeply nested file crashes the game
+- **Severity:** Low (code). Row: Low, a crash from a file the player places, no data lost; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Sim/Runtime/Gd.cs::Kaiju.Sim.JSON.ParseString`, called through `unity/Assets/Scripts/GameLogic/Json.cs::Kaiju.Game.Json.Parse` by `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Slots` and `unity/Assets/Scripts/GameLogic/PlayerSettings.cs::Kaiju.Game.PlayerSettings.ReadFile`
+- **What:** The gd2cs runtime's JSON parser recurses once per nested array or object with no depth limit. A save or settings file nested a few thousand levels deep overflows the stack while the title screen reads the slots, and .NET ends the process on a stack overflow; no try/catch can stop it. Ordinary saves nest a handful of levels and parse fine. Reproduction: restricted file.
+- **Impact:** The game closes at startup until the player removes the file. Only someone with write access to the player's own user folder can place it, nothing is lost or leaked, and the other slots are untouched on disk.
+- **Recommendation:** Add a nesting limit to the gd2cs JSON runtime (or the generator that emits it) that fails the parse, so the slot shows as unreadable like any other malformed save. The director rated it Low on 2026-12-03 and placed the fix in the generator/runtime, not now. Not applied: intake records only.
+- **Surfaced in:** intake:testing-owasp
+- **Tests:** none: an in-process stack overflow ends the test process, so SimTests cannot hold it; `unity/SimTests/OwaspCheck.cs::OwaspCheck.A05SaveParser` pins that a 500-deep file parses; evidence: a scratch console probe outside the repo against the built parser (restricted file)
+
 ## Test coverage
 
 | ID | Characterization test | Intended-behavior test |
@@ -378,7 +389,9 @@ until triaged.
 | F-020 | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.EndlessBanking` | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.EndlessBanking` (expected-fail), through the tuning pause rows |
 | F-021 | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.StatReaders` | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.StatReaders` (expected-fail) |
 | F-023 | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.SignatureNodes` | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.SignatureNodes` (expected-fail) |
+| F-026 | `tools/lint/tests/test_owasp_ci.py::SupplyChain.test_F026_third_party_actions_pinned_by_tag_current`, `tools/lint/tests/test_owasp_ci.py::SupplyChain.test_F026_godot_download_has_no_checksum_current`, `tools/lint/tests/test_owasp_ci.py::SupplyChain.test_F026_pip_installs_not_exact_pinned_and_no_lockfile_current` | `tools/lint/tests/test_owasp_ci.py::SupplyChain.test_F026_third_party_actions_pinned_by_commit_sha_intended`, `tools/lint/tests/test_owasp_ci.py::SupplyChain.test_F026_godot_download_checked_against_a_pinned_hash_intended`, `tools/lint/tests/test_owasp_ci.py::SupplyChain.test_F026_every_pip_install_exact_pinned_intended` (strict expected-fail) |
 | F-027 | `unity/SimTests/AuthorizationMatrixCheck.cs::AuthorizationMatrixCheck.ForcedGraphicsIsSaved` | none: characterization only, no intended twin (scope ruling 2026-12-03) |
 | F-028 | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.FirstLoadKey` | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.FirstLoadKey` (expected-fail) |
 | F-029 | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.RampageTuning` | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.RampageTuning` (expected-fail) |
 | F-031 | `unity/SimTests/SaveCheck.cs::SaveCheck.Run`, `unity/SimTests/FarBeastCheck.cs::FarBeastCheck.Run` (per-run folders) | none: fixed in test code |
+| F-032 | none: an in-process stack overflow ends the test process; `unity/SimTests/OwaspCheck.cs::OwaspCheck.A05SaveParser` pins the safe depth | none |
