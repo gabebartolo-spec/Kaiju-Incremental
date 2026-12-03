@@ -518,7 +518,7 @@ RPC: `GArray<GDict> Step(double dt, Vector2 move, bool signaturePressed, long bu
 
 - **Triggers when:** every fixed tick of a rampage, from `unity/Assets/Scripts/Rampage/RampageGame.cs::RampageGame.Update` only (`TICK = 1/60`, at most `MAX_STEPS = 4` per frame), and in `SimLog` replays.
 - **Request / event read:** the step length, the stick (`move`, limited to length 1, ignored below 0.05), the signature button and the button bits (`HELD`, `ULTIMATE`, `Dash.BUTTON`, `BREATH`).
-- **Steps:** starts a new event list; steps the water; returns early while the death holds or the emergence runs; otherwise runs the clock and regen, the movement, the powers, the body (with the dash bit), the tail, strikes, stomp, `SignatureStrike.StepButtons`, the powers' step, collapse, explosives, the ground and the sky, the rail and `news.Step`; finally calls `End(why)` when `_OverReason` gives a reason.
+- **Steps:** starts a new event list; steps the water; returns early while the death holds or the emergence runs; otherwise runs the clock and regen, the movement, the powers, the body (with the dash bit), the tail, strikes, stomp, `SignatureStrike.StepButtons`, the powers' step, collapse, explosives, the ground and the sky, the rail and `news.Step`; finally calls `End(why)` when `RampageSimParts.OverReason` gives a reason.
 - **Returns:** this step's events (OP-031).
 - **Side effects:** mutates the whole sim. `RampageGame` passes the events to `city.FrameEvents`, then fans each one out to every view.
 - **Errors:** none caught.
@@ -527,7 +527,7 @@ RPC: `GArray<GDict> Step(double dt, Vector2 move, bool signaturePressed, long bu
 ### OP-028 `RampageSim.End`
 RPC: `void End(string reason, bool now = false)` (`unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.End`)
 
-- **Triggers when:** the pause menu's End Rampage (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow`, `game.Sim.End("ended")`); inside the sim from `Step` when `_OverReason` returns a reason, and from `DeathOverload` with `now = true`.
+- **Triggers when:** the pause menu's End Rampage (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow`, `game.Sim.End("ended")`); inside the sim from `Step` when `RampageSimParts.OverReason` returns a reason, and from `DeathOverload` with `now = true`.
 - **Request / event read:** the reason and the `now` flag.
 - **Steps:** unless `now`, asks `death.Begin(reason)`; if that starts the death overload it returns without ending. Otherwise sets `over` and `endReason`, clamps hp to at least 0 and appends a `run_over` event with the reason.
 - **Returns:** nothing.

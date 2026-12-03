@@ -311,19 +311,10 @@ func step(dt: float, move: Vector2, signature_pressed: bool, buttons: int = 0) -
 	_step_sky(dt)
 	rail.step(dt)
 	news.step(_events)
-	var why := _over_reason()
+	var why := RampageSimParts.over_reason(self)
 	if why != "":
 		end(why)
 	return _events
-
-
-## Why the rampage ends now, or "": the city fallen, the kaiju defeated, or the clock run out.
-func _over_reason() -> String:
-	if chunks_destroyed >= chunks_total:
-		return "city_fallen"
-	if hp <= 0.0:
-		return "defeated"
-	return "time" if time_left <= 0.0 else ""
 
 
 ## Lets go of the rings between the sim and its parts (SimTeardown, D-179) so a dropped sim is

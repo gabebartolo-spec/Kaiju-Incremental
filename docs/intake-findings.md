@@ -113,7 +113,7 @@ until triaged.
 ### F-006 DESIGN.md's 85% city fall is not in the sim
 - **Severity:** Low (docs). Row: Low, drift (the design doc and the code disagree, and which is meant is the owner's call); no adjustment
 - **Status:** ticketed: #664 (owner, close-out 2026-12-03)
-- **Location:** `unity/Assets/Scripts/Sim/Game/RampageSim.cs::RampageSim._OverReason` (generated from `sim/rampage_sim.gd::_over_reason`)
+- **Location:** `unity/Assets/Scripts/Sim/Game/RampageSimParts.cs::RampageSimParts.OverReason` (generated from `sim/rampage_sim_parts.gd::over_reason`)
 - **What:** `docs/DESIGN.md` says "the city "falls" at 85% destroyed, a win beat (D-259)". `OverReason` returns `city_fallen` only when `chunksDestroyed >= chunksTotal`, where `chunksTotal` is every in-arena building chunk (`sim/rampage_sim.gd` setup). The fall comes at 100%. No 85% threshold exists in `data/` or `sim/`.
 - **Impact:** The win beat is harder to reach than the design says. Docs written from DESIGN.md would state the wrong rule.
 - **Recommendation:** The owner decides which is right: add the 85% threshold to tuning and the sim, or correct DESIGN.md.

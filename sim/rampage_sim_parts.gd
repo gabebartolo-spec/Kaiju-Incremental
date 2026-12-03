@@ -33,3 +33,12 @@ static func make(
 	s.death = DeathOverload.new(s, tuning, Seeds.derive(rng, 0xDEAD))
 	var strike_cfg: Dictionary = tuning["strike"]
 	s.strikes = Strikes.new(s, strike_cfg)
+
+
+## Why the rampage ends now, or "": the city fallen, the kaiju defeated, or the clock run out.
+static func over_reason(s: RampageSim) -> String:
+	if s.chunks_destroyed >= s.chunks_total:
+		return "city_fallen"
+	if s.hp <= 0.0:
+		return "defeated"
+	return "time" if s.time_left <= 0.0 else ""

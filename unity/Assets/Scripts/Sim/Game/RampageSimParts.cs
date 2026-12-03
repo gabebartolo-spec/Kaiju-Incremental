@@ -40,6 +40,20 @@ namespace Kaiju.Sim
             GDict strikeCfg = tuning["strike"];
             s.strikes = new Strikes(s, strikeCfg);
         }
+        // Why the rampage ends now, or "": the city fallen, the kaiju defeated, or the clock run out.
+
+        public static string OverReason(RampageSim s)
+        {
+            if (s.chunksDestroyed >= s.chunksTotal)
+            {
+                return "city_fallen";
+            }
+            if (s.hp <= 0.0)
+            {
+                return "defeated";
+            }
+            return (s.timeLeft <= 0.0 ? "time" : "");
+        }
 
         void _InitFields()
         {
