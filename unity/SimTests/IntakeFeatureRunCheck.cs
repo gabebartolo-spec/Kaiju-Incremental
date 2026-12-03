@@ -1,5 +1,5 @@
 // intake:testing-features: a rampage's rules as the sim plays them today, on seeded city-1 sims built as SimLog's
-// Start builds them (VipCheck.Start): why a run ends (RampageSim._OverReason), the death sequence and its order
+// Start builds them (VipCheck.Start): why a run ends (RampageSimParts.OverReason), the death sequence and its order
 // (DeathOverload), the rise from the bay holding input and clock, the time of day and weather picks, the landmark
 // felled share, and the finding F-023 (the signature nodes raise the breath, not the Tail Lash). Seeds differ per case; no clock, no file.
 using System;
@@ -54,24 +54,24 @@ static class IntakeFeatureRunCheck
         return false;
     }
 
-    // RampageSim._OverReason: a run ends on the city's fall, defeat or the clock.
+    // RampageSimParts.OverReason: a run ends on the city's fall, defeat or the clock.
     static void OverReasons(long seed)
     {
         RampageSim sim = Start(seed, new GDict(), false);
         double hp = sim.hp, clock = sim.timeLeft;
         Check(sim.chunksTotal > 0 && hp > 0 && clock > 0, $"a fresh run has chunks, health and time: {sim.chunksTotal}, {hp}, {clock}");
-        Check(sim._OverReason() == "", "a fresh normal run has no reason to end");
+        Check(RampageSimParts.OverReason(sim) == "", "a fresh normal run has no reason to end");
         sim.chunksDestroyed = sim.chunksTotal;
-        Check(sim._OverReason() == "city_fallen", "normal mode: every in-arena chunk destroyed ends it as city_fallen");
+        Check(RampageSimParts.OverReason(sim) == "city_fallen", "normal mode: every in-arena chunk destroyed ends it as city_fallen");
         sim.chunksDestroyed = 0;
         sim.hp = 0.0;
-        Check(sim._OverReason() == "defeated", "normal mode: health at 0 ends it as defeated");
+        Check(RampageSimParts.OverReason(sim) == "defeated", "normal mode: health at 0 ends it as defeated");
         sim.hp = hp;
         sim.timeLeft = 0.0;
-        Check(sim._OverReason() == "time", "normal mode: the clock at 0 ends it as time");
+        Check(RampageSimParts.OverReason(sim) == "time", "normal mode: the clock at 0 ends it as time");
         sim.chunksDestroyed = sim.chunksTotal;
         sim.hp = 0.0;
-        Check(sim._OverReason() == "city_fallen", "normal mode: the city's fall is read before defeat and the clock");
+        Check(RampageSimParts.OverReason(sim) == "city_fallen", "normal mode: the city's fall is read before defeat and the clock");
         // The city's fall is not a death: End ends it at once, with no death sequence.
         sim.hp = hp;
         sim.timeLeft = clock;

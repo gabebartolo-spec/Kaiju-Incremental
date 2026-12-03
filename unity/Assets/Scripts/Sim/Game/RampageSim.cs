@@ -411,26 +411,12 @@ namespace Kaiju.Sim
             _StepSky(dt);
             rail.Step(dt);
             news.Step(_events);
-            var why = _OverReason();
+            var why = RampageSimParts.OverReason(this);
             if (why != "")
             {
                 End(why);
             }
             return _events;
-        }
-        // Why the rampage ends now, or "": the city fallen, the kaiju defeated, or the clock run out.
-
-        public string _OverReason()
-        {
-            if (chunksDestroyed >= chunksTotal)
-            {
-                return "city_fallen";
-            }
-            if (hp <= 0.0)
-            {
-                return "defeated";
-            }
-            return (timeLeft <= 0.0 ? "time" : "");
         }
         // Lets go of the rings between the sim and its parts (SimTeardown, D-179) so a dropped sim is
         // freed: Godot never frees objects that count each other (a rampage kept 240 MB, tools/pacing.gd).

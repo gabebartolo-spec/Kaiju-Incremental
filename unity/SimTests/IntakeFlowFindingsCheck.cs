@@ -47,11 +47,11 @@ static class IntakeFlowFindingsCheck
                 long total = sim.chunksTotal;
                 bool alive = sim.hp > 0.0 && sim.timeLeft > 0.0 && total > 0;
                 sim.chunksDestroyed = (long)Math.Ceiling(total * 0.9);
-                string at90 = sim._OverReason();
+                string at90 = RampageSimParts.OverReason(sim);
                 sim.chunksDestroyed = total - 1;
-                string short1 = sim._OverReason();
+                string short1 = RampageSimParts.OverReason(sim);
                 sim.chunksDestroyed = total;
-                string atAll = sim._OverReason();
+                string atAll = RampageSimParts.OverReason(sim);
                 Intake.Check(alive && at90 == "" && short1 == "",
                     $"F-006: 90% and all but one of the city's {total} in-arena chunks destroyed don't end the run: '{at90}', '{short1}'");
                 Intake.Check(atAll == "city_fallen", "F-006: the city falls only when every in-arena chunk is destroyed: " + atAll);

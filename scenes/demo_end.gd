@@ -1,10 +1,11 @@
 class_name DemoEnd
 extends Control
-## The demo's thanks screen (D-050, D-145, D-152, D-156, D-487). It follows the final upgrade: the adult
-## stands beside the tower it would topple, on the reveal's own set and camera (RevealStage), under
-## the demo lines and the rampage totals (Demo.rows, counted by the sim). Leave feedback opens the
-## invite-only Itch page's comments (D-148), Keep playing returns to the tree (normal mode). It roars only from a baked clip
-## (ClipGait, D-047): the procedural roar drops the jaw straight down. The save is untouched.
+## The demo's thanks screen (D-050, D-145, D-152, D-156, D-487). It follows the final upgrade: the
+## adult stands beside the tower it would topple, on the reveal's own set and camera (RevealStage),
+## under the demo lines and the rampage totals (Demo.rows, counted by the sim). Leave feedback opens
+## the invite-only Itch page's comments (D-148), Keep playing returns to the tree. It roars only
+## from a baked clip (ClipGait, D-047): the procedural roar drops the jaw straight down. The save
+## is untouched.
 
 signal keep_pressed
 signal feedback_pressed
