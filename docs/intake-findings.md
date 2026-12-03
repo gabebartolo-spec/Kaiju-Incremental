@@ -118,7 +118,7 @@ until triaged.
 - **Impact:** The win beat is harder to reach than the design says. Docs written from DESIGN.md would state the wrong rule.
 - **Recommendation:** The owner decides which is right: add the 85% threshold to tuning and the sim, or correct DESIGN.md.
 - **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
-- **Tests:** none yet; intake:testing-features can pin `OverReason` at a destruction share between 85% and 100%
+- **Tests:** `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.CityFall` (characterization: 90% and all-but-one chunk don't end the run, 100% gives city_fallen); no intended test, the owner decides which side holds
 
 ### F-007 DESIGN.md describes a combo system that does not exist
 - **Severity:** Low (docs). Row: Low, drift; no adjustment
@@ -128,7 +128,7 @@ until triaged.
 - **Impact:** DESIGN.md is meant to describe what the game is today, so a reader would expect a combo multiplier on biomass that the game never applies.
 - **Recommendation:** The owner marks the combo as not built in DESIGN.md, or schedules it.
 - **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
-- **Tests:** none yet; intake:testing-features can pin that a rampage result has no `best_combo`
+- **Tests:** `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.Combo` (characterization: no best_combo in RunTally.Result, no combo in data/tuning.json); no intended test, the owner decides which side holds
 
 ### F-008 DESIGN.md's Death Blast costs differ from the data
 - **Severity:** Low (docs). Row: Low, drift; no adjustment
@@ -138,7 +138,7 @@ until triaged.
 - **Impact:** Balance discussion that starts from DESIGN.md starts from the wrong prices.
 - **Recommendation:** The owner updates DESIGN.md to the data, or the data to DESIGN.md, after deciding which holds (D-363 holds balance until the game is "beautiful and working").
 - **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
-- **Tests:** none yet; intake:testing-features can pin `UpgradeTree.Cost` for the three nodes
+- **Tests:** `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.TreeData` (characterization: the croc pays 120 / 4,633 / 9,560); no intended test, the owner decides which side holds
 
 ### F-009 DESIGN.md's 60 s rampage is 40 s in the data
 - **Severity:** Low (docs). Row: Low, drift; no adjustment
@@ -148,7 +148,7 @@ until triaged.
 - **Impact:** First rampages are a third shorter than the design states.
 - **Recommendation:** The owner decides which is right and corrects the other.
 - **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
-- **Tests:** none yet; intake:testing-features can pin the croc's `run_seconds` with an empty tree
+- **Tests:** `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.TreeData` (characterization: run_seconds 40 with an empty croc tree); no intended test, the owner decides which side holds
 
 ### F-010 DESIGN.md's default graphics preset is Medium only on 4K screens
 - **Severity:** Low (docs). Row: Low, drift; no adjustment
@@ -158,7 +158,7 @@ until triaged.
 - **Impact:** The 1080p baseline (D-339) is judged on Medium while 1080p players start on High.
 - **Recommendation:** The owner decides which is right and corrects the other.
 - **Surfaced in:** [intake-existing-docs.md](intake-existing-docs.md)
-- **Tests:** none yet; intake:testing-features can pin `GraphicsLevel` for a 1080-px and a 2160-px screen
+- **Tests:** `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.Graphics` (characterization: high at 1080 px, medium at 2160 px); no intended test, the owner decides which side holds
 
 ### F-011 C# comments cite Godot sources that don't exist at those paths
 - **Severity:** Low (code comments). Row: Low, drift; no adjustment
@@ -238,7 +238,7 @@ until triaged.
 - **Impact:** Only someone launching the exe by hand with a mistyped capture or debug flag hits it: `RampageGame.Awake` stops before it loads the city (an `-rampage-eye` list that is too short throws later, when the camera is placed), and Unity logs the exception. No save or player data is touched.
 - **Recommendation:** The owner parses with `int.TryParse` / `float.TryParse`, logs a warning and keeps the default. Not applied: the director asked for it to be recorded only.
 - **Surfaced in:** [architecture/api-reference.md](architecture/api-reference.md)
-- **Tests:** none yet: it needs a Unity player run with a bad flag, which CI doesn't do; evidence: `git grep -n "int.Parse\|float.Parse" -- unity/Assets/Scripts/Rampage/RampageGame.cs unity/Assets/Scripts/SliceGame.cs`
+- **Tests:** `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.Flags` (characterization: a source scan shows ArgInt uses int.Parse with no TryParse or catch, -rampage-eye and -slice-shot-at use float.Parse, and int.Parse("abc") throws FormatException); intended behaviour BLOCKED: it needs a Unity player run with a bad flag (F-030)
 
 ### F-019 DESIGN.md's demo end is not the code's demo end
 - **Severity:** Low (docs). Row: Low, drift; no adjustment
@@ -384,7 +384,13 @@ until triaged.
 
 | ID | Characterization test | Intended-behavior test |
 |----|-----------------------|------------------------|
+| F-006 | `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.CityFall` | none: characterization only, no DESIGN.md twin (director ruling 2026-12-03) |
+| F-007 | `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.Combo` | none: characterization only, no DESIGN.md twin (director ruling 2026-12-03) |
+| F-008 | `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.TreeData` | none: characterization only, no DESIGN.md twin (director ruling 2026-12-03) |
+| F-009 | `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.TreeData` | none: characterization only, no DESIGN.md twin (director ruling 2026-12-03) |
+| F-010 | `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.Graphics` | none: characterization only, no DESIGN.md twin (director ruling 2026-12-03) |
 | F-014 | `unity/SimTests/IntakeFeatureCampaignCheck.cs::IntakeFeatureCampaignCheck.NoiseLog` | `unity/SimTests/IntakeFeatureCampaignCheck.cs::IntakeFeatureCampaignCheck.NoiseLog` (expected-fail) |
+| F-018 | `unity/SimTests/IntakeFlowFindingsCheck.cs::IntakeFlowFindingsCheck.Flags` (source scan) | BLOCKED: `IntakeFlowFindingsCheck.Flags` blocked row, needs a Unity player run with a bad flag (F-030) |
 | F-019 | `unity/SimTests/IntakeFeatureCampaignCheck.cs::IntakeFeatureCampaignCheck.DemoNotEndedByConquest` | none: the owner has not ruled which demo end holds |
 | F-020 | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.EndlessBanking` | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.EndlessBanking` (expected-fail), through the tuning pause rows |
 | F-021 | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.StatReaders` | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.StatReaders` (expected-fail) |

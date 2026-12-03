@@ -140,6 +140,9 @@ static class Program
         failures += IntakeFeatureParityCheck.Run(RepoRoot());
         // intake:testing-owasp
         failures += OwaspCheck.Run(RepoRoot());
+        // intake:testing-user-flows
+        failures += IntakeFlowCheck.Run(RepoRoot());
+        failures += IntakeFlowFindingsCheck.Run(RepoRoot());
         // Every check put the player folder back: the guard holds at the end too.
         failures += IntakeGuard.Report(repo, "end").Count;
         IntakeGuard.End(sessionUser);
