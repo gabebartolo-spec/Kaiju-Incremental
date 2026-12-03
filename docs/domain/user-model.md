@@ -18,7 +18,7 @@ sources:
   - scenes/main.gd
   - scenes/globe_missions.gd
   - autoload/save_file.gd
-related: [architecture/data-model.md, architecture/api-reference.md, intake-existing-docs.md, domain/features.md, domain/glossary.md, security/security.md, security/authorization.md]
+related: [architecture/data-model.md, architecture/api-reference.md, intake-existing-docs.md, domain/features.md, domain/glossary.md, security/security.md, security/authorization.md, flows/user-flow.md]
 ---
 # Player Model
 

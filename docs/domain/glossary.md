@@ -23,7 +23,7 @@ sources:
   - data/continents.json
   - data/tuning.json
   - data/i18n/strings.csv
-related: [architecture/data-model.md, domain/features.md, domain/user-model.md, architecture/api-reference.md]
+related: [architecture/data-model.md, domain/features.md, domain/user-model.md, architecture/api-reference.md, flows/user-flow.md]
 ---
 # Glossary
 
