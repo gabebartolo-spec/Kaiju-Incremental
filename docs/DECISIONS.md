@@ -4,6 +4,15 @@ Cap: 400 lines; oldest roll to `docs/archive/`. One decision per entry, newest f
 that is not here does not exist. Format: date · id · who decided · the decision · why · what it
 changes. The lead owns the wording; a decision goes in the PR that acts on it (any PR may carry it).
 
+## 2026-12-03 · D-486 · Director · Intake questions 1, 2, 4-6: no analytics, no demo unlocks, quitting banks, no flag registry
+Asked the intake's open questions, the director ruled. Q1 (does the game contact Unity at startup?): "no": the
+player setting `submitAnalytics` is switched off (F-016). Q4 (do titan unlocks carry from a demo save?): "no":
+D-145 wins over D-466 there; a New Kaiju in a full build keeps nothing from a demo save (`Campaign.carry_unlocks`).
+Q5 (does quitting count as an end?): "yes": closing the window mid-rampage banks the run as it stands, as a defeat
+does (`GameFlow.BankUnfinished`, Unity; Godot is the reference). Q2/Q6 (should one file list every startup flag?):
+"No registry": flags stay read where used, and the docs and the access ratchet keep finding them by source scan.
+Changes: those three behaviours.
+
 ## 2026-11-13 · D-485 · Director · Unity port: the parity playtest is parked until the port is finished
 "idc about the playtest, park it until after the port is 100% finished": U6's playtest (D-484 put it after phase B)
 waits until U4 and U5 are done; U6's CI, rules and retirement prep start now. Changes: the U6 order.

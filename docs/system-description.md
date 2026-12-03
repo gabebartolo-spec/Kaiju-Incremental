@@ -149,11 +149,11 @@ flowchart LR
 - **In.** Content and balance enter at build time: the build copies `data/` into `StreamingAssets/res`, and the bake writes the slice files. At run time the game reads the save slots and `settings.json` from the user folder, and input from the keyboard, mouse and an XInput pad.
 - **Through.** `RunStart.Prepare` builds a `RunRequest` from the save (`unity/Assets/Scripts/GameLogic/RunStart.cs::Kaiju.Game.RunStart.Prepare`), which is never written to disk. `RampageGame` steps `RampageSim` at a fixed tick; the sim decides every outcome and returns events that the views draw and never write back (OP-031). The sim's randomness comes from named seeded streams (`unity/Assets/Scripts/Sim/Game/Seeds.cs::Kaiju.Sim.Seeds.Make`).
 - **Stored.** When a run finishes, `GameFlow.OnFinished` banks part of the result (`unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Bank`) and saves the slot. Menu actions save the slot too (OP-082 to OP-096). Writes are atomic: a temp file swapped in. Quitting mid-rampage saves settings only and banks nothing from that run ([Open question 5](intake-findings.md#open-questions)).
-- **Out.** Nothing leaves the machine on the game's own initiative. The two shell hand-offs open the itch page in the browser and the report folder in the file manager when the player presses the button. Whether a built player contacts Unity because of `submitAnalytics: 1` is unconfirmed (F-016, [Open question 1](intake-findings.md#open-questions)).
+- **Out.** Nothing leaves the machine on the game's own initiative. The two shell hand-offs open the itch page in the browser and the report folder in the file manager when the player presses the button. Unity's `submitAnalytics` is off since D-486 (F-016 fixed, [Open question 1](intake-findings.md#open-questions) ruled).
 
 **Personal data.** The game has no accounts and no identifiers ([analytics-events.md](operations/analytics-events.md)). The only personal data it handles is in a feedback report the player chooses to write: their typed text (capped at tuning `feedback.max_chars`), a screenshot, and the machine's OS, GPU name and resolution (`unity/Assets/Scripts/GameLogic/FeedbackReport.cs::Kaiju.Game.FeedbackReport.Facts`). It stays in the user folder. Saves and settings hold game progress and preferences only.
 
-Open findings on this flow: F-014 (`noise_log` never written), F-016, F-029 (slice tuning outside `data/`).
+Open findings on this flow: F-014 (`noise_log` never written), F-029 (slice tuning outside `data/`).
 
 ## 4. Security architecture
 
@@ -167,7 +167,7 @@ Open findings on this flow: F-014 (`noise_log` never written), F-016, F-029 (sli
 - **Encryption and signing.** None: no encryption of saves or settings, no code signing of the exe or the DLL, no integrity check on the install folder.
 - **CI controls.** Each workflow sets `permissions: contents: read` (plus two read scopes in `tests.yml`); gitleaks scans each PR's commit range; the licence lint guards `assets/`, `unity/Assets/` and `unity/native/` on PRs and before a Unity release.
 
-Open security-relevant findings: F-016, F-018, F-024, F-025 (licence lint skips `tools/`), F-026 (Godot download unchecked, actions tag-pinned, pip not exact-pinned), F-027 (`-graphics` level saved on quit), F-032. All are Low.
+Open security-relevant findings: F-018, F-024, F-025 (licence lint skips `tools/`), F-026 (Godot download unchecked, actions tag-pinned, pip not exact-pinned), F-027 (`-graphics` level saved on quit), F-032. All are Low.
 
 ## 5. API surface
 

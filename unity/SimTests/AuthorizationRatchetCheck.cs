@@ -28,6 +28,7 @@ static class AuthorizationRatchetCheck
         { "GameFlow.cs::ShowGlobe", "OP-087" },
         { "GameFlow.cs::StartRampage", "OP-086 OP-088 OP-093 OP-094" },
         { "GameFlow.cs::OnFinished", "OP-090 OP-091" },
+        { "GameFlow.Quit.cs::BankUnfinished", "OP-090" },
         { "Loading.cs::HideWhenDrawn", "OP-096" },
         { "TreeScreen.cs::Bought", "OP-092" },
         { "SaveFile.Legacy.cs::AdoptLegacy", "OP-095" },

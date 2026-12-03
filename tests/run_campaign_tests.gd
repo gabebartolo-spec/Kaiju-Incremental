@@ -357,6 +357,17 @@ func _check_unlocks_survive_new_kaiju() -> void:
 	var fresh := Campaign.carry_unlocks(old, SaveFile.new_save("reptilian", 1))
 	var kept: Array = fresh.get(key, [])
 	check(kept == ["komodo"], "a New Kaiju keeps the Komodo: %s" % [kept])
+	# D-145 (director 2026-12-03): a demo save's unlocks stay out of the full game, and only there.
+	old["demo"] = true
+	var cfg := Content.section("demo")
+	var was: Variant = cfg["enabled"]
+	cfg["enabled"] = true
+	var in_demo: Array = Campaign.carry_unlocks(old, SaveFile.new_save("reptilian", 1)).get(key, [])
+	cfg["enabled"] = false
+	var in_full: Array = Campaign.carry_unlocks(old, SaveFile.new_save("reptilian", 1)).get(key, [])
+	cfg["enabled"] = was
+	check(in_demo == ["komodo"], "the demo build keeps a demo save's Komodo: %s" % [in_demo])
+	check(in_full.is_empty(), "a full build keeps nothing from a demo save: %s" % [in_full])
 
 
 ## Bug bash 2026-11-05: the capital offers no bonuses (D-422), so WIN used to clear the screen and

@@ -240,7 +240,7 @@ flowchart TD
   Beat -->|"beat done"| Finished["GameFlow.OnFinished (journey 5)"]
 ```
 
-Closing the window mid-run quits through `Quit.Now` and banks nothing. That is Open question 5 in [intake-findings.md](../intake-findings.md), ruled as noted with no change.
+Closing the window mid-run banks the run as it stands (`GameFlow.BankUnfinished`, once per run), then quits through `Quit.Now` (D-486, [Open question 5](../intake-findings.md#open-questions)). Unity only; Godot still banks nothing on a close.
 
 **Godot differs:** Godot's rampage has no load-error branch. `scenes/rampage.gd` has no error or failure handling around its staged build, so what Godot shows when a stage fails is unknown. Godot has no fallback for a rampage with no request either, since `scenes/main.gd::_start_rampage` builds the rampage itself.
 

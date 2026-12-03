@@ -64,7 +64,7 @@ The contract's `anonymous`, `authenticated` and `owner` columns collapse into on
 |---|---|---|
 | player | the local OS user, with an Active slot in play ([user-model.md](../domain/user-model.md#states)) | none; no credential type exists |
 | Unreadable | the same person, on a slot in Unreadable ([user-model.md](../domain/user-model.md#blocking-states)) | none; nothing from the file carries into play |
-| Not in this version | the same person, on a slot in Not in this version ([user-model.md](../domain/user-model.md#blocking-states)) | none; the slot's `titans_unlocked` survives a start over ([Open question 4](../intake-findings.md#open-questions)) |
+| Not in this version | the same person, on a slot in Not in this version ([user-model.md](../domain/user-model.md#blocking-states)) | none; the slot's `titans_unlocked` survives a start over, except a demo save's in a full build (D-486) |
 
 ## Access invariants
 
@@ -211,7 +211,7 @@ Row notes:
 4. A slot in this state can't be in play: the title won't continue it, and start over (OP-083, OP-085) makes a fresh Active save first.
 5. Adoption writes only to the first Empty slot (`unity/Assets/Scripts/GameLogic/SaveFile.Legacy.cs::Kaiju.Game.SaveFile.AdoptLegacy`); it never overwrites a slot in a blocking state.
 6. Only LOCKED continents are refused, so a CONQUERED one can be picked and launched again. Its WIN is asked again, and `Campaign.Conquer` then changes nothing (INV-10 holds).
-7. A rampage ended by END RAMPAGE banks through OP-090. Closing the game mid-rampage banks nothing, because `GameFlow.WantsToQuit` saves only settings; whether that counts as an end under INV-8 is unruled ([Open question 5](../intake-findings.md#open-questions)).
+7. A rampage ended by END RAMPAGE banks through OP-090. Closing the game mid-rampage banks the run as it stands: `GameFlow.WantsToQuit` calls `BankUnfinished`, which banks through the same path once (D-486).
 
 Protected fields no operation should accept from outside the rules: `demo` is written only by OP-085, `demo_done` only by OP-092, `titans_unlocked` only by OP-085 (carry) and OP-087 or OP-091 (conquest). The writer search behind this is in [user-model.md](../domain/user-model.md#transitions); no other route writes them.
 
@@ -256,7 +256,7 @@ No default-deny. Every handler a screen, an event or a flag reaches runs, and an
 1. **Gates live in the screens.** Only `UpgradeTree.Buy` and `Campaign.Conquer` re-check inside the handler. A new entry point into `GameFlow.ContinueSlot`, `OnSpeciesChosen` or `StartRampage` must make its own check.
 2. **The developer is not a separate principal.** Flags are set by whoever launches the exe, and the release player honours all of them. The flag contract is in [api-reference.md](../architecture/api-reference.md#command-line-flags-op-032-to-op-063).
 3. **The slot is decided by `SaveFile.Slot`, set when a plate is picked.** Nothing inside the file names its slot, so a handler trusts whichever slot the title set.
-4. **Starting over keeps `titans_unlocked`,** even from a save in Not in this version ([Open question 4](../intake-findings.md#open-questions)).
+4. **Starting over keeps `titans_unlocked`,** except a demo save's in a full build (D-486).
 5. **The one real boundary is in CI, not in the game.** GitHub's runners stand between whoever opens a pull request and the repository: each workflow's `permissions:` scope its token, no workflow runs on `pull_request_target`, and the secret scan gates every PR. Those mechanisms, and their gaps, are documented in [security.md](./security.md) under Secrets and attestation and Deny-by-default, and are not repeated here.
 
 ## Accuracy audit
@@ -264,7 +264,7 @@ No default-deny. Every handler a screen, an event or a flag reaches runs, and an
 2026-12-03, against `b6ceb6e4` on `intake/2026-12-03`.
 
 - **Model:** grepped `unity/Assets/Scripts` for role, permission, privilege, owner and admin reads; none decides who acts. Each gate was read in its method: `Demo.Continues`, `Demo.Allows`, `Demo.Complete`, `TitleMenu.PlateOff`, `NeedsConfirm`, `AllEmpty`, `TitleScreen.ShowSlots`, `AskDelete`, `SaveFile.LatestSlot`, `CreationRack.Titans`, `GlobeMissions.Locked`, `Open`, `GlobeHologram.OpenAt`, `Globe.Show`, `Campaign.Conquer`, `UpgradeTree.CanBuy`, `RingOpen`, `IsUnlocked`, `Buy`, `TreeScreen.Press`, `TreeScreen.Bought`, `TreeText.DemoOver`, `SaveFile.TakeLabCard`.
-- **Handlers:** `GameFlow.ContinueSlot`, `NewGame`, `DeleteSlot`, `OnSpeciesChosen`, `Continue`, `StartRampage`, `OnFinished`, `OnPause`, `ShowTree`, `Enter`, `Boot`, `SmokeBoot`, `FlowStills.Boot` and `SaveFile.AdoptLegacy` read for the checks they make and the fields they write.
+- **Handlers:** `GameFlow.ContinueSlot`, `NewGame`, `DeleteSlot`, `OnSpeciesChosen`, `Continue`, `StartRampage`, `OnFinished`, `BankUnfinished`, `OnPause`, `ShowTree`, `Enter`, `Boot`, `SmokeBoot`, `FlowStills.Boot` and `SaveFile.AdoptLegacy` read for the checks they make and the fields they write.
 - **Rows:** 96 matrix rows against 96 inventory rows; every principal column present in every row.
 - **Slot writers:** `git grep -l "SaveGame(\|DeleteSave("` under `unity/Assets/Scripts` lists `GameFlow.cs`, `GameFlow.Paths.cs`, `TreeScreen.cs`, `SaveFile.cs` and `SaveFile.Legacy.cs`; each call maps to a row or to Server-only.
 - **INV-6:** each game-flow row checked against the transition tables in user-model.md and features.md; no break.
