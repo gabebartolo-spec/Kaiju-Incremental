@@ -30,7 +30,7 @@ sources:
   - sim/rail.gd
   - sim/upgrade_tree.gd
   - sim/vip_heli.gd
-related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, architecture/api-reference.md, domain/user-model.md, intake-existing-docs.md, domain/glossary.md, security/security.md]
+related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, architecture/api-reference.md, domain/user-model.md, intake-existing-docs.md, domain/glossary.md, security/security.md, security/authorization.md]
 ---
 # Features
 

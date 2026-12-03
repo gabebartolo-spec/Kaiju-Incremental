@@ -36,6 +36,7 @@ until triaged.
 | F-024 | The Unity release ships whatever git-ignored `kaiju_core.dll` is on the build PC; the release script neither builds it from `unity/native/` nor checks it | Low | build config | open | intake:document-security |
 | F-025 | Hard rule 5 and the licensing register say nothing enters `tools/` unless CLEARED; the register lint never looks at `tools/` | Low | licensing | open | intake:document-security |
 | F-026 | CI downloads the Godot editor and export templates with no checksum and builds the Godot release zip with them; third-party actions are pinned by tag, not commit | Low | CI supply chain | open | intake:document-security |
+| F-027 | The `-graphics` flag's comment says the forced level is never saved unless the player changes it; quitting saves it to the settings file | Low | settings | open | intake:document-authorization |
 
 ## Open questions
 
@@ -45,6 +46,7 @@ until triaged.
 | 2 | intake:document-api | The game has no flag registry: each command-line flag is read where it is used, so the flag inventory in [architecture/api-reference.md](architecture/api-reference.md) was built by grepping for flag strings, not from a listing. Does a registry need to exist? | Recorded, no change |
 | 3 | intake:document-user-model | With tuning `demo.enabled` false (a full build), nothing sets `demo_done` (`Demo.Complete` is false), so the tree never shows ENDLESS MODE and Endless can't be reached. Is Endless meant to exist outside the demo? | Unruled; recorded, no change. [domain/user-model.md](domain/user-model.md) states the behaviour |
 | 4 | intake:document-user-model | Starting over on a slot copies its old save's `titans_unlocked` into the new one (`Campaign.CarryUnlocks`, D-466), even when the old save is a demo save the full build won't continue. D-145 says demo saves don't carry over to the full game. Which rule wins for titan unlocks? | Unruled; recorded, no change. [domain/user-model.md](domain/user-model.md) states what the code does |
+| 5 | intake:document-authorization | Closing the game during a rampage (`GameFlow.WantsToQuit` calls `Quit.Now`, which saves only settings) banks nothing from that run, because `SaveFile.Bank` runs only in `GameFlow.OnFinished`; Godot does the same (`scenes/main.gd::_notification`). INV-8 says a normal rampage banks what it earned however it ends, and its evidence (D-259) speaks of defeat. Does quitting count as an end? | Unruled (director, 2026-12-03): noted, no finding and no change. [security/authorization.md](security/authorization.md) cites it on OP-089 and OP-090 |
 
 ## Findings
 
@@ -310,6 +312,16 @@ until triaged.
 - **Recommendation:** Check the Godot zip and templates against published SHA-512 sums, the way gitleaks is checked, and pin third-party actions to commit SHAs. Not applied: intake records only.
 - **Surfaced in:** [security/security.md](security/security.md), [architecture/external-integrations.md](architecture/external-integrations.md) (Gotcha 5)
 - **Tests:** none: CI configuration, nothing to run; evidence: `git grep -n "curl\|sha256sum" -- .github`
+
+### F-027 The `-graphics` comment says the forced level is never saved; quitting saves it
+- **Severity:** Low (settings). Row: Low, drift; the comment contradicts the code and the only effect is the player's own graphics setting after a developer flag; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Game/SettingsApply.cs::SettingsApply.ForceGraphics`
+- **What:** `SettingsApply.ForceGraphics` sets `Opt.Graphics` to the `-graphics <level>` value, and its comment says the level is "never saved unless the player changes the level". On quit, `unity/Assets/Scripts/Game/SettingsApply.cs::Quit.Now` calls `Opt.Save()` whenever settings were booted, and `unity/Assets/Scripts/GameLogic/PlayerSettings.cs::Kaiju.Game.PlayerSettings.Save` writes `graphics` from `Graphics`. So a run that isn't standalone, launched with `-graphics`, saves the forced level to `settings.json` when it quits.
+- **Impact:** Someone who launches the game once with `-graphics` keeps that preset in later runs without choosing it. Only the person launching the exe sets the flag; no save slot is touched.
+- **Recommendation:** Either keep the forced level out of what `PlayerSettings.Save` writes (save the stored level, not the forced one), or correct the comment. Not applied: intake records only.
+- **Surfaced in:** [security/authorization.md](security/authorization.md) (Accuracy audit, second pass)
+- **Tests:** none yet: it needs a Unity player run with `-graphics` and a quit, which CI doesn't do; evidence: `git grep -n "ForceGraphics\|Opt.Save()\|\"graphics\", Graphics" -- unity/Assets/Scripts`
 
 ## Test coverage
 

@@ -32,13 +32,13 @@ sources:
   - autoload/player_settings.gd
   - autoload/key_binds.gd
   - scenes/facade_bake.gd
-related: [architecture/external-integrations.md, architecture/data-model.md, architecture/api-reference.md, domain/user-model.md, domain/features.md]
+related: [architecture/external-integrations.md, architecture/data-model.md, architecture/api-reference.md, domain/user-model.md, domain/features.md, security/authorization.md]
 ---
 # Security Mechanisms
 
 Kaiju Incremental is one local process: the Unity player (`KaijuRampage.exe`) or, as the reference, the Godot game. It has no server, no account and no network code ([external-integrations.md](../architecture/external-integrations.md), Runtime check). The one principal is whoever launches the exe under the current Windows user. The only boundary the game sits behind is that user account's file permissions on `Application.persistentDataPath`, which `GameFlow.Boot` sets as the player folder. Every check inside the process is therefore input hardening or crash containment, never access control: nothing in the game is authoritative against the person running it. The controls that do guard a boundary are in CI, between GitHub's runners and whoever opens a pull request.
 
-This doc covers the mechanisms. There is no per-resource access matrix; the companion authorization doc has not been written.
+This doc covers the mechanisms. The principal, the save gates as preconditions and the access matrix over every operation are in [authorization.md](./authorization.md).
 
 **Sources of truth (read these if this doc and the code disagree):**
 - `unity/Assets/Scripts/GameLogic/UserDir.cs::Kaiju.Game.UserDir`: every read and write in the player folder.
@@ -193,3 +193,4 @@ Inside the game, not present: any flag, save value or settings value is accepted
 - **Not checked:** `tools/capture/` (capture-gate hook; `capture.yml` was read for its trigger, permissions and `env:` only); GitHub branch protection and repository settings; a built player, including where Unity resolves `kaiju_core` and whether Godot's `ConfigFile` builds objects. No network call was made.
 - **Human-voice pass:** by hand.
 - **Findings raised:** F-024, F-025, F-026.
+- **2026-12-03, `intake:document-authorization`:** the intro said the companion authorization doc had not been written; it now links to [authorization.md](./authorization.md). No other claim changed.
