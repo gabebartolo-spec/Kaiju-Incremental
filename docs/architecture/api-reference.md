@@ -40,7 +40,7 @@ sources:
   - scenes/main.gd
   - scenes/globe_missions.gd
   - autoload/save_file.gd
-related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, intake-existing-docs.md, domain/user-model.md, domain/features.md, domain/glossary.md, security/security.md, security/authorization.md, flows/user-flow.md]
+related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, intake-existing-docs.md, domain/user-model.md, domain/features.md, domain/glossary.md, security/security.md, security/authorization.md, flows/user-flow.md, operations/configuration.md]
 ---
 # API Reference
 
@@ -1190,7 +1190,7 @@ JOB: runs inside every `SaveFile.HasSave` (`unity/Assets/Scripts/GameLogic/SaveF
 ### OP-096 First-load mark
 JOB: when the loading screen hides (`unity/Assets/Scripts/Game/Screens/Loading.cs::Loading.HideWhenDrawn`; Godot has none)
 
-- **Steps:** `unity/Assets/Scripts/GameLogic/FirstLoad.cs::Kaiju.Game.FirstLoad.Done` writes the build's version to `first_load_done` unless it already holds it. The loading screen shows its first-load note while the file holds another version.
+- **Steps:** `unity/Assets/Scripts/GameLogic/FirstLoad.cs::Kaiju.Game.FirstLoad.Done` writes `Application.version` (the project's `bundleVersion`, 1.0 in every build, F-028) to `first_load_done` unless it already holds it. The loading screen shows its first-load note while the file holds another version, so in practice once per PC.
 - **Side effects:** writes one file for the installation, not for a slot. **Errors:** none raised.
 - **Auth:** none; see Authentication above.
 

@@ -36,7 +36,7 @@ sources:
   - .gitattributes
   - .github/workflows/*.yml
   - .github/actions/*/action.yml
-related: [architecture/file-tree.md, architecture/data-model.md, architecture/api-reference.md, intake-existing-docs.md, domain/features.md, security/security.md]
+related: [architecture/file-tree.md, architecture/data-model.md, architecture/api-reference.md, intake-existing-docs.md, domain/features.md, security/security.md, operations/configuration.md]
 ---
 # External Integrations
 

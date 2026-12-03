@@ -30,7 +30,7 @@ sources:
   - sim/rail.gd
   - sim/upgrade_tree.gd
   - sim/vip_heli.gd
-related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, architecture/api-reference.md, domain/user-model.md, intake-existing-docs.md, domain/glossary.md, security/security.md, security/authorization.md, flows/user-flow.md]
+related: [architecture/file-tree.md, architecture/data-model.md, architecture/external-integrations.md, architecture/api-reference.md, domain/user-model.md, intake-existing-docs.md, domain/glossary.md, security/security.md, security/authorization.md, flows/user-flow.md, operations/configuration.md]
 ---
 # Features
 
@@ -481,7 +481,7 @@ While a rampage builds its city: a broadcast backdrop, a random still of a dusk 
 Implemented in `unity/Assets/Scripts/Game/Screens/Loading.cs::Loading` (+ `unity/Assets/Scripts/GameLogic/LoadingCard.cs::Kaiju.Game.LoadingCard.Pick`); Godot `scenes/loading_overlay.gd`.
 
 ### First-load note
-"First load takes longer" shows on the first load after a new build, until the loading screen hides once (OP-096, D-415).
+"First load takes longer" shows on the loading screen until a load finishes once on that PC (OP-096, D-415). The mark is keyed on `Application.version`, which every build leaves at `bundleVersion` 1.0, so a later build does not bring the note back (F-028).
 Implemented in `unity/Assets/Scripts/GameLogic/FirstLoad.cs::Kaiju.Game.FirstLoad.Pending` (+ `FirstLoad.Done`).
 
 ## Developer and capture runs
@@ -646,3 +646,4 @@ These describe the code's current behaviour. Each was checked against every writ
 - **Not checked:** a run of a built player or of the Godot game; nothing under `tools/capture/` was run or read (a capture-gate hook guards it); `unity/native/` beyond the OP ids already in api-reference.
 - **Human-voice pass:** by hand.
 - **Findings raised:** F-020.
+- **2026-12-03, `intake:document-config`:** "First-load note" corrected: the note shows until the first finished load on a PC, not after each new build, because `Loading.Show` and `Loading.HideWhenDrawn` pass `Application.version`, fixed at 1.0 (F-028).

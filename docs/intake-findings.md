@@ -37,6 +37,8 @@ until triaged.
 | F-025 | Hard rule 5 and the licensing register say nothing enters `tools/` unless CLEARED; the register lint never looks at `tools/` | Low | licensing | open | intake:document-security |
 | F-026 | CI downloads the Godot editor and export templates with no checksum and builds the Godot release zip with them; third-party actions are pinned by tag, not commit | Low | CI supply chain | open | intake:document-security |
 | F-027 | The `-graphics` flag's comment says the forced level is never saved unless the player changes it; quitting saves it to the settings file | Low | settings | open | intake:document-authorization |
+| F-028 | The first-load note is keyed on `Application.version`, which is the committed `bundleVersion` 1.0 for every build, so a new build never brings the note back | Low | build config | open | intake:document-config |
+| F-029 | `unity/Assets/StreamingAssets/tuning.json` (84 keys) is read by the shipped game but sits outside `data/` with no schema; six C# field defaults disagree with it and `settle_per_tick` is never read | Low | build config | open | intake:document-config |
 
 ## Open questions
 
@@ -322,6 +324,26 @@ until triaged.
 - **Recommendation:** Either keep the forced level out of what `PlayerSettings.Save` writes (save the stored level, not the forced one), or correct the comment. Not applied: intake records only.
 - **Surfaced in:** [security/authorization.md](security/authorization.md) (Accuracy audit, second pass)
 - **Tests:** none yet: it needs a Unity player run with `-graphics` and a quit, which CI doesn't do; evidence: `git grep -n "ForceGraphics\|Opt.Save()\|\"graphics\", Graphics" -- unity/Assets/Scripts`
+
+### F-028 The first-load note never returns after a new build
+- **Severity:** Low (build config). Row: Low, wrong behavior that stores nothing harmful; the only effect is a loading-screen note not shown; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/Game/Screens/Loading.cs::Loading.Show`, `unity/Assets/Scripts/Game/Screens/Loading.cs::Loading.HideWhenDrawn`, `unity/Assets/Scripts/GameLogic/FirstLoad.cs::Kaiju.Game.FirstLoad`, `bundleVersion` in `unity/ProjectSettings/ProjectSettings.asset`
+- **What:** `Loading.Show` shows the note while `FirstLoad.Pending(Application.version)` is true, and `Loading.HideWhenDrawn` calls `FirstLoad.Done(Application.version)`. Unity's `Application.version` is the player setting `bundleVersion`, committed as `1.0`. `unity/Assets/Editor/SliceBuild.cs::SliceBuild.SetupPlayer` never sets it, and the release version (`version.txt`, passed as `-kaijuVersion`) goes only into `res/version.txt`. So every build marks and checks `1.0`. `FirstLoad.cs`'s comment, `unity/SimTests/LoadingCheck.cs::LoadingCheck.FirstLoads` ("a new build shows the note again", tested with `1.1`) and features.md all say the note comes back after a new build. In the shipped player it shows once per PC and never again.
+- **Impact:** A player who installs a new build gets the slow first load (the comment measures about 29 s cold against 15 s warm) with no note saying nothing is frozen. Nothing else reads `first_load_done`.
+- **Recommendation:** Key the mark on the release version (`FeedbackReport.BuildVersion`, which reads `res/version.txt`), or have `SliceBuild` set `PlayerSettings.bundleVersion` from `-kaijuVersion`. Not applied: intake records only.
+- **Surfaced in:** [operations/configuration.md](operations/configuration.md), [domain/features.md](domain/features.md), [architecture/data-model.md](architecture/data-model.md)
+- **Tests:** none yet: the unit check passes the version in, so the defect is in what the built player passes; it needs a built player or a test of the value `Loading` passes; evidence: `git grep -n "Application.version\|bundleVersion" -- unity/Assets unity/ProjectSettings`
+
+### F-029 The rampage's Unity-only tuning file has no schema, and its C# defaults disagree with it
+- **Severity:** Low (build config). Row: Low, drift and inconsistency; the file is what the player reads, so no wrong value reaches the game today; no adjustment
+- **Status:** open
+- **Location:** `unity/Assets/Scripts/SliceData.cs::SliceData.LoadTuning`, `unity/Assets/Scripts/SliceData.cs::Tuning`, `unity/Assets/StreamingAssets/tuning.json`
+- **What:** `SliceData.LoadTuning` reads `StreamingAssets/tuning.json` (84 keys) with `JsonUtility.FromJson<Tuning>`. The shipped game calls it from `RampageLoad`, `TitleCityView`, `CreationLabView`, `CreationGenomeView` and `RevealStageView`. The file is outside `data/`, so `tools/lint/data_schemas.py` never checks it, though hard rule 4 in `CLAUDE.md` says content and balance live in `data/`, schema-validated. A key missing from the file silently takes the C# field initializer, and six initializers disagree with the file: `debris_keep_every` 2 vs 8, `debris_burst` 7 vs 1.5, `debris_up` 5 vs 1.5, `debris_scatter` 4 vs 1, `debris_size` 0.11 vs 0.25, `debris_tint_mix` 0.55 vs 0.3. The field `settle_per_tick` (default 2) is not in the file and nothing reads it.
+- **Impact:** A typo or a deleted key in the file isn't caught by any lint and falls back to a different number than the file intended. Players see only the file's values today.
+- **Recommendation:** Move the file under `data/` with a schema, or add it to the schema lint, and make the initializers match the file (or drop them). Remove `settle_per_tick` if it stays unread. Not applied: intake records only.
+- **Surfaced in:** [operations/configuration.md](operations/configuration.md)
+- **Tests:** none: a configuration file with no schema; evidence: `python tools/lint/data_schemas.py` lists only `data/*.json`, and the defaults comparison of `SliceData.cs` against the file (see the configuration doc's audit)
 
 ## Test coverage
 

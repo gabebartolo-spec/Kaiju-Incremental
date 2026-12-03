@@ -32,7 +32,7 @@ sources:
   - autoload/player_settings.gd
   - autoload/key_binds.gd
   - scenes/facade_bake.gd
-related: [architecture/external-integrations.md, architecture/data-model.md, architecture/api-reference.md, domain/user-model.md, domain/features.md, security/authorization.md]
+related: [architecture/external-integrations.md, architecture/data-model.md, architecture/api-reference.md, domain/user-model.md, domain/features.md, security/authorization.md, operations/configuration.md]
 ---
 # Security Mechanisms
 
