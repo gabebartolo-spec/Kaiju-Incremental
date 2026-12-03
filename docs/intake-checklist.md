@@ -58,7 +58,8 @@ bug fixes only, D-470/D-472). Run goes through Phase 3, attended.
 - [x] `intake:create-onboarding`: the docs index (`docs/README.md`, or `docs/README-intake.md` beside an owner README) linking every doc above, ending with its `## Accuracy audit`
   - 2026-12-03: docs/README.md written against eb0e36a3: Unity-first overview; quickstart of one-line commands, each grounded in unity.yml sim-csharp, build_release.py, SliceBuild.BuildRampage, Typecheck.csproj and the script headers, with prerequisites, env vars and profiles linked to configuration.md; gpu_slot.sh marked outside the repo; BUTLER_API_KEY named only; index of 12 intake docs and 3 intake records; owner-docs table with open finding ids (F-001..F-010, F-019, F-025); tools/capture/README.md left out; 10-step reading order; every link checked with test -e; commands not run; guard docs-check "docs consistent", exit 0. Findings: none. Re-rated: none. Skills: fullstack-dev-skills:code-documenter, fullstack-dev-skills:spec-miner, fullstack-dev-skills:csharp-developer, fullstack-dev-skills:game-developer. human-voice: by hand
   - Checkpoint: director confirmed the scope (2026-12-03): one-line commands linking configuration.md; tools/capture/ left out.
-- [ ] Link the docs index from the project's `CLAUDE.md` so agents find the docs
+- [x] Link the docs index from the project's `CLAUDE.md` so agents find the docs
+  - 2026-12-03: one line added to CLAUDE.md after the HANDOFF line, pointing at `docs/README.md`. No rule added, pointer only.
 
 ## Phase 2: Harness
 

@@ -4,6 +4,7 @@ Godot 4.7.2, GDScript (static typing on); moving to Unity, Godot stays the worki
 `docs/DESIGN.md` sections your task changes or relies on, the `docs/ROADMAP.md` index and only the rows your task names;
 grep the rest. No read-receipt message.
 Unity port work: read `docs/HANDOFF.md` first (state, open items, PC workflow, the director's working rules).
+Docs index: `docs/README.md` (quickstart, every reference doc, open findings per doc).
 Shared rules: `~/.claude/CLAUDE.md`; this file holds only what is true for Kaiju Incremental.
 
 ## Philosophy
