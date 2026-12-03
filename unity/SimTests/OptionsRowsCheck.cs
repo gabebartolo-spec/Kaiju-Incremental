@@ -25,6 +25,7 @@ public static class OptionsRowsCheck
         Check(got == want, what + ": got \"" + got + "\", want \"" + want + "\"");
     }
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         checks = failed = 0;

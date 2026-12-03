@@ -8,6 +8,7 @@ public sealed unsafe partial class CityDraw
 {
     const int RED_SHIFT = 16, GREEN_SHIFT = 8;
 
+    // The part of Site that holds a landmark's ground.
     sealed partial class Site
     {
         // A landmark's pitch laid flat on the ground, made on the main thread with the shell.

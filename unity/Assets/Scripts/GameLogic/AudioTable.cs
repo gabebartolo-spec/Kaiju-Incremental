@@ -22,6 +22,7 @@ namespace Kaiju.Game
         public bool direct;  // Godot plays it on a player of its own (the lab's and the menus' sounds)
     }
 
+    // The table itself: one AudioRow per id, in the order ids were added, plus the three tuning sections it read.
     public sealed class AudioTable
     {
         // scenes/sfx.gd STOMPS and STEPS.
@@ -33,6 +34,9 @@ namespace Kaiju.Game
         public readonly List<string> ids = new List<string>();
         public GDict sfx, audio, music;
 
+        // Builds the table from tuning: the sfx files, stomps and steps, the beam, regen, rotor and crowd loops, the
+        // "audio" sounds and "sfx" levels, the city beds, the lab's own-player sounds, the title's siren, boom and
+        // stomp, every music stem as "<track>_<stem>", and the title theme. The first add of an id wins.
         public static AudioTable Load()
         {
             var t = new AudioTable();
@@ -88,8 +92,10 @@ namespace Kaiju.Game
             return t;
         }
 
+        // The row for id, or null.
         public AudioRow Get(string id) => rows.TryGetValue(id, out AudioRow r) ? r : null;
 
+        // Whether the table has a row for id.
         public bool Has(string id) => rows.ContainsKey(id);
 
         // The files behind the table, each once.
@@ -140,6 +146,7 @@ namespace Kaiju.Game
             return list;
         }
 
+        // Tuning "music" track with this id, or null.
         public GDict Track(string id)
         {
             GArray<Variant> tracks = music["tracks"];
@@ -158,6 +165,8 @@ namespace Kaiju.Game
             if (rows.ContainsKey(id)) rows[id].direct = true;
         }
 
+        // Adds a sound row read from tuning "sfx" (file assets/sfx/<id>.ogg, with rifle_far and collapse_drop reusing
+        // the rifle and collapse files); an empty or existing id is ignored.
         void Add(string id)
         {
             if (id == "" || rows.ContainsKey(id)) return;
@@ -178,6 +187,7 @@ namespace Kaiju.Game
             ids.Add(id);
         }
 
+        // Adds a music row (res:// stripped from the file); an existing id is ignored.
         void AddMusic(string id, string res, string bus, double db)
         {
             if (rows.ContainsKey(id)) return;
@@ -186,6 +196,7 @@ namespace Kaiju.Game
             ids.Add(id);
         }
 
+        // Tuning "sfx" table[id] as a number, else fallback.
         double By(string table, string id, double fallback)
         {
             GDict d = sfx[table];

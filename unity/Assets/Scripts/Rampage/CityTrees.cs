@@ -14,6 +14,7 @@ public sealed partial class CityTrees
     static readonly int[] LeanX = { 1, -1, 0, 0 }, LeanZ = { 0, 0, 1, -1 };
     const int BARK = 0x5a4030, LEAF = 0x55703f, LEAF_DARK = 0x3f5832;
 
+    // One tree model's mesh arrays.
     sealed class Shape
     {
         public Vector3[] verts, normals;
@@ -22,6 +23,7 @@ public sealed partial class CityTrees
         public int[] tris;
     }
 
+    // One planted tree: where, which shape, and whether it is down.
     struct Tree
     {
         public Vector3 at;
@@ -29,6 +31,7 @@ public sealed partial class CityTrees
         public bool down;
     }
 
+    // A ground tile's trees and their merged mesh, remade when dirty.
     sealed class Tile
     {
         public readonly List<int> trees = new List<int>();
@@ -56,8 +59,10 @@ public sealed partial class CityTrees
     public int Count => trees.Count;
     public IReadOnlyList<S.Vector2> KerbTrunks => kerbTrunks;
 
+    // Config number `key` as a float.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
+    // Plants every tree for the sim's city from `seed` and builds the tiles under `parent`.
     public CityTrees(S.RampageSim sim, CityFx fx, Shader shader, Transform parent, int seed)
     {
         this.fx = fx;
@@ -83,6 +88,7 @@ public sealed partial class CityTrees
         foreach (Tile tile in tiles.Values) Remake(tile);
     }
 
+    // Files building `b`'s footprint under each BLOCK_CELL cell it covers.
     void Block(S.RampageSim.Building b)
     {
         var r = new S.Rect2((double)b.x - (double)b.w * 0.5, (double)b.z - (double)b.d * 0.5, (double)b.w, (double)b.d);
@@ -97,8 +103,10 @@ public sealed partial class CityTrees
             }
     }
 
+    // The grid cell of `size` holding (x, z).
     static Vector2Int Cell(float x, float z, float size) => new Vector2Int(Mathf.FloorToInt(x / size), Mathf.FloorToInt(z / size));
 
+    // True when `p` is inside a building's footprint.
     bool OnBuilding(Vector2 p)
     {
         if (!blocked.TryGetValue(Cell(p.x, p.y, BLOCK_CELL), out List<S.Rect2> list)) return false;
@@ -108,6 +116,7 @@ public sealed partial class CityTrees
         return false;
     }
 
+    // True when `p` is on water.
     bool OnWater(Vector2 p)
     {
         var q = new S.Vector2(p.x, p.y);
@@ -116,6 +125,7 @@ public sealed partial class CityTrees
         return false;
     }
 
+    // True when another tree stands within `reach` of `p`.
     bool Crowded(Vector2 p, float reach)
     {
         Vector2Int c = Cell(p.x, p.y, apart);
@@ -128,6 +138,7 @@ public sealed partial class CityTrees
         return false;
     }
 
+    // Plants a tree at `p` unless it is on a building, on water or crowded; false when it was not planted.
     bool Plant(Vector2 p, int shape, float reach)
     {
         if (OnBuilding(p) || OnWater(p) || Crowded(p, reach)) return false;
@@ -178,6 +189,7 @@ public sealed partial class CityTrees
 
     bool Inside(Vector2 p) => Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)) <= view;
 
+    // The lean whose step is (x, z); 0 when none matches.
     static int LeanIndex(int x, int z)
     {
         for (int i = 0; i < LEANS; i++)
@@ -249,6 +261,7 @@ public sealed partial class CityTrees
 
     // ---------- The trees' voxels: city_greenery.gd _street_tree and city_trees.gd _tree ----------
 
+    // Builds every tree shape: each lean (and none) in each variant.
     Shape[] MakeShapes()
     {
         var made = new Shape[(LEANS + 1) * VARIANTS];
@@ -283,6 +296,7 @@ public sealed partial class CityTrees
         return made;
     }
 
+    // Fills the box of cells from `a` to `b` with bark.
     static void Line(Dictionary<Vector3Int, int> cells, Vector3Int a, Vector3Int b)
     {
         for (int x = Mathf.Min(a.x, b.x); x <= Mathf.Max(a.x, b.x); x++)
@@ -291,6 +305,7 @@ public sealed partial class CityTrees
                     cells[new Vector3Int(x, y, z)] = BARK;
     }
 
+    // Fills the ellipsoid of `radii` round `centre` with `color`.
     static void Blob(Dictionary<Vector3Int, int> cells, Vector3 centre, Vector3 radii, int color)
     {
         Vector3Int lo = Vector3Int.FloorToInt(centre - radii), hi = Vector3Int.CeilToInt(centre + radii);
@@ -304,6 +319,7 @@ public sealed partial class CityTrees
                 }
     }
 
+    // Turns a cell model into a tree Shape.
     static Shape Bake(Dictionary<Vector3Int, int> cells)
     {
         var model = new ModelColors.Model { xyz = new S.PackedInt32Array(), rgb = new int[cells.Count] };
@@ -332,6 +348,7 @@ public sealed partial class CityTrees
     readonly List<Vector2> uBuf = new List<Vector2>();
     readonly List<int> tBuf = new List<int>();
 
+    // Rebuilds `tile`'s merged mesh: a tree for each one standing, a stump for each one down.
     void Remake(Tile tile)
     {
         tile.dirty = false;

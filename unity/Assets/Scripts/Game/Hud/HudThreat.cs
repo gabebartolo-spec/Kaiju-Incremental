@@ -13,6 +13,7 @@ public sealed class HudThreat : MaskableGraphic
 
     public long Level => level;
 
+    // The threat bar under `parent`, sized from tuning ui "threat_bar" and the HUD's meter size.
     public static HudThreat Create(Transform parent)
     {
         S.GDict cfg = UiKit.Ui()["threat_bar"];

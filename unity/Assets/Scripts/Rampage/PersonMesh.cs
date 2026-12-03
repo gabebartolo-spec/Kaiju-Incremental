@@ -125,6 +125,7 @@ public static class PersonMesh
         cells[c] = rgb;
     }
 
+    // Paints the box of cells from (x0, y0, z0) to (x1, y1, z1) in `rgb`.
     static void Box(Dictionary<Vector3Int, int> cells, List<Vector3Int> order, int x0, int y0, int z0, int x1, int y1, int z1, int rgb)
     {
         for (int x = x0; x <= x1; x++)

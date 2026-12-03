@@ -15,15 +15,18 @@ public sealed class RunIntro
     float owed;
     bool started, skipped;
 
+    // The intro camera this frame: eye, aim point and field of view.
     public struct View
     {
         public Vector3 eye, aim;
         public float fov;
     }
 
+    // A tuning number as a float, and the smootherstep curve.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
     static float Smoother(float x) => x * x * x * (x * (x * 6f - 15f) + 10f);
 
+    // Works out when the intro shot starts before the head breaks the water; the short intro also runs it faster.
     public RunIntro(S.RampageSim sim, bool full)
     {
         this.sim = sim;
@@ -37,6 +40,7 @@ public sealed class RunIntro
         rate = Mathf.Max(1f, Mathf.Ceil(((float)sim.emerge.Total() - from) / F(cfg, "short_seconds")));
     }
 
+    // Asks to skip the intro; ignored once the rise is over.
     public void Skip() => skipped = sim.emerge.active;
 
     // How many sim ticks this 60 Hz frame runs: 1 once the kaiju is out and in the whole intro.
@@ -95,6 +99,7 @@ public sealed class RunIntro
         return view;
     }
 
+    // The low eye's height: tuning `height` over the water, kept `clearance` above the ground out ahead.
     float LowEye(float ahead, float front, Vector2 facing)
     {
         float s = (float)sim.BodyScale();
@@ -111,6 +116,7 @@ public sealed class RunIntro
         return Mathf.Max(water + F(cfg, "height") * s, under + F(cfg, "clearance") * s);
     }
 
+    // The aim's height: the head's crown, softly held at or above `aim_height` over the water.
     float AimY(float water, float crown)
     {
         float s = (float)sim.BodyScale();

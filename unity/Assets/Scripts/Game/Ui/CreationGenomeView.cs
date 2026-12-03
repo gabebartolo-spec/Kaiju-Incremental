@@ -26,6 +26,7 @@ public sealed class CreationGenomeView
     readonly List<Object> owned = new List<Object>();
     int helixShown = -1, boltShown = -1;
 
+    // Builds the genome's block meshes and the dish light under `parent` for `g`, from the lab config.
     public CreationGenomeView(Transform parent, CreationGenome g)
     {
         S.GDict cfg = CreationLab.Cfg();
@@ -54,6 +55,7 @@ public sealed class CreationGenomeView
         candela = Mathf.PI * unit * tuning.LabMatch("bolt");
     }
 
+    // Lab colour `key` as a Color.
     static Color Hex(string key)
     {
         S.GDict colors = CreationLab.Cfg()["colors"];
@@ -78,6 +80,7 @@ public sealed class CreationGenomeView
         return mesh;
     }
 
+    // One mesh holding a cube `voxel` wide for each cell, z mirrored into Unity's axes.
     static Mesh Cubes(string name, List<S.Vector3i> cells, float voxel)
     {
         var verts = new List<Vector3>(cells.Count * CUBE_VERTS);
@@ -137,11 +140,13 @@ public sealed class CreationGenomeView
         light.intensity = (float)g.Light * candela;
     }
 
+    // Colours every vertex of cube `block`.
     static void Fill(Color32[] colours, int block, Color32 c)
     {
         for (int k = 0; k < CUBE_VERTS; k++) colours[block * CUBE_VERTS + k] = c;
     }
 
+    // Draws only the first `blocks` cubes of `mesh`; `shown` remembers the count so a repeat costs nothing.
     static void Show(Mesh mesh, int blocks, ref int shown)
     {
         if (blocks == shown) return;
@@ -149,6 +154,7 @@ public sealed class CreationGenomeView
         mesh.SetSubMesh(0, new SubMeshDescriptor(0, blocks * CUBE_INDICES), MeshUpdateFlags.DontRecalculateBounds);
     }
 
+    // Destroys every mesh and object this view made.
     public void Close()
     {
         foreach (Object o in owned)

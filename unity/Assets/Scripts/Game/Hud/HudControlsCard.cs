@@ -11,6 +11,7 @@ public static class HudControlsCard
     // Extra room under the full list (px at 1080p).
     const float BOTTOM_PAD = 20f;
 
+    // The card under `parent`: the full list, or with `compact` the first run's three rows at its own width.
     public static RectTransform Create(Transform parent, bool compact)
     {
         S.GDict cfg = UiKit.Ui()["controls_card"];

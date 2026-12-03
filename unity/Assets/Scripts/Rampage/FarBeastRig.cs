@@ -9,6 +9,7 @@ using S = Kaiju.Sim;
 // units (the model ~10 tall). Presentation only.
 public sealed class FarBeastRig
 {
+    // One bone from the rig data: name, parent, whether it is physics, and its head, direction, rest and bind.
     public sealed class Bone
     {
         public string name, parent;
@@ -49,6 +50,7 @@ public sealed class FarBeastRig
     // A foot came down (KaijuRig.foot_planted): which ("fl", "fr", "bl", "br"), how hard, where (little world).
     public event Action<string, double, BV> FootPlanted;
 
+    // Builds the rig from the bone list.
     public FarBeastRig(IReadOnlyList<Bone> defs)
     {
         int n = defs.Count;
@@ -76,6 +78,7 @@ public sealed class FarBeastRig
     }
 
     public int Count => names.Length;
+    // Bone lookups by name: whether it exists, its index, its rest direction and head.
     public bool HasBone(string name) => byName.ContainsKey(name);
     public int Index(string name) => byName[name];
     public BV DirOf(string name) => dirs[byName[name]];
@@ -92,6 +95,7 @@ public sealed class FarBeastRig
     // The skin's bone matrices (VoxelSkin.sync): each bone in rig space times its bind.
     public BT SkinPose(int i) => RigSpace(i) * binds[i];
 
+    // Reports a foot planted: raises FootPlanted.
     public void Planted(string id, double strength, BV at) => FootPlanted?.Invoke(id, strength, at);
 
     // Poses a bone by a rotation on top of its rest pose, and an offset in its parent's space.
@@ -104,6 +108,7 @@ public sealed class FarBeastRig
     // Turns a bone (from its rest pose under its current parent) so its head->tail points from -> to.
     public void Aim(string name, BV from, BV to) => Aim(byName[name], from, to);
 
+    // Turns bone `i` from its rest pose so it points from `from` to `to`; nothing when either length is tiny.
     void Aim(int i, BV from, BV to)
     {
         const double SHORT = 0.0001;

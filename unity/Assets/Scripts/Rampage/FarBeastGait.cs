@@ -47,6 +47,7 @@ public sealed partial class FarBeastGait
     int stomps;
     bool ready;
 
+    // Sets up the legs from `rig`'s rest pose, on a stream seeded 7.
     public FarBeastGait(FarBeastRig rig)
     {
         this.rig = rig;
@@ -98,6 +99,7 @@ public sealed partial class FarBeastGait
         }
     }
 
+    // A stomp jolts the body; every STRIKE_EVERY stomps the upper body strikes.
     public void Stomp()
     {
         stomps += 1;
@@ -105,6 +107,7 @@ public sealed partial class FarBeastGait
         if (stomps % STRIKE_EVERY == 0) upper.Strike();
     }
 
+    // The upper body roars.
     public void Roar() => upper.Roar();
 
     // KaijuGait.track: reads the model's motion and turns the rig towards the body yaw.
@@ -191,6 +194,7 @@ public sealed partial class FarBeastGait
         rig.RigYaw = BMath.Wrap(body_yaw - model_yaw, -Math.PI, Math.PI);
     }
 
+    // Poses the thorax and abdomen: the jolt, the perch, the dart, the rear and the abdomen's pulse.
     void PoseBody(double dt)
     {
         jolt = Math.Max(0.0, jolt - dt * JOLT_DECAY);
@@ -224,11 +228,13 @@ public sealed partial class FarBeastGait
         }
     }
 
+    // How many sub-steps keep the spring stable at this `omega`, `zeta` and `dt`; at least one.
     static int SpringSteps(double omega, double zeta, double dt)
     {
         double stable = 2.0 * (Math.Sqrt(zeta * zeta + 1.0) - zeta);
         return Math.Max(1, (int)Math.Ceiling(omega * dt / (stable * SPRING_MARGIN)));
     }
 
+    // `v` with its height dropped.
     static BV Flat(BV v) => new BV(v.x, 0.0, v.z);
 }

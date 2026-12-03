@@ -29,6 +29,7 @@ namespace Kaiju.Game
         public string Summary = "";
     }
 
+    // The slot files: paths, save, load, delete, the newest slot, migration and the slot list.
     public static partial class SaveFile
     {
         public const string SlotPath = "save_slot_{0}.json";
@@ -57,13 +58,16 @@ namespace Kaiju.Game
 
         // The slot's file name inside UserDir.
         public static string PathOf(int n) => string.Format(System.Globalization.CultureInfo.InvariantCulture, SlotPath, n);
+        // The file name of the slot in play.
         public static string PathOf() => PathOf(Slot);
 
+        // Slot `n` has a file (after adopting any legacy save).
         public static bool HasSave(int n)
         {
             AdoptLegacy();
             return UserDir.Exists(PathOf(n));
         }
+        // The slot in play has a file.
         public static bool HasSave() => HasSave(Slot);
 
         // False when the file could not be written (the slot then still holds what it held).
@@ -78,6 +82,7 @@ namespace Kaiju.Game
             Warn("SaveSystem: cannot write " + PathOf(n));
             return false;
         }
+        // Saves to the slot in play.
         public static bool SaveGame(GDict data) => SaveGame(data, Slot);
 
         // Empty when there is no file, or it cannot be read; the file is left as it is either way.
@@ -89,9 +94,12 @@ namespace Kaiju.Game
             }
             return Migrate(Json.ParseDict(UserDir.ReadText(PathOf(n))));
         }
+        // Loads the slot in play.
         public static GDict LoadGame() => LoadGame(Slot);
 
+        // Deletes slot `n`'s file.
         public static void DeleteSave(int n) => UserDir.Delete(PathOf(n));
+        // Deletes the file of the slot in play.
         public static void DeleteSave() => DeleteSave(Slot);
 
         // Every slot emptied, the legacy file and its backup too (tests start from nothing).

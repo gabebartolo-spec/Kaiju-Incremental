@@ -45,6 +45,7 @@ namespace Kaiju.Game
         public bool Flying => flyT < 1.0;
         public bool Dragging { get; private set; }
 
+        // Sets the tilt, clamped to +-TILT_LIMIT radians.
         public void SetTilt(double rad) => Tilt = Clamp(rad, -TILT_LIMIT, TILT_LIMIT);
 
         // Back to the pose the globe opens in (globe_view.gd _ready), nothing selected, no flight.
@@ -117,6 +118,7 @@ namespace Kaiju.Game
         // The flight's target (yaw, tilt, distance), as the last FlyTo or FlyOut set it.
         public double[] Target => (double[])to.Clone();
 
+        // Starts a flight from the current yaw, tilt and distance to these.
         void Fly(double yaw, double tilt, double distance)
         {
             from[0] = Yaw;

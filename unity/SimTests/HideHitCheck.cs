@@ -18,6 +18,7 @@ static class HideHitCheck
     const float T_TOL = 2e-5f, POINT_TOL = 1e-3f, DIR_TOL = 1e-4f, WOUND_TOL = 1e-5f;
     static int failed, checks;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         failed = 0;

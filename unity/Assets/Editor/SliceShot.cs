@@ -6,6 +6,8 @@ using UnityEngine;
 // Editor-side checks for a windowless editor: what the slice's shaders report, and a still of the running game.
 public static class SliceShot
 {
+    // One block per slice shader (SliceLit, Agx, Flame, loaded from Resources): its message and pass counts, then
+    // up to 12 messages; a shader that doesn't load reads "not found".
     public static string ShaderErrors()
     {
         var text = new StringBuilder();

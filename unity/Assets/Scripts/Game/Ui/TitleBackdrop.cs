@@ -32,6 +32,7 @@ public sealed class TitleBackdrop : MonoBehaviour
         return b;
     }
 
+    // Builds the backdrop's layers from the title config.
     void Build()
     {
         title = S.Content.Section("title");
@@ -85,6 +86,7 @@ public sealed class TitleBackdrop : MonoBehaviour
         foreach (Texture2D made in new[] { sky, glow, shade, colossus }) if (made != null) Destroy(made);
     }
 
+    // A layer showing `texture` tinted `colour`, which takes no clicks.
     RawImage Picture(string name, Texture texture, Color colour)
     {
         RawImage image = UiKit.Box(transform, name).gameObject.AddComponent<RawImage>();
@@ -134,6 +136,7 @@ public sealed class TitleBackdrop : MonoBehaviour
         return tex;
     }
 
+    // A hex colour (no "#") with `alpha`; black when it does not parse.
     static Color Hex(string hex, float alpha)
     {
         Color c;

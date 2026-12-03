@@ -37,6 +37,8 @@ namespace Kaiju.Game
         readonly RandomNumberGenerator rng;
         readonly GDict cfg;
 
+        // Builds the helix and the bolt on the "creation_bolt" stream (Seeds, index 0) and times the takeover, all from
+        // tuning "creation" "dish", so every lab shows the same dish.
         public CreationGenome()
         {
             cfg = CreationLab.Cfg();

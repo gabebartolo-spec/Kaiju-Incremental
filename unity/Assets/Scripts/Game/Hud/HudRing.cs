@@ -73,6 +73,7 @@ public sealed class HudRing : MaskableGraphic
         group.alpha = on ? 1f : 0f;
     }
 
+    // How full the ring is (clamped 0..1); reaching full starts the ready pop.
     public void SetRatio(double value)
     {
         float v = Mathf.Clamp01((float)value);
@@ -84,11 +85,13 @@ public sealed class HudRing : MaskableGraphic
         if (ready) popT = 0f;
     }
 
+    // The icon white when ready, darkened while it fills.
     void Tint()
     {
         if (icon != null) icon.color = ratio >= 1f ? Color.white : UiKit.Darkened(UiKit.MUTED, (float)HudText.RING_IDLE_DARKEN);
     }
 
+    // One frame of the ready pop (a back-out scale from `readyScale`).
     public void Step(float dt, float readyScale, float readySeconds)
     {
         if (popT < 0f) return;

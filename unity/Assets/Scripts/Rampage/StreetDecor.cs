@@ -45,6 +45,7 @@ public sealed class StreetDecor
     const double LAMP_LIGHT_OUT = 0.5, LAMP_LIGHT_Y = 2.4;
     static readonly double[] LAMP_LIGHT_COLOR = Kaiju.Game.WeatherLook.Hex("ffd59a");
 
+    // Builds the street furniture: car shapes per paint, the kerb lamps and crossings, lamp pools, parking and props.
     public StreetDecor(S.RampageSim sim, Shader shader, Transform parent)
     {
         this.sim = sim;
@@ -74,12 +75,14 @@ public sealed class StreetDecor
         Tick();
     }
 
+    // Remakes any prop tile a crush changed.
     public void Tick()
     {
         props.Tick();
         streetTiles.Tick();
     }
 
+    // Disposes both prop fields and the lamp pools.
     public void Dispose()
     {
         props.Dispose();
@@ -115,6 +118,7 @@ public sealed class StreetDecor
 
     bool Inside(S.Vector2 p, double margin) => Math.Max(Math.Abs(p.x), Math.Abs(p.y)) <= half + margin;
 
+    // True when `p` lies on a building lot or a river channel (grown by their margins).
     bool OnBuilding(S.Vector2 p)
     {
         foreach (S.Rect2 r in blocked)
@@ -122,6 +126,7 @@ public sealed class StreetDecor
         return false;
     }
 
+    // Parks cars along every street in view; on playable streets also lights crossings, lines lamps and places props.
     void Streets()
     {
         S.GArray<S.Vector2> nodes = plan["nodes"];

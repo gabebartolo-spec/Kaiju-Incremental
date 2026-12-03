@@ -20,6 +20,7 @@ namespace Kaiju.Game
         // GDScript works these out in doubles: the dome's rim is round(width / 2 / voxel), 7.5 cells, a half.
         public double canopyVoxel, canopyWidth;
 
+        // Reads the "heli_wreck" section `cfg`, plus "street" person_voxel from the content.
         public static HeliTuning Of(S.GDict cfg)
         {
             float F(string key) => (float)(double)S.Num.F(cfg[key]);
@@ -121,6 +122,7 @@ namespace Kaiju.Game
         public bool dark;
     }
 
+    // heli_wreck.gd and heli_debris.gd's steps on these types: the fall, the break-up, each piece's frame, the crew.
     public static class HeliWreck
     {
         // heli_wreck.gd WRECK_HALF: how high the body's middle rides lying on the street; a rotor's or the gun's.
@@ -241,6 +243,7 @@ namespace Kaiju.Game
             return piece;
         }
 
+        // The unit direction `angle` radians round the y axis, flat on the ground.
         static N.Vector3 Around(double angle) => new N.Vector3((float)Math.Cos(angle), 0f, (float)Math.Sin(angle));
 
         // _step: one frame of a piece; false once it has faded away.

@@ -51,6 +51,7 @@ public sealed class Hud : MonoBehaviour
         return hud;
     }
 
+    // Builds every HUD widget from tuning ui "hud".
     void Build()
     {
         S.GDict ui = UiKit.Ui();
@@ -202,6 +203,7 @@ public sealed class Hud : MonoBehaviour
         if (BeatRunning) StepBeat(Time.unscaledDeltaTime);
     }
 
+    // One frame of the clock's hurry pulse, the biomass pop and the two rings' ready pops.
     void Animate(float dt)
     {
         if (pulseT >= 0f)

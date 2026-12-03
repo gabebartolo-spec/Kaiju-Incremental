@@ -72,6 +72,7 @@ public sealed partial class ArmyView
         canopyMat.SetFloat("_WindowGlow", 1f);
     }
 
+    // Unity and System.Numerics vectors, one to the other, axes unchanged.
     static N.Vector3 Num(Vector3 v) => new N.Vector3(v.x, v.y, v.z);
 
     static Vector3 Godot(N.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
@@ -122,6 +123,7 @@ public sealed partial class ArmyView
         Shards(at, (int)S.Num.I(wreck["burst_shards"]), (int)S.Num.I(wreck["burst_burning"]), 1.0, a, b);
     }
 
+    // A shot-down heli starts its fall: trail fires, flare, light, smoke, and the crew bailing out.
     void Spin(long id, Heli h, Transform node, Vector3 at, S.GDict e, Color a, Color b)
     {
         if (node == null)
@@ -217,8 +219,10 @@ public sealed partial class ArmyView
         }
     }
 
+    // 0xRRGGBB as an opaque Color.
     static Color Rgb(int rgb) => new Color32((byte)(rgb >> RED_SHIFT), (byte)(rgb >> 8), (byte)rgb, SOLID);
 
+    // Tracks a thrown wreck piece on `node`, with a fire if it burns.
     void Throw(HeliPiece piece, Transform node)
     {
         var t = new Thrown { piece = piece, node = node };
@@ -227,6 +231,7 @@ public sealed partial class ArmyView
         thrown.Add(t);
     }
 
+    // Poses the piece's node from its Godot position, rotation and scale.
     static void Place(Thrown t)
     {
         HeliPiece p = t.piece;

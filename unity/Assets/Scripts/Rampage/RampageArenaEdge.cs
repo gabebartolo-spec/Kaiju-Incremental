@@ -6,6 +6,7 @@ public sealed partial class RampageGame
 {
     ArenaEdgeView arenaEdge;
 
+    // Draws the debris, then the bollards, building them on the first call.
     void DrawDebrisAndBollards()
     {
         debris.Draw();

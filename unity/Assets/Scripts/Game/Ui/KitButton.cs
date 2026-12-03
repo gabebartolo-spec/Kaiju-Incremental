@@ -40,11 +40,13 @@ public sealed class KitButton : Button
         Show(currentSelectionState);
     }
 
+    // The click sound.
     static void Click()
     {
         Sfx.Ui("ui_click");
     }
 
+    // Sets the label row's padding, rounded to whole pixels.
     void Pad(float left, float top, float right, float bottom)
     {
         HorizontalLayoutGroup group = GetComponent<HorizontalLayoutGroup>();
@@ -82,6 +84,7 @@ public sealed class KitButton : Button
         Show(state);
     }
 
+    // Paints the plate and label for `state`.
     void Show(SelectionState state)
     {
         if (plate == null || label == null) return;

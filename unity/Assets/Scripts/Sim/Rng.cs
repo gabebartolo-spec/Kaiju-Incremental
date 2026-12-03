@@ -15,8 +15,10 @@ namespace Kaiju.Sim
         ulong increment;
         ulong seed;
 
+        // Seeded with Godot's default seed.
         public Rng() => Seed = DefaultSeed;
 
+        // Seeded with `startSeed`.
         public Rng(ulong startSeed) => Seed = startSeed;
 
         public ulong Seed
@@ -35,6 +37,7 @@ namespace Kaiju.Sim
 
         public ulong State { get => state; set => state = value; }
 
+        // RandomNumberGenerator.randi: one raw 32-bit draw.
         public uint Randi() => Next();
 
         /// Two draws: the first sets the exponent, the second the bits.
@@ -55,6 +58,7 @@ namespace Kaiju.Sim
             return (float)(scaled + from);
         }
 
+        // randi_range: an int from `from` to `to`, both ends included, in either order.
         public int RandiRange(int from, int to)
         {
             if (from == to)
@@ -67,6 +71,7 @@ namespace Kaiju.Sim
             return (int)(Bounded(diff + 1U) + low);
         }
 
+        // random_pcg's bounded draw: 0..bound-1 without modulo bias, drawing again under the threshold.
         uint Bounded(uint bound)
         {
             uint threshold = unchecked(0U - bound) % bound;
@@ -78,6 +83,7 @@ namespace Kaiju.Sim
             }
         }
 
+        // One PCG32 step (XSH RR): advance the state, return the permuted old state.
         uint Next()
         {
             ulong old = state;
@@ -87,6 +93,7 @@ namespace Kaiju.Sim
             return (xorshifted >> rot) | (xorshifted << (-rot & 31));
         }
 
+        // The count of leading zero bits of a non-zero `value` (Randf returns before a 0 gets here).
         static int LeadingZeros(uint value)
         {
             int zeros = 0;

@@ -10,6 +10,7 @@ using S = Kaiju.Sim;
 
 public sealed class HazardBox : MaskableGraphic
 {
+    // Where the hazard tape runs: nowhere, the left, the top, or both sides.
     public enum Band { None, Left, Top, Sides }
 
     // The focus ring sits this far inside the box's edge and is this thick.
@@ -127,6 +128,7 @@ public sealed class HazardBox : MaskableGraphic
         return c * color;
     }
 
+    // `r` grown by `by` on every side.
     static Rect Grow(Rect r, float by)
     {
         return new Rect(r.xMin - by, r.yMin - by, r.width + 2f * by, r.height + 2f * by);
@@ -159,6 +161,7 @@ public sealed class HazardBox : MaskableGraphic
         }
     }
 
+    // The rect from corner `at` spanning `w` by `h`, either of which may be negative.
     static Rect Abs(Vector2 at, float w, float h)
     {
         return new Rect(w < 0f ? at.x + w : at.x, h < 0f ? at.y + h : at.y, Mathf.Abs(w), Mathf.Abs(h));
@@ -194,6 +197,7 @@ public sealed class HazardBox : MaskableGraphic
         return body;
     }
 
+    // Fills the shared shape with `r`'s outline with its corners cut by `cut`.
     static void Octagon(Rect r, float cut)
     {
         shape.Clear();
@@ -207,6 +211,7 @@ public sealed class HazardBox : MaskableGraphic
         shape.Add(new Vector2(r.xMin, r.yMin + cut));
     }
 
+    // The plate's light and dark bevel strips; the light one dims and the dark one deepens while pressed.
     void Bevel(UiPen pen, Rect body, float inset)
     {
         Color light = Tint(new Color(1f, 1f, 1f, press == 0f ? 0.34f : 0.1f));
@@ -254,6 +259,7 @@ public sealed class HazardBox : MaskableGraphic
         }
     }
 
+    // Four rivets in from the plate's corners.
     void Rivets(UiPen pen, Rect body, float inset)
     {
         float x0 = body.xMin + inset + 11f, x1 = body.xMax - inset - 11f;

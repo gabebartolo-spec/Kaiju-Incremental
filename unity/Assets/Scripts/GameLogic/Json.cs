@@ -14,6 +14,7 @@ namespace Kaiju.Game
         // Past this a double holds no fraction and a long cannot hold it either.
         const double WholeLimit = 9.0e18;
 
+        // Godot's JSON.stringify: `indent` per level ("" for one line), keys sorted unless `sortKeys` is false.
         public static string Stringify(Variant value, string indent = "\t", bool sortKeys = true)
         {
             StringBuilder s = new StringBuilder();
@@ -42,6 +43,7 @@ namespace Kaiju.Game
             return parsed.Obj is GDict d ? d : new GDict();
         }
 
+        // One value: dictionaries and arrays put an item a line; nil, bool, int and float as JSON; the rest as text.
         static void Write(StringBuilder s, Variant v, string indent, int depth, bool sortKeys)
         {
             if (v.Obj is GDict d)
@@ -106,6 +108,7 @@ namespace Kaiju.Game
             return Strtod.Parse(full) == v ? full : shortest;
         }
 
+        // A quoted JSON string; quotes, backslashes and control characters escaped.
         static void Text(StringBuilder s, string text)
         {
             s.Append('"');

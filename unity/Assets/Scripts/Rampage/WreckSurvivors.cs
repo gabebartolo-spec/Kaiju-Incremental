@@ -21,6 +21,7 @@ public sealed class WreckSurvivors
 
     public int Spilled { get; private set; }
 
+    // Reads the crawl delay and survivors per car from tuning rail_look.
     public WreckSurvivors(S.RampageSim sim, StreetPeople street)
     {
         this.sim = sim;

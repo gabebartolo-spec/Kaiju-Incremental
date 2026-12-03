@@ -19,6 +19,7 @@ static class KaijuHideCheck
     const double STAGE = 2.0;
     static int failed, checks;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         S.FileAccess.Root = repoRoot;

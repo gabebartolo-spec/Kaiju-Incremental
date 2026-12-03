@@ -72,8 +72,8 @@ static class SaveCheck
         Func<string, string> oldTranslate = SaveFile.Translate;
         Action<string> oldWarn = SaveFile.Warn;
         Variant demoWas = Content.Section("demo")["enabled"];
-        string dir = Path.Combine(Path.GetTempPath(), Folder);
-        if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        // Per run (F-031): two runs at once never share, or delete, each other's folder.
+        string dir = Path.Combine(Path.GetTempPath(), Folder + "_" + Guid.NewGuid().ToString("N"));
         UserDir.Root = dir;
         SaveFile.Warn = text => { }; // refusals are expected here
         SaveFile.Translate = text => text; // English keys, whatever table is loaded

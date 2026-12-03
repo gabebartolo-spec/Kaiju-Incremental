@@ -19,6 +19,7 @@ namespace Kaiju.Game
         // A share of the view the whole tree fills at the furthest zoom out (tuning "tree" "view").
         public double fitMargin = 0.95;
 
+        // A camera over the tree's `bounds` in a view of `view` pixels; at FitZoom the tree fills `fitMargin` of it.
         public TreeView(Rect2 bounds, Vector2 view, double fitMargin)
         {
             this.bounds = bounds;
@@ -41,6 +42,7 @@ namespace Kaiju.Game
             SetZoom(zoom);
         }
 
+        // Sets the zoom, clamped between FitZoom and the default, and re-clamps the centre.
         public void SetZoom(double z)
         {
             zoom = Gd.Clampf(z, FitZoom(), DEFAULT_ZOOM);
@@ -71,6 +73,7 @@ namespace Kaiju.Game
             ClampCentre();
         }
 
+        // Keeps the view on the tree on each axis (ClampAxis).
         public void ClampCentre()
         {
             Vector2 half = viewSize * 0.5 / zoom;
@@ -78,6 +81,7 @@ namespace Kaiju.Game
             centre.y = ClampAxis(centre.y, bounds.position.y, bounds.end.y, half.y);
         }
 
+        // One axis: the tree's middle when the tree is no wider than the view, else kept `half` inside its ends.
         static double ClampAxis(double at, double low, double high, double half)
         {
             if (high - low <= half * 2.0) return (low + high) * 0.5;

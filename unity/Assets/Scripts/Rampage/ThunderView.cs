@@ -20,10 +20,12 @@ public sealed class ThunderView : IDisposable
     S.Vector2 latched;
     bool hasLatch;
 
+    // A tuning number as a float, from a section or from entry `i` of a list.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
     static float At(S.GArray<S.Variant> a, int i) => (float)(double)S.Num.F(a[i]);
 
+    // Reads the bolt's throat and jaw timing from tuning fx.bolt and builds its BoltRig.
     public ThunderView(S.RampageSim sim, CityFx fx, Croc croc, int seed, float exposureUnit, float lightMatch, Action<Vector3> stroked)
     {
         this.sim = sim;
@@ -44,6 +46,7 @@ public sealed class ThunderView : IDisposable
         };
     }
 
+    // A beam start opens the jaw, aims and plays the bolt; a beam end closes the jaw and lets the bolt go.
     public void OnEvent(S.GDict e, Vector3 kaijuAt)
     {
         string type = S.Gd.Str(e["type"]);
@@ -71,6 +74,7 @@ public sealed class ThunderView : IDisposable
         rig.Draw();
     }
 
+    // Aims the bolt from the throat at the facade point, picked again only when the facing turns past turn_hold.
     void Aim(Vector3 kaijuAt)
     {
         if (!hasLatch || sim.facing.AngleTo(latched) > F(row, "turn_hold"))
@@ -150,6 +154,7 @@ public sealed class ThunderView : IDisposable
         return t1 >= t0 && t0 > 0f ? t0 : float.PositiveInfinity;
     }
 
+    // Narrows the ray's (t0, t1) to one axis's slab; false when a ray along it lies outside.
     static bool Slab(float dir, float lo, float hi, ref float t0, ref float t1)
     {
         if (Mathf.Abs(dir) < 0.000001f) return lo <= 0f && hi >= 0f;
@@ -175,5 +180,6 @@ public sealed class ThunderView : IDisposable
         return o;
     }
 
+    // Disposes the bolt rig.
     public void Dispose() => rig.Dispose();
 }

@@ -8,6 +8,7 @@ using Opt = Kaiju.Game.PlayerSettings;
 
 public static class OptionsAccess
 {
+    // Opens the Accessibility page with its five rows over `host`; Close gives focus back to `opener`.
     public static OptionsPage Open(Transform host, Selectable opener)
     {
         OptionsPage page = OptionsPage.Open("Accessibility", "ACCESSIBILITY", host, opener);
@@ -21,6 +22,7 @@ public static class OptionsAccess
         return page;
     }
 
+    // Adds row `name`: a button that runs `step`, labelled with `value`'s live text.
     static void Add(OptionsPage page, string name, Action step, Func<string> value)
     {
         KitButton b = page.Choice(step);

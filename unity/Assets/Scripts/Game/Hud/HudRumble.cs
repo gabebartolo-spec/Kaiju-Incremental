@@ -9,6 +9,7 @@ public static class HudRumble
     // The rumbles sent this session (pad_rumble.gd sent), for a log or a check.
     public static int Sent { get; private set; }
 
+    // Tuning "rumble".
     static S.GDict Cfg() => S.Content.Section("rumble");
 
     // A foot came down: its stage's thud. A tail slam is not a footfall.
@@ -29,6 +30,7 @@ public static class HudRumble
         Send(HudText.EventRumble(Cfg(), e));
     }
 
+    // Plays a rumble row on the pad unless rumble is off; `Sent` counts them.
     static void Send(S.GDict row)
     {
         if (row == null || !PlayerSettings.Rumble) return;

@@ -13,6 +13,7 @@ public static class DiagonalParking
     // scenes/city_decor.gd CROSSING_CLEAR and CAR_HALF, as StreetDecor holds them (that file needs UnityEngine).
     internal const double CROSSING_CLEAR = 3.0, CAR_HALF_ACROSS = 0.375, CAR_HALF_ALONG = 0.75;
 
+    // One parking kerb: where it starts, its way, the facing of its spaces, and its length.
     struct Kerb
     {
         public S.Vector2 start, along, facing;  // its crossing out at the parking lane, its way, its lane's way
@@ -99,6 +100,7 @@ public static class DiagonalParking
         return true;
     }
 
+    // Parks a car of a random paint at `p`, facing `facing`.
     static void Add(Traffic traffic, S.RandomNumberGenerator rng, S.Vector2 p, S.Vector2 facing)
     {
         Traffic.Car car = traffic.Make((int)rng.RandiRange(0, traffic.paints - 1), false);

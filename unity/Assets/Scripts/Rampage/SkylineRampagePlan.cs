@@ -27,6 +27,7 @@ public sealed class SkylineRampagePlan
         public int crownOf;
     }
 
+    // One tower's fall: its box, its crowns, when it falls, which way, and whether the beast smashed it.
     public sealed class Fall
     {
         public int index;
@@ -35,6 +36,7 @@ public sealed class SkylineRampagePlan
         public bool smash;
     }
 
+    // One burning ruin: where, how big, when it lights, its fall's time, its seed, and whether it raises dust.
     public sealed class Fire
     {
         public S.Vector3 pos;
@@ -83,8 +85,10 @@ public sealed class SkylineRampagePlan
     // The beast's x along its path at time t: it paces the skyline, slowing to turn at each end.
     public double BeastX(double t) => F("centre_x") + F("swing") * Math.Sin(omega * t + phase0);
 
+    // The beast's speed along x at time t (BeastX's rate of change).
     public double Velocity(double t) => F("speed") * Math.Cos(omega * t + phase0);
 
+    // Plans the towers in the beast's way and the aftershocks beside it, sorted by time, then the standing fires.
     void PlanFalls()
     {
         double corridor = F("corridor"), reach = F("reach");
@@ -113,6 +117,7 @@ public sealed class SkylineRampagePlan
         StandingFires(nearby);
     }
 
+    // Lists each tower's crown boxes.
     void MapCrowns()
     {
         for (int i = 0; i < boxes.Count; i++)
@@ -123,6 +128,7 @@ public sealed class SkylineRampagePlan
         }
     }
 
+    // Removes and returns a random entry of `list`.
     int PopAt(List<int> list)
     {
         int k = (int)rng.RandiRange(0, list.Count - 1);
@@ -169,6 +175,7 @@ public sealed class SkylineRampagePlan
         return -1.0;
     }
 
+    // A fall of box `i` at time `t`, falling to the sign of `away` (+1 when 0), with its crowns.
     Fall MakeFall(int i, double t, double away, bool smash)
     {
         crowns.TryGetValue(i, out List<int> list);

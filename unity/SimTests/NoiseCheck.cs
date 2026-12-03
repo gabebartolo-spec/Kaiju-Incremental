@@ -16,6 +16,7 @@ static class NoiseCheck
     };
     static int failed, checks;
 
+    // Runs this file's checks; returns how many failed.
     public static int Run()
     {
         failed = 0;

@@ -17,6 +17,7 @@ public static class PersonCells
     public const int DRESSED_SALT = 53, SEATED_SALT = 61;
     const int HEX = 16;
 
+    // The four outfit colours (hex strings) as 0xRRGGBB, in that order.
     public static int[] Outfit(string shirt, string pants, string hair, string skin) =>
         new[] { Convert.ToInt32(shirt, HEX), Convert.ToInt32(pants, HEX), Convert.ToInt32(hair, HEX), Convert.ToInt32(skin, HEX) };
 

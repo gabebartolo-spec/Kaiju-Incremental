@@ -7,6 +7,7 @@ public sealed partial class RampageGame
 {
     WildlifeView wildlife;
 
+    // Builds the wildlife and logs what it made.
     void BuildWildlife(Shader lit)
     {
         wildlife = new WildlifeView(sim, lit, fx);
@@ -21,6 +22,7 @@ public sealed partial class RampageGame
         if (S.Gd.Str(e["type"]) == "stomp") trees.Crush(Feet(), (float)(double)S.Num.F(e["radius"]));
     }
 
+    // Logs the wildlife's end counts, then disposes it.
     void DisposeWildlife()
     {
         if (wildlife == null) return;

@@ -10,6 +10,8 @@ static class GodotJson
 {
     const string Indent = " ";
 
+    // v as Godot's JSON.stringify(v, " ") text. Throws InvalidOperationException on a variant type it has no
+    // writer for (anything but null, bool, int, float, string, dictionary or array).
     public static string Stringify(Variant v)
     {
         var b = new StringBuilder();
@@ -17,6 +19,8 @@ static class GodotJson
         return b.ToString();
     }
 
+    // Appends v at the given nesting depth: dictionaries with their keys stringified and sorted ordinally, one
+    // entry per line; empty ones as {} and [].
     static void Write(StringBuilder b, Variant v, int depth)
     {
         switch (v.Type)

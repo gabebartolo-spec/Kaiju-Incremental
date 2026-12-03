@@ -41,6 +41,7 @@ namespace Kaiju.Game
         public float life;
     }
 
+    // prop_field.gd _burst: which cells stand as the stump and which are thrown, and from where.
     public static class TreeBurst
     {
         // prop_field.gd STUMP, LEAF_EVERY, BARK_EVERY.
@@ -117,6 +118,7 @@ namespace Kaiju.Game
         }
     }
 
+    // debris_field.gd _spawn_now: a thrown piece's own draws (size, push, spin, life).
     public static class DebrisSpawn
     {
         // BuildingVoxels.VOXEL: a debris cube's base size.

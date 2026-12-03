@@ -39,12 +39,14 @@ public sealed class FarBeastUpper
     double twitchIn = FIRST_TWITCH, tapIn = FIRST_TAP, headHold = FIRST_HEAD_HOLD, strike, roar;
     const double FIRST_TWITCH = 0.3, FIRST_TAP = 0.4, FIRST_HEAD_HOLD = 0.3;  // gait_hexapod.gd's starting timers
 
+    // The upper body of `gait`'s rig.
     public FarBeastUpper(FarBeastGait gait)
     {
         this.gait = gait;
         rig = gait.rig;
     }
 
+    // Strike and Roar start their moves at full strength.
     public void Strike() => strike = 1.0;
     public void Roar() => roar = 1.0;
 
@@ -139,6 +141,7 @@ public sealed class FarBeastUpper
         }
     }
 
+    // Snaps flex_l or flex_r, picked at random, to an amount between `lo` and `hi`.
     void FlexOne(S.RandomNumberGenerator rng, double lo, double hi)
     {
         string key = rng.Randf() < 0.5 ? "flex_l" : "flex_r";
@@ -153,6 +156,7 @@ public sealed class FarBeastUpper
         hold[i] = (float)(seconds > 0.0 ? seconds : gait.rng.RandfRange(TWITCH_HOLD_MIN, TWITCH_HOLD_MAX));
     }
 
+    // Springs snap value `i` toward its target, which drops back to zero when its hold runs out.
     void StepSnap(int i, double dt)
     {
         hold[i] -= (float)dt;
@@ -165,6 +169,7 @@ public sealed class FarBeastUpper
 
     double V(string key) => val[Array.IndexOf(SNAPS, key)];
 
+    // Turns the head by the snaps and the strike, eased toward the display pose.
     void PoseHead(double display)
     {
         if (!rig.HasBone("head0")) return;

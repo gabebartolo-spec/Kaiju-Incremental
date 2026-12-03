@@ -15,6 +15,7 @@ public sealed partial class Croc
     const string WALK_START_CLIP = "walk_start";
     static readonly string[] HIP_BONES = { "leg_l0", "leg_r0" };
 
+    // The gait clip playing: standing, setting off, or the walk loop.
     enum Gait { Idle, WalkStart, Walk }
 
     Gait gait = Gait.Idle, gaitFrom = Gait.Idle;
@@ -96,6 +97,8 @@ public sealed partial class Croc
         return gaitBlend < 1f ? FadeFrom(offset, planted, out offset) : planted;
     }
 
+    // Cross-fades from the last gait's pose (smoothstep over gaitBlend); a foot counts as planted only when both
+    // the blended pick and the new gait have it down.
     int FadeFrom(Vector3 to, int planted, out Vector3 offset)
     {
         Clip from = GaitClip(gaitFrom);

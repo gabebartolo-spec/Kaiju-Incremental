@@ -63,6 +63,7 @@ namespace Kaiju.Game
         public int TotalFrames => rows.Count * (ResultsRows.COUNT_FRAMES + ResultsRows.ROW_GAP_FRAMES);
         public double TotalSeconds => TotalFrames / ResultsRows.FRAME_RATE;
 
+        // True until every row's count and gap have played (TotalFrames).
         public bool Counting(double frame) => frame < TotalFrames;
 
         // How far row `n` has counted at `frame`, 0..1 (results_screen.gd _show_frame).
@@ -75,6 +76,7 @@ namespace Kaiju.Game
         // A landed row shows its best badge, its record colour and its stamp.
         public bool Landed(int n, double frame) => RowT(n, frame) >= 1.0;
 
+        // Row `n`'s text at `frame`: its value eased up to where the count has reached.
         public string ShownAt(int n, double frame)
         {
             ResultsRow row = rows[n];
@@ -82,6 +84,7 @@ namespace Kaiju.Game
         }
     }
 
+    // The results screen's rows, headline, verdict, records and news, and the count-up's easing.
     public static class ResultsRows
     {
         // Stat key, label, how the value is shown ("int", "pct", "storeys" or "combo") and its group.
@@ -177,6 +180,7 @@ namespace Kaiju.Game
             return Gd.Str(ending.Get("headline", DEFAULT_HEADLINE));
         }
 
+        // Tuning "results" "endings" row for `reason`; an empty dictionary when there is none.
         static GDict Ending(string reason)
         {
             GDict endings = Content.Section("results")["endings"].Obj as GDict ?? new GDict();

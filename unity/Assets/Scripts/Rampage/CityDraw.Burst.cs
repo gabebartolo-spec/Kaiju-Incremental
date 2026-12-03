@@ -12,6 +12,7 @@ using S = Kaiju.Sim;
 // Godot by SimTests/LandmarkBurstCheck.cs). Everything runs on the game's clock, so it slows with the landmark slow-mo.
 public sealed unsafe partial class CityDraw
 {
+    // One landmark section bursting: its plan, its time, and its chunks grouped by colour for instanced drawing.
     sealed class Burst
     {
         public LandmarkBurstPlan plan;
@@ -69,6 +70,7 @@ public sealed unsafe partial class CityDraw
         return true;
     }
 
+    // Readies the bursts: the landmark_burst tuning, the instanced chunk material and the city's DebrisField.
     void BurstSetup()
     {
         burstTuning = LandmarkBurstTuning.From(S.Content.Section("landmark_burst"));
@@ -99,6 +101,7 @@ public sealed unsafe partial class CityDraw
         return new Burst { plan = plan, groups = groups, matrices = new Matrix4x4[plan.chunks.Count] };
     }
 
+    // The one-voxel chunk mesh in colour `c`, built once per colour.
     Mesh ChunkMesh(Color32 c)
     {
         if (chunkMeshes.TryGetValue(c, out Mesh mesh)) return mesh;
@@ -146,6 +149,7 @@ public sealed unsafe partial class CityDraw
         return m;
     }
 
+    // A System.Numerics vector as a Unity one, axes unchanged.
     static Vector3 V(N.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
 
     // A site's palette entry `id` (RGBA bytes) as a colour; Godot's chunks and fragments are opaque.

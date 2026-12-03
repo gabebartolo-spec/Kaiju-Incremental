@@ -10,6 +10,7 @@ public sealed unsafe class VoxelBody : MonoBehaviour
 {
     public const int REGION = 16;
 
+    // One REGION-cell cube of the body: its object, mesh, renderer and collider.
     public sealed class Region
     {
         public GameObject go;
@@ -18,6 +19,7 @@ public sealed unsafe class VoxelBody : MonoBehaviour
         public BoxCollider box;
     }
 
+    // A carve that arrived while the body was busy, kept to apply later: where, how wide, the push and the burst.
     public struct Pending
     {
         public Vector3 world;
@@ -52,6 +54,7 @@ public sealed unsafe class VoxelBody : MonoBehaviour
     public byte* Drawn => (byte*)Unity.Collections.LowLevel.Unsafe.NativeArrayUnsafeUtility.GetUnsafePtr(drawn);
     public byte* Looks => (byte*)Unity.Collections.LowLevel.Unsafe.NativeArrayUnsafeUtility.GetUnsafePtr(looks);
 
+    // Sizes the body (`gw` x `gh` x `gd` cells of `cell` metres from `at`) and its region grid.
     public void Init(City owner, int gw, int gh, int gd, float cell, Vector3 at, Material mat)
     {
         city = owner;
@@ -68,6 +71,7 @@ public sealed unsafe class VoxelBody : MonoBehaviour
         dirty = new bool[regions.Length];
     }
 
+    // Marks every region for a rebuild.
     public void MarkAll()
     {
         for (int i = 0; i < dirty.Length; i++)
@@ -78,6 +82,7 @@ public sealed unsafe class VoxelBody : MonoBehaviour
         }
     }
 
+    // Marks region (rx, ry, rz) for a rebuild; out-of-range regions are ignored.
     public void MarkRegion(int rx, int ry, int rz)
     {
         if (rx < 0 || ry < 0 || rz < 0 || rx >= nrx || ry >= nry || rz >= nrz) return;
@@ -96,6 +101,7 @@ public sealed unsafe class VoxelBody : MonoBehaviour
                     MarkRegion(rx, ry, rz);
     }
 
+    // Marks the regions that cell `i` (flat index) touches.
     public void MarkCell(int i)
     {
         int plan = w * d;
@@ -103,6 +109,7 @@ public sealed unsafe class VoxelBody : MonoBehaviour
         MarkBox(x, y, z, x, y, z);
     }
 
+    // A world point in cell coordinates (z negated).
     public Vector3 WorldToCell(Vector3 world)
     {
         Vector3 local = Free ? transform.InverseTransformPoint(world) : world;
@@ -123,6 +130,7 @@ public sealed unsafe class VoxelBody : MonoBehaviour
         return b;
     }
 
+    // Region `index`, made on first use with its mesh, renderer and collider.
     public Region RegionAt(int index, int rx, int ry, int rz)
     {
         Region r = regions[index];

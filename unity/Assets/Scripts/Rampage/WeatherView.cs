@@ -245,6 +245,7 @@ public sealed class WeatherView : IDisposable
         Debug.Log(FormattableString.Invariant($"wet streets: first smears {placed.Count} round ({eye.x:F1}, {-eye.z:F1}), window_lit {lit:F2}"));
     }
 
+    // Destroys the streak, splash and smear materials and releases the smear buffer.
     public void Dispose()
     {
         if (streakMat != null) UnityEngine.Object.Destroy(streakMat);

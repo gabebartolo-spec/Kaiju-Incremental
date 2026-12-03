@@ -56,6 +56,7 @@ public sealed class StompCracks : IDisposable
     // leap_view.gd "leap_land": the landing's blow (the event's damage) as heavy as it is to a stomp.
     public bool Leap(Vector3 at, float radius, float damage) => Crack(at, radius, StompCrack.Power(damage, own)) != null;
 
+    // A molten crack disc at `at` when `power` is enough to crack, else null.
     ScorchMarks.Mark Crack(Vector3 at, float radius, double power)
     {
         if (!StompCrack.Cracks(power, out double glow)) return null;
@@ -63,7 +64,9 @@ public sealed class StompCracks : IDisposable
         return marks.Disc(at, radius * (float)StompCrack.SIZE, StompCrack.CRACKS, seconds, (float)glow, SOOT, MOLTEN);
     }
 
+    // Steps the crack marks.
     public void Step(float dt) => marks.Step(dt);
 
+    // Disposes the crack marks.
     public void Dispose() => marks.Dispose();
 }

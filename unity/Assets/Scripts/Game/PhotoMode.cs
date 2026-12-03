@@ -61,6 +61,8 @@ public sealed class PhotoMode : MonoBehaviour
         return mode;
     }
 
+    // Opens photo mode on `owner`'s camera: saves where it was, sets the free camera's limits round the kaiju and
+    // faces it the way it already looked; `onClosed` runs on leaving.
     void Begin(RampageGame owner, Action onClosed)
     {
         Current = this;
@@ -145,6 +147,7 @@ public sealed class PhotoMode : MonoBehaviour
         then?.Invoke();
     }
 
+    // Puts the camera back where it was and lets go of the run, once only.
     void Restore()
     {
         if (done) return;

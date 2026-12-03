@@ -9,6 +9,7 @@ using S = Kaiju.Sim;
 // that swaps red and blue. Police decides everything; this only draws it. Presentation only (hard rule 3).
 public sealed class PoliceView
 {
+    // One blockade's beacon: its object, its light and its pool slot.
     sealed class Beacon
     {
         public GameObject go;
@@ -30,6 +31,7 @@ public sealed class PoliceView
     readonly float candela, sirenHeight, sirenRange, fadeDistance;
     readonly Color red, blue;
 
+    // Builds the flash drawing and readies the beacons for `police`, lit through `pool`.
     public PoliceView(Police police, Shader shader, Transform parent, LightPool pool, float exposureUnit, float lightMatch)
     {
         this.pool = pool;
@@ -56,9 +58,11 @@ public sealed class PoliceView
         blue = Rgb(cfg["siren_blue"]);
     }
 
+    // An [r, g, b] config array as a Color.
     static Color Rgb(S.GArray<S.Variant> rgb) =>
         new Color((float)S.Num.F(rgb[0]), (float)S.Num.F(rgb[1]), (float)S.Num.F(rgb[2]));
 
+    // A Color as 0xRRGGBB.
     static int Hex(Color c) => System.Convert.ToInt32(ColorUtility.ToHtmlStringRGB(c), HEX);
 
     // Each blockade's beacon: made when it goes up, lit when the pool picks it, swaps colour with Police.Red,
@@ -85,6 +89,7 @@ public sealed class PoliceView
         }
     }
 
+    // The beacon for blockade `b`: a pooled point light above its line.
     Beacon Make(Police.Blockade b)
     {
         S.Vector2 line = police.Line(b);
@@ -121,6 +126,7 @@ public sealed class PoliceView
         Graphics.DrawMeshInstanced(flash, 0, material, spots, n, null, ShadowCastingMode.Off, false);
     }
 
+    // Removes the beacons from the pool and destroys them and the flash drawing.
     public void Dispose()
     {
         foreach (Beacon beacon in beacons.Values)

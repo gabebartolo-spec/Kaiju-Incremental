@@ -17,6 +17,7 @@ public static class CreationDish
     const float AGAR_RIM = 0.72f, AGAR_MID = 0.4f, AGAR_RING = 1f;
     const double FULL_TURN = 360.0;
 
+    // Shorthands: the lab config's dish and glass blocks, a named lab colour, a Variant as an int.
     static S.GDict Dish() => CreationLab.Cfg()["dish"];
 
     static S.GDict Glass() => Dish()["glass"];
@@ -64,6 +65,7 @@ public static class CreationDish
         }
     }
 
+    // A 0..1 channel as 0..255.
     static int Byte(float c) => Mathf.RoundToInt(Mathf.Clamp01(c) * byte.MaxValue);
 
     // _glass_ring: a low ring of pale glass inner..outer from the axis, its top row the rim (white in the glint arc).
@@ -85,6 +87,7 @@ public static class CreationDish
             }
     }
 
+    // True when cell (x, z)'s angle round the axis, in FULL_TURN units, lies in the [from, to] pair `raw`.
     static bool InArc(int x, int z, S.Variant raw)
     {
         S.GArray<S.Variant> arc = raw;

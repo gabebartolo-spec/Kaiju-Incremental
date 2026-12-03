@@ -22,18 +22,21 @@ struct GColor
         return new GColor(P(0), P(2), P(4), h.Length >= 8 ? P(6) : 1f);
     }
 
+    // Color.lightened: each RGB channel moved amount of the way to 1, alpha kept, in 32-bit floats.
     public GColor Lightened(double amount)
     {
         float t = (float)amount;
         return new GColor(r + (1f - r) * t, g + (1f - g) * t, b + (1f - b) * t, a);
     }
 
+    // Color.darkened: each RGB channel scaled by 1 - amount, alpha kept.
     public GColor Darkened(double amount)
     {
         float t = (float)amount;
         return new GColor(r * (1f - t), g * (1f - t), b * (1f - t), a);
     }
 
+    // Color.lerp: every channel, alpha included, weight of the way to `to`.
     public GColor Lerp(GColor to, double weight)
     {
         float w = (float)weight;
@@ -44,8 +47,10 @@ struct GColor
     static float Linear(float c) =>
         c < 0.04045f ? c * (1f / 12.92f) : MathF.Pow((float)((c + 0.055) * (1.0 / (1.0 + 0.055))), 2.4f);
 
+    // Color.srgb_to_linear on RGB; alpha kept.
     public GColor SrgbToLinear() => new GColor(Linear(r), Linear(g), Linear(b), a);
 
+    // A channel as Godot's 8-bit value: c * 255 rounded half away from zero, clamped to 0-255.
     static byte Eight(float c) => (byte)Math.Clamp(MathF.Round(c * 255f, MidpointRounding.AwayFromZero), 0f, 255f);
     public byte R8 => Eight(r);
     public byte G8 => Eight(g);
@@ -56,9 +61,12 @@ struct GColor
 // scenes/look.gd
 static class Look
 {
+    // A number from the look (Content.Look); 0 when the key is missing.
     public static double Value(string key) => Num.F(Content.Look().Get(key, 0.0));
+    // A hex colour from the look; magenta (ff00ff) when the key is missing.
     public static GColor Color(string key) => GColor.Hex(Gd.Str(Content.Look().Get(key, "ff00ff")));
 
+    // The look's "styles" hex colours in order; empty when missing.
     public static List<GColor> Styles()
     {
         var o = new List<GColor>();
@@ -78,6 +86,7 @@ static class WindowPalette
 
     public static bool On() => Look.Value("window_palette_on") > 0.5;
 
+    // The look's window_lit_palette, cut to the first MAX entries.
     static List<Variant> Entries()
     {
         GArray<Variant> raw = Content.Look().Get("window_lit_palette", new GArray<Variant>());
@@ -111,6 +120,7 @@ static class WindowPalette
         return o;
     }
 
+    // The look's window_lit_gain pair; (1, 1) when missing.
     public static float[] Gain()
     {
         GArray<Variant> raw = Content.Look().Get("window_lit_gain", Gd.Arr(1.0, 1.0));
@@ -143,8 +153,11 @@ static class VoxelAO
     static readonly string[] FINISHES = { "rough", "glass", "metal" };
     static readonly (string, string)[] DRAWN_AS = { ("lit", "window"), ("shop_lit", "shop") };
 
+    // A material's finish index in FINISHES; "rough" (0) when missing or unknown.
     static long FinishOf(GDict m) => Math.Max(0, Array.IndexOf(FINISHES, Gd.Str(m.Get("finish", "rough"))));
 
+    // Finish index by material name, plus "lit" and "shop_lit" taking the window and shop materials' finishes (0
+    // when those are missing).
     public static Dictionary<string, long> FinishTable()
     {
         var o = new Dictionary<string, long>();
@@ -153,6 +166,7 @@ static class VoxelAO
         return o;
     }
 
+    // Finish index per look id (256 entries): each material's id, then the lit and shop-lit look ids.
     public static byte[] FinishByLook(int lit, int shopLit)
     {
         var o = new byte[256];

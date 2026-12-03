@@ -11,6 +11,7 @@ using S = Kaiju.Sim;
 // pos, yaw, mesh and crushed. Presentation only. No UnityEngine here: unity/SimTests compiles this file.
 public sealed class Traffic
 {
+    // One car: where it is on its street, its lane and speed, its driving state, and its mesh and turn.
     public sealed class Car
     {
         public S.Vector2 pos = S.Vector2.ZERO;
@@ -53,6 +54,7 @@ public sealed class Traffic
     internal TankKeepOut.Poses tanksOverride;
     double gap, jamWreck, jamQueue;
 
+    // Reads the driving numbers from tuning street and builds the lane network from the city plan.
     public Traffic(S.RampageSim sim, S.RandomNumberGenerator rng)
     {
         this.sim = sim;
@@ -88,6 +90,7 @@ public sealed class Traffic
         DiagonalParking.Park(this, sim, props ?? new List<S.Vector2>());
     }
 
+    // Tries to place one car at a random spot on a random lane, giving up when the spot is crowded.
     void SpawnRandom()
     {
         if (net.ends.Count == 0) return;
@@ -120,8 +123,10 @@ public sealed class Traffic
             if (lane.to == b) car.lane = lane.lane;
     }
 
+    // The car's right-hand side, square to its heading.
     static S.Vector2 Right(Car car) => new S.Vector2(-car.dir.y, car.dir.x);
 
+    // Adds a car with mesh `mesh` to the list, a cruiser when `police`.
     internal Car Make(int mesh, bool police)
     {
         var car = new Car { mesh = mesh, police = police };
@@ -185,6 +190,7 @@ public sealed class Traffic
         }
     }
 
+    // Eases a car into its parking spot over police_arrive_s, then marks it parked.
     void Arrive(Car car, double dt)
     {
         car.arriveT = Math.Min(1.0, car.arriveT + dt / arriveSeconds);
@@ -209,6 +215,7 @@ public sealed class Traffic
             car.fleeing = false;
     }
 
+    // Moves a car along its lane: flee or cruise speed, braking, waiting when blocked, picking a turn at a crossing.
     void Drive(Car car, double dt, S.Vector2 kaiju)
     {
         S.Vector2 dir = car.dir;

@@ -34,6 +34,7 @@ namespace Kaiju.Game
             return PlayerSettings.LANGUAGES[Codes().IndexOf(Code(system))][1];
         }
 
+        // The game's language codes, in PlayerSettings.LANGUAGES order.
         public static List<string> Codes()
         {
             List<string> o = new List<string>();
@@ -41,6 +42,7 @@ namespace Kaiju.Game
             return o;
         }
 
+        // A locale's language alone: "zh_TW" gives "zh".
         static string Base(string locale)
         {
             int cut = locale.IndexOf('_');

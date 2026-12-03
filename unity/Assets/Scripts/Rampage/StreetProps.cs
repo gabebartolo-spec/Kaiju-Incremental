@@ -14,6 +14,7 @@ public sealed class StreetProps
     const string CODE = "code";
     const int QUARTERS = 4;
 
+    // One placed prop: its model id, quarter turns and ground spot.
     public struct Placed
     {
         public string id;
@@ -30,6 +31,7 @@ public sealed class StreetProps
     readonly S.RandomNumberGenerator rng;
     readonly Dictionary<string, bool> known = new Dictionary<string, bool>();
 
+    // Reads tuning city street_props; its random stream is seeded from `decorSeed` and "street_props".
     public StreetProps(S.GDict city, long decorSeed)
     {
         cfg = city["street_props"];
@@ -38,6 +40,7 @@ public sealed class StreetProps
         rng.seed = S.GodotHash.Array(S.GodotHash.Int(decorSeed), S.GodotHash.String("street_props"));
     }
 
+    // A prop model's path from its id.
     public static string File(string id) => DIR + id + TYPE;
 
     public string Lamps => S.Gd.Str(cfg["lamps"]);
@@ -111,6 +114,7 @@ public sealed class StreetProps
         }
     }
 
+    // True when a placed prop stands nearer `p` than `apart`.
     bool Crowded(S.Vector2 p, double apart)
     {
         foreach (Placed q in placed)

@@ -40,6 +40,7 @@ public sealed class TreeNodeButton : Selectable, IPointerClickHandler, ISubmitHa
         return ColorUtility.TryParseHtmlString("#" + hex, out Color c) ? c : Color.magenta;
     }
 
+    // A node button for `id` of `size` under `parent`, drawn on a HazardBox plate.
     public static TreeNodeButton Make(Transform parent, string id, string role, string kind, Vector2 size)
     {
         HazardBox plate = UiKit.Hazard(parent, Color.black, Color.white, 3f, HazardBox.Band.None, "Node_" + id);

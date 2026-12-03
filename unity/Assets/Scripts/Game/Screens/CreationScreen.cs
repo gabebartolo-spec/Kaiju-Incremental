@@ -47,6 +47,7 @@ public sealed class CreationDriver : MonoBehaviour
     float owed;
     bool smoke, handed;
 
+    // Builds the lab, rack, dish and flash on `screen` for Show; the callbacks are Show's.
     public void Open(RectTransform screen, S.GDict save, Action<string> onCreated, Action onBack)
     {
         created = onCreated;
@@ -110,6 +111,7 @@ public sealed class CreationDriver : MonoBehaviour
         return panel;
     }
 
+    // A rack button: picks titan `index` and locks the rack (only while the step is Rack).
     void Pick(int index)
     {
         if (steps.Step != CreationStep.Rack) return;
@@ -117,6 +119,7 @@ public sealed class CreationDriver : MonoBehaviour
         foreach (KitButton b in rack) b.interactable = false;
     }
 
+    // The dish's button: injects and hides the overlay (only while the step is Dish).
     void Inject()
     {
         if (steps.Step != CreationStep.Dish) return;
@@ -171,6 +174,7 @@ public sealed class CreationDriver : MonoBehaviour
         UiKit.Focus(inject);
     }
 
+    // Plays, loops or stops each sound the steps queued this frame, then clears the queue.
     void PlaySounds()
     {
         foreach (CreationSound s in steps.Sounds)
@@ -205,12 +209,14 @@ public sealed class CreationDriver : MonoBehaviour
         if (s.Len > 0) host.StartCoroutine(EndCut(host, c, c.asked, (float)s.Len));
     }
 
+    // Halts `c` after `len` real seconds, unless it has since started another sound.
     static System.Collections.IEnumerator EndCut(AudioHost host, AudioChannel c, float asked, float len)
     {
         yield return new WaitForSecondsRealtime(len);
         if (c.asked == asked) host.Halt(c);
     }
 
+    // Halts the one-shots of sound `id` this screen started that are still playing them.
     void StopShots(string id)
     {
         AudioHost host = AudioHost.I;

@@ -164,12 +164,14 @@ public sealed class GlobeHologram : MonoBehaviour, IPointerDownHandler, IPointer
         return new Vector2((float)sx, (float)sy);
     }
 
+    // Continent `id`'s anchor, or null when it has none.
     double[] Anchor(string id)
     {
         int value = ids.IndexOf(id) + 1;
         return value > 0 && value < anchors.Length ? anchors[value] : null;
     }
 
+    // Marks continent `id` (or "" for none) as hovered and tells the stage.
     void SetHovered(string id)
     {
         if (id == Hovered) return;
@@ -254,6 +256,7 @@ public sealed class GlobeHologram : MonoBehaviour, IPointerDownHandler, IPointer
         }
     }
 
+    // Moves marker `n` to (sx, sy) at `alpha`; false when an open panel `card` covers the marker's footprint.
     bool Place(GlobeMarker m, int n, double sx, double sy, double alpha, bool open, Rect card)
     {
         m.rectTransform.anchoredPosition = new Vector2((float)sx, -(float)sy);

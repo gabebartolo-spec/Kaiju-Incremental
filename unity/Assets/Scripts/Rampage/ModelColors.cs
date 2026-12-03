@@ -13,6 +13,7 @@ public static class ModelColors
     const int SLOTS = 253;
     static readonly int[] Masks = { 0xFFFFFF, 0xFCFCFC, 0xF8F8F8, 0xF0F0F0, 0xE0E0E0, 0xC0C0C0 };
 
+    // A voxel model: its cells as x, y, z triples and one 0xRRGGBB colour per cell.
     public sealed class Model
     {
         public S.PackedInt32Array xyz;
@@ -104,6 +105,7 @@ public static class ModelColors
         return new Vector3((float)(double)S.Num.F(s[0]), (float)(double)S.Num.F(s[1]), (float)(double)S.Num.F(s[2]));
     }
 
+    // `rgb` shifted in HSV by `shift`: hue by degrees, saturation and value scaled.
     static int Shaded(int rgb, Vector3 shift)
     {
         var c = new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);

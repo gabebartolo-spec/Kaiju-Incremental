@@ -17,6 +17,7 @@ static class WildlifeCheck
     static readonly Vector3 FAR = new Vector3(5000.0, 0.0, 5000.0);
     static int failed, checks;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         failed = 0;

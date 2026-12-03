@@ -20,6 +20,7 @@ static class BodyBiteCheck
     const double STEP = 1.0 / 60.0;
     static int failed, checks;
 
+    // One building as the golden wrote it down.
     sealed class GoldenSite : IBlastSite
     {
         public double x, z;
@@ -35,6 +36,7 @@ static class BodyBiteCheck
         public bool Landmark => landmark;
         // A chunk the golden left out is on a floor the bite cannot reach: standing.
         public float State(S.Vector3i c) => states.TryGetValue(c, out float s) ? s : 1f;
+        // SetState and Parts: a chunk's state as the bite leaves it, and its samples (a chunk without any throws).
         public void SetState(S.Vector3i c, float s) => states[c] = s;
         public List<BurstPart> Parts(S.Vector3i c) =>
             parts.TryGetValue(c, out List<BurstPart> list) ? list : throw new InvalidOperationException($"no parts for {c.x} {c.y} {c.z}");
@@ -43,6 +45,7 @@ static class BodyBiteCheck
             (float)(x - w * 0.5 + c.x + 0.5), (float)(c.y + 0.5 + ground), (float)(z - d * 0.5 + c.z + 0.5));
     }
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         S.FileAccess.Root = repoRoot;

@@ -4,22 +4,47 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using Kaiju.Game;
 using Kaiju.Sim;
 
+// The SimTests runner (CI job sim-csharp, twice: SIM_NATIVE on and off). Each *Check.Run returns its failure count.
 static class Program
 {
     static int failures;
     static int checks;
 
+    // Runs every check, then Godot's golden RNG, hash and seed values (golden/rng.json), then the tick-by-tick
+    // replay (SimLog.Check on golden/log.json; SIM_LOG_TEXT names a folder for text logs), then the checks that
+    // must run after the replay. "<n> checks, <m> failed" counts this file's own golden checks but every failure
+    // so far. Returns 0 only when nothing failed and no tick differs; 1 at once when SIM_NATIVE=on finds no DLL.
     static int Main()
     {
+        // The intake safety guard first (IntakeGuard.cs): no check runs unless every target is local and scratch.
+        string repo = RepoRoot();
+        bool local = IntakeGuard.Begin(repo).Count == 0;
+        string sessionUser = UserDir.Root;
+        if (!local)
+        {
+            IntakeGuard.End(sessionUser);
+            return 1;
+        }
+        failures += IntakeGuardCheck.Run(repo);
+        failures += IntakeSmokeCheck.Run();
         // SIM_NATIVE: off replays on the C# passes alone; on fails without the DLL, which CI needs,
         // since a replay that quietly fell back would pass without testing the DLL at all.
         string mode = Environment.GetEnvironmentVariable("SIM_NATIVE");
         ClassDB.UseNative = mode != "off";
         bool native = ClassDB.ClassExists("KaijuSettle");
         Console.WriteLine("native DLL: " + (native ? "on" : "off"));
-        if (mode == "on" && !native) return 1;
+        if (mode == "on" && !native)
+        {
+            IntakeGuard.End(sessionUser);
+            return 1;
+        }
+        failures += IntakeIntegrationSmokeCheck.Run(native);
+        // intake:testing-authorization
+        failures += AuthorizationMatrixCheck.Run(RepoRoot(), native);
+        failures += AuthorizationRatchetCheck.Run(RepoRoot());
         if (native) failures += BeamCheck.Run();
         if (native) failures += WaterCheck.Run();
         failures += RubbleCheck.Run();
@@ -108,9 +133,25 @@ static class Program
         failures += LeapCheck.Run(RepoRoot());
         failures += SlowmoCheck.Run(RepoRoot());
         failures += WindowLightsCheck.Run(RepoRoot());
+        // intake:testing-features
+        failures += IntakeFeatureCampaignCheck.Run(RepoRoot());
+        failures += IntakeFeatureTreeCheck.Run(RepoRoot());
+        failures += IntakeFeatureRunCheck.Run(RepoRoot());
+        failures += IntakeFeatureParityCheck.Run(RepoRoot());
+        // intake:testing-owasp
+        failures += OwaspCheck.Run(RepoRoot());
+        // intake:testing-user-flows
+        failures += IntakeFlowCheck.Run(RepoRoot());
+        failures += IntakeFlowFindingsCheck.Run(RepoRoot());
+        // Every check put the player folder back: the guard holds at the end too.
+        failures += IntakeGuard.Report(repo, "end").Count;
+        IntakeGuard.End(sessionUser);
+        Console.WriteLine(Intake.Summary());
         return failures == 0 && differ == 0 ? 0 : 1;
     }
 
+    // The first folder up from the build output that holds data/tuning.json. With none, it throws once it
+    // passes the drive root.
     static string RepoRoot()
     {
         string at = AppContext.BaseDirectory;
@@ -118,6 +159,8 @@ static class Program
         return at;
     }
 
+    // Replays one golden RNG stream (randi, randf, randf_range, randi_range) on Rng and compares each value and
+    // the final state; any other op throws InvalidDataException.
     static void CheckStream(JsonElement stream)
     {
         Rng rng = new Rng(stream.GetProperty("seed").GetUInt64());
@@ -149,10 +192,13 @@ static class Program
         Same("state", stream.GetProperty("state").GetString(), unchecked((long)rng.State).ToString(CultureInfo.InvariantCulture));
     }
 
+    // A float's bits as 8 hex digits, the form the golden file stores floats in.
     static string Hex(float value) => BitConverter.SingleToInt32Bits(value).ToString("x8", CultureInfo.InvariantCulture);
 
+    // The double whose bits are the 16-hex-digit string.
     static double Dbl(string hex) => BitConverter.Int64BitsToDouble(long.Parse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
 
+    // Counts a check; on a mismatch counts a failure and prints it (the first 20 only).
     static void Same<T>(string what, T want, T got)
     {
         checks++;

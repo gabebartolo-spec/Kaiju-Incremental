@@ -32,8 +32,10 @@ public sealed unsafe partial class CityDraw
 
         // A chunk the break has not touched is as the sim has it.
         public float State(S.Vector3i c) => states.TryGetValue(c, out float v) ? v : s.b.frame.Alive(c) ? 1f : 0f;
+        // Records chunk `c`'s state as the break leaves it.
         public void SetState(S.Vector3i c, float v) => states[c] = v;
 
+        // Chunk `c`'s world position (Godot axes), from the sim's building.
         public N.Vector3 ChunkWorld(S.Vector3i c)
         {
             S.Vector3 v = s.b.ChunkWorld(c);
@@ -78,6 +80,7 @@ public sealed unsafe partial class CityDraw
     readonly List<BlastBreakShot> blastShots = new List<BlastBreakShot>();
     int blastFrame = -1;
 
+    // Readies the blast break: the burst setup if not done, the blast_fx tuning and its own stream.
     void BlastSetup()
     {
         if (burstMaterial == null) BurstSetup();
@@ -156,6 +159,7 @@ public sealed unsafe partial class CityDraw
         Shoot();
     }
 
+    // Spawns the debris and dust of the shots the last break step threw.
     void Shoot()
     {
         foreach (BlastBreakShot shot in blastShots)
@@ -166,6 +170,7 @@ public sealed unsafe partial class CityDraw
         }
     }
 
+    // Building `n` as the break sees it, made on first use.
     BlastSite BlastSiteOf(long n)
     {
         if (!blastSites.TryGetValue(n, out BlastSite site))

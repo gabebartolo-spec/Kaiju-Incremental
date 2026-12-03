@@ -18,6 +18,7 @@ public static class UiGallery
 
     static int cycleAt;
 
+    // Opens the gallery screen.
     public static RectTransform Show()
     {
         int widgets = 0;

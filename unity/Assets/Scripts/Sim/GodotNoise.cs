@@ -24,6 +24,7 @@ namespace Kaiju.Sim
 
         static readonly float[] Grad = Gradients();
 
+        // FastNoiseLite's Gradients2D table as (x, y) pairs, built from its angles.
         static float[] Gradients()
         {
             var g = new float[(Wheel * Turns + Diagonals) * 2];
@@ -32,6 +33,7 @@ namespace Kaiju.Sim
             return g;
         }
 
+        // Writes the unit direction at `degrees` into gradient slot `k`, as (sin, cos).
         static void Dir(float[] g, int k, double degrees)
         {
             double a = degrees * Math.PI / 180.0;
@@ -39,8 +41,10 @@ namespace Kaiju.Sim
             g[k * 2 + 1] = (float)Math.Cos(a);
         }
 
+        // FastNoiseLite::FastFloor.
         static int FastFloor(float f) => f >= 0 ? (int)f : (int)f - 1;
 
+        // FastNoiseLite::GradCoord, 2D: the hashed corner's gradient dotted with the offset (xd, yd).
         static float GradCoord(int seed, int xPrimed, int yPrimed, float xd, float yd)
         {
             int hash = unchecked((seed ^ xPrimed ^ yPrimed) * HashMul);
@@ -49,6 +53,7 @@ namespace Kaiju.Sim
             return xd * Grad[hash] + yd * Grad[hash | 1];
         }
 
+        // One corner's share of the simplex sum: zero past Reach, else the falloff to the fourth times GradCoord.
         static float Corner(float x, float y, int seed, int i, int j)
         {
             float a = Reach - x * x - y * y;
@@ -141,6 +146,7 @@ namespace Kaiju.Sim
             public byte[] src;
             public readonly byte[] dst;
 
+            // A `width` by `height` output whose source is a `skirt` share wider and taller (at least a pixel).
             public Tile(int width, int height, float skirt)
             {
                 w = width;
@@ -159,6 +165,7 @@ namespace Kaiju.Sim
             // img_buff: a half offset; DEFAULT wraps by the source's size, ALT_X/ALT_Y/ALT_XY by the output's.
             byte Src(int x, int y, bool altX, bool altY) => src[(x + hw) % (altX ? w : srcW) + (y + hh) % (altY ? h : srcH) * srcW];
 
+            // Fills the output from the source with its quadrants swapped, so opposite edges meet.
             public void Swap()
             {
                 for (int y = 0; y < h; y++)
@@ -189,6 +196,7 @@ namespace Kaiju.Sim
                 }
             }
 
+            // The centre square where both skirts cross: blended across, then down.
             public void Centre()
             {
                 for (int y = hh; y < ey; y++)

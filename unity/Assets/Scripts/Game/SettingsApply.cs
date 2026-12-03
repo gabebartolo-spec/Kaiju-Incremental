@@ -133,6 +133,8 @@ public static class SettingsApply
         Debug.Log($"settings: frame cap {cap} (vsync {sync}, target {target}, screen {refresh} Hz, paused {paused}, in_play {Opt.InPlay})");
     }
 
+    // Borderless fullscreen at the desktop's size, or windowed: WINDOW_WIDTH x WINDOW_HEIGHT on the switch to a
+    // window, or when forced windowed at another size. Leaves it alone in the editor and batch mode.
     static void Window()
     {
         if (Application.isBatchMode || Application.isEditor) return;  // no window of the game's own to change

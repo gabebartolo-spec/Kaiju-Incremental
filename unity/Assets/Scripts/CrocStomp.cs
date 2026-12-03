@@ -56,6 +56,7 @@ public sealed partial class Croc
     Clip heldFrom;
     float heldFromTime, heldFromAge;
 
+    // Starts the keyed clip `name` from its first frame over the idle, fading from the one held before.
     public void Hold(string name)
     {
         heldFrom = heldClip;
@@ -99,6 +100,7 @@ public sealed partial class Croc
     const float NEARER = 0.5f;
     const int BOTH_FEET = 3;
 
+    // The feet a clip has down at `t` (one bit a foot), read from the frame nearest `t`.
     int Planted(Clip c, float t)
     {
         float at = c.loop ? Mathf.Repeat(t, c.frames) : Mathf.Clamp(t, 0, c.frames - 1);
@@ -108,5 +110,6 @@ public sealed partial class Croc
         return clipRaw[dataAt + (c.first + f) * frameBytes + clipToRig.Length * 8 + PLANTED_AT] & BOTH_FEET;
     }
 
+    // The heavier pose's feet in a blend of two (`b` from a weight of NEARER).
     static int Mix(int a, int b, float w) => w >= NEARER ? b : a;
 }

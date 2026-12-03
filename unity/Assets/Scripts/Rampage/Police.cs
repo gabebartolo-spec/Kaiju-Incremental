@@ -10,6 +10,7 @@ using S = Kaiju.Sim;
 // never writes it. No UnityEngine here: unity/SimTests compiles this file (PoliceCheck).
 public sealed class Police
 {
+    // One roadblock: its crossing, its ways, its time, whether the officers are out and how many still hold it.
     public sealed class Blockade
     {
         public S.Vector2 at = S.Vector2.ZERO;  // the crossing
@@ -62,6 +63,7 @@ public sealed class Police
     readonly int maxBlockades, maxFlashes;
     double clock, nextBlockade;
 
+    // The police for `street` and `traffic`, drawing from `rng`.
     public Police(StreetPeople street, Traffic traffic, S.RandomNumberGenerator rng)
     {
         this.street = street;
@@ -105,6 +107,7 @@ public sealed class Police
 
     double F(string key) => S.Num.F(cfg[key]);
 
+    // A two-number config entry.
     double[] Pair(string key)
     {
         S.GArray<S.Variant> a = cfg[key];
@@ -163,6 +166,7 @@ public sealed class Police
         street.fled += 1;
     }
 
+    // Officer `p` fires: a muzzle flash, and now and then a glint off the kaiju's hide.
     void Shoot(Officer p)
     {
         shots += 1;
@@ -271,6 +275,7 @@ public sealed class Police
 
     static readonly double[] SIDES = { -1.0, 1.0 };
 
+    // The officers get out behind blockade `b`, spread across the road, each with a post and a first shot time.
     void CopsOut(Blockade b)
     {
         long n = S.Num.I(cfg["cops_per_blockade"]);

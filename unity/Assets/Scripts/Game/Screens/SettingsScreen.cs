@@ -30,6 +30,7 @@ public static class SettingsScreen
 
     static RectTransform open;
 
+    // Fires LanguageChanged.
     public static void RaiseLanguageChanged()
     {
         LanguageChanged?.Invoke();
@@ -157,6 +158,7 @@ public static class SettingsScreen
         return s;
     }
 
+    // A choice button on `card` that runs `step`, labelled with `value`'s live text.
     static KitButton Choice(Transform card, OptionsLabels labels, Action step, Func<string> value)
     {
         KitButton b = UiKit.Choice(card, "", step);
@@ -171,6 +173,7 @@ public static class SettingsScreen
         labels.AddName(line, () => Tr.T(name));
     }
 
+    // A button that opens a page, sharing the row's width, with a translated label.
     static KitButton PageButton(Transform row, OptionsLabels labels, string text, Action open)
     {
         KitButton b = UiKit.Button(row, text, open, UiKit.SIZE_BODY);

@@ -57,23 +57,27 @@ public sealed class KitText : BaseMeshEffect
         vh.AddUIVertexTriangleStream(built);
     }
 
+    // How many copies of the letters one draw makes: the letters, each ring copy and the shadow's copies.
     static int Copies(int ringCount, bool shadowOn)
     {
         return 1 + ringCount + (shadowOn ? (ringCount > 0 ? 5 : 1) : 0);
     }
 
+    // Offset `i` of `count` spaced evenly round a circle of `radius`, rotated by `turn` of a step.
     static Vector2 Around(int i, int count, float radius, float turn)
     {
         float angle = Mathf.PI * 2f * (i + turn) / count;
         return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
     }
 
+    // `c` with its alpha scaled by `alpha`.
     static Color32 Faded(Color c, float alpha)
     {
         c.a *= alpha;
         return c;
     }
 
+    // Appends a copy of the letters moved by `offset`, all in `colour`.
     static void Copy(Vector2 offset, Color32 colour)
     {
         Vector3 by = offset;

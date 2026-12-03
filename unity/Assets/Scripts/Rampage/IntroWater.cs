@@ -24,9 +24,11 @@ public sealed class IntroWater
     float sinceBurst = float.PositiveInfinity;
     bool burstDone;
 
+    // Shorthands: a config number as a float, the stream's next float.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
     float Rand() => (float)rng.Randf();
 
+    // A hex colour from the config.
     static Color Tone(S.Variant v)
     {
         ColorUtility.TryParseHtmlString("#" + S.Gd.Str(v), out Color c);
@@ -54,6 +56,7 @@ public sealed class IntroWater
         spray = SprayStyle();
     }
 
+    // The burst style of the break's spray.
     BurstStyle SprayStyle()
     {
         float speed = F(cfg, "burst_speed") * scale;
@@ -75,6 +78,7 @@ public sealed class IntroWater
         return style;
     }
 
+    // Each frame: builds the crackle as the head nears the surface, sprays once it breaks, then lets the arcs climb.
     public void Step(float dt)
     {
         rings.Step();
@@ -99,6 +103,7 @@ public sealed class IntroWater
         view.Draw();
     }
 
+    // Redraws the arcs every crackle_every: more on the water as `surface` grows, climbing ones by `climb`.
     void Crackle(float dt, float surface, float climb, Vector3 body)
     {
         wait -= dt;
@@ -124,6 +129,7 @@ public sealed class IntroWater
         view.Rebuild(arcs);
     }
 
+    // A random point `reach` from the middle.
     Vector2 Around(float reach)
     {
         float angle = Rand() * Mathf.PI * 2f;
@@ -149,6 +155,7 @@ public sealed class IntroWater
         return Shape(body + new Vector3(foot.x, 0f, foot.y), body + new Vector3(top.x, rise, top.y));
     }
 
+    // A jagged bolt line from `a` to `b`.
     List<Vector3> Shape(Vector3 a, Vector3 b)
     {
         List<Vector3> shape = BoltShape.Channel(rng, (int)S.Num.I(cfg["crackle_rounds"]), F(cfg, "crackle_push"));

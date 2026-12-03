@@ -28,6 +28,7 @@ static class FeedbackCheck
         Console.WriteLine("feedback FAILED: " + what);
     }
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         checks = 0;

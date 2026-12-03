@@ -65,10 +65,12 @@ public sealed class TitleShoreView : IDisposable
         sand = Beach(span, coastZ, fires, water);
     }
 
+    // Config shorthands: a number as a float, a hex string as a Color.
     static float F(S.GDict d, string key) => (float)S.Num.F(d[key]);
 
     static Color Hex(S.Variant v) => SliceData.Hex(S.Gd.Str(v));
 
+    // The far sea wall, its glowing cap and the promenade, `span` either side of the centre, at `shoreZ`.
     void Walls(float span, float top, float shoreZ)
     {
         Color glow = Hex(cfg["promenade_glow"]);
@@ -110,6 +112,7 @@ public sealed class TitleShoreView : IDisposable
         return Node(name, mesh, mat);
     }
 
+    // A child object drawing `mesh` with `mat`, without shadows; the mesh is kept to destroy on Dispose.
     Transform Node(string name, Mesh mesh, Material mat)
     {
         var go = new GameObject(name);
@@ -123,6 +126,7 @@ public sealed class TitleShoreView : IDisposable
         return go.transform;
     }
 
+    // A material on the shore shader with `keyword` on, blending `src` over `dst`, with or without depth writes.
     Material Make(string keyword, BlendMode src, BlendMode dst, bool zwrite, int queue)
     {
         var mat = new Material(shader) { renderQueue = queue };
@@ -168,6 +172,7 @@ public sealed class TitleShoreView : IDisposable
         return sandMat;
     }
 
+    // The beach's mesh, from the beach numbers in the config and TitleCity's beach phases.
     Mesh BeachMesh(float span, float nearZ, float depth, float under, float beachTop, float grade)
     {
         double[] phase = TitleCity.BeachPhases();
@@ -287,6 +292,7 @@ public sealed class TitleShoreView : IDisposable
         Graphics.DrawProcedural(reflect, bounds, MeshTopology.Triangles, QUAD_VERTS, 1, null, null, ShadowCastingMode.Off, false, 0);
     }
 
+    // Destroys the materials and meshes it made.
     public void Dispose()
     {
         foreach (Material m in mats) UnityEngine.Object.Destroy(m);

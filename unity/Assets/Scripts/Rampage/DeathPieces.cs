@@ -24,6 +24,7 @@ public struct Turn
         };
     }
 
+    // `v` turned by this basis.
     public N.Vector3 Apply(N.Vector3 v) => x * v.X + y * v.Y + z * v.Z;
 
     public static Turn operator *(Turn a, Turn b) => new Turn { x = a.Apply(b.x), y = a.Apply(b.y), z = a.Apply(b.z) };
@@ -40,6 +41,7 @@ public struct Turn
         return new Turn { x = nx, y = ny, z = nz };
     }
 
+    // `v` normalised, or zero when it is too short to have a direction.
     static N.Vector3 Unit(N.Vector3 v)
     {
         float l = v.Length();
@@ -57,6 +59,7 @@ public sealed class ObjChunk
     public readonly List<N.Vector3> normals = new List<N.Vector3>();
     public readonly List<int> triangles = new List<int>();
 
+    // Reads an OBJ text: its vertices, normals and faces.
     public ObjChunk(string text)
     {
         var v = new List<N.Vector3>();
@@ -72,6 +75,7 @@ public sealed class ObjChunk
         corners = v.ToArray();
     }
 
+    // OBJ number shorthands: words 1..3 as a vector, a word as a float (invariant culture).
     static N.Vector3 Vec(string[] w) => new N.Vector3(F(w[1]), F(w[2]), F(w[3]));
 
     static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
@@ -122,6 +126,7 @@ public sealed class DeathPieces
 
     public int Count => kind.Length;
 
+    // The pieces' corners, kinds, sizes and lying turns; each starts drawn at its lying turn.
     public DeathPieces(N.Vector3[][] corners, int[] kinds, float[] sizes, Turn[] turns)
     {
         this.corners = corners;
@@ -137,6 +142,7 @@ public sealed class DeathPieces
         rate = new float[n];
     }
 
+    // Sets where piece `i` is drawn and how it is turned.
     public void Place(int i, Turn turn, N.Vector3 at)
     {
         drawTurn[i] = turn;
@@ -163,6 +169,7 @@ public sealed class DeathPieces
         Place(i, lie[i], at);
     }
 
+    // True while piece `i` still has velocity.
     public bool Moving(int i) => vel[i] != N.Vector3.Zero;
 
     // One step for the launched pieces.

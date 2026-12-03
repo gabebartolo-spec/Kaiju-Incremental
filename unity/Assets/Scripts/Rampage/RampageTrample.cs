@@ -12,6 +12,7 @@ public sealed partial class RampageGame
     FootRect trampleFoot;
     long trampleTier = -1;
 
+    // Rereads the footprint when the size tier changes, then crushes the trees and street things under it.
     void TrampleBox()
     {
         long tier = sim.SizeTier();

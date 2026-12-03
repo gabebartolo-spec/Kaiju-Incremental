@@ -19,6 +19,7 @@ namespace Kaiju.Game
     // What a deferred HDRP camera draws for the row's MSAA and screen AA (GraphicsPreset.Aa).
     public enum CameraAa { None, Fxaa, Smaa }
 
+    // One "display" graphics row read into HDRP's terms; Of() builds it and throws on a missing or unknown value.
     public sealed class GraphicsPreset
     {
         // Tiers in HDRP's own order (SMAAQualityLevel, HDShadowFilteringQuality, ScalableSettingLevelParameter.Level):
@@ -100,6 +101,7 @@ namespace Kaiju.Game
         // The preset in use: the player's level (PlayerSettings.GraphicsLevel).
         public static GraphicsPreset Current() => Of(PlayerSettings.GraphicsLevel(), PlayerSettings.GraphicsRow());
 
+        // The row's msaa (0, 1 or 2) as samples, and the camera AA it leaves once screen_aa is applied.
         void Msaa(string level, S.GDict row)
         {
             msaa = (int)Number(level, row, "msaa");
@@ -109,6 +111,7 @@ namespace Kaiju.Game
             aa = smaaTier != OFF ? CameraAa.Smaa : screenAa == ScreenAa.Fxaa ? CameraAa.Fxaa : CameraAa.None;
         }
 
+        // The row's shadow size, distance, sun angle, filter tier and cascade split, and one cascade's resolution.
         void Shadows(string level, S.GDict row)
         {
             shadowSize = (int)Number(level, row, "shadow_size");
@@ -160,6 +163,7 @@ namespace Kaiju.Game
             return string.Join(" ", parts);
         }
 
+        // The row's `key`; a row without it throws, naming the level. Number, Flag and Name also throw on a wrong type.
         static S.Variant Value(string level, S.GDict row, string key)
         {
             if (!row.Has(key)) throw new ArgumentException($"graphics {level}: missing {key}");
@@ -187,6 +191,7 @@ namespace Kaiju.Game
             return (string)v;
         }
 
+        // `name` looked up in `table`; a name the table lacks throws and lists the names it knows.
         static T Pick<T>(Dictionary<string, T> table, string level, string key, string name)
         {
             if (table.TryGetValue(name, out T v)) return v;

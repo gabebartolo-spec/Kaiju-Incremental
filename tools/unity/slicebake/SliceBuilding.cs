@@ -28,6 +28,9 @@ sealed class SliceBuilding
     public readonly byte[] looks, drawn, palette, finish;
     readonly float[] unit, align;
 
+    // Builds everything the slice stores for one building: the sim grid and frame, the mesher's dims, offset and
+    // origin, the palette, each cell's look, the drawn cells (the view's hidden cells cleared), the finish table
+    // and the lit-window grid.
     public SliceBuilding(RampageSim.Building building, GDict party)
     {
         b = building;
@@ -155,6 +158,7 @@ sealed class SliceBuilding
         return o;
     }
 
+    // The building's row in slice.json: x, z, w, d, height, style and tier.
     public GDict Meta() => new GDict
     {
         { "x", b.x }, { "z", b.z }, { "w", b.w }, { "d", b.d }, { "height", b.height }, { "style", b.style }, { "tier", b.tier },

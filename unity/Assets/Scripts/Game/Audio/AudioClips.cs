@@ -25,10 +25,13 @@ public static class AudioClips
         missing.Clear();
     }
 
+    // The full path of a sound file under the repo root.
     public static string PathOf(string file) => Path.GetFullPath(Path.Combine(S.FileAccess.Root, file));
 
+    // True when the file is there.
     public static bool OnDisk(string file) => File.Exists(PathOf(file));
 
+    // True once a load found the file missing or unreadable.
     public static bool Missing(string file) => missing.Contains(file);
 
     // Loaded or known missing: nothing more will come of waiting.
@@ -50,11 +53,13 @@ public static class AudioClips
         return null;
     }
 
+    // The loaded clip's length in seconds, or `fallback` before it has loaded.
     public static float Length(string file, float fallback)
     {
         return clips.TryGetValue(file, out AudioClip clip) ? clip.length : fallback;
     }
 
+    // Loads one Ogg Vorbis file from disk (music kept compressed), then files it as loaded or missing.
     static IEnumerator Load(string file, bool music)
     {
         string url = new Uri(PathOf(file)).AbsoluteUri;

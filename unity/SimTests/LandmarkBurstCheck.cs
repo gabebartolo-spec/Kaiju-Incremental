@@ -19,6 +19,7 @@ static class LandmarkBurstCheck
     const double DT = 1.0 / 60.0;
     static int failed, checks;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         S.FileAccess.Root = repoRoot;

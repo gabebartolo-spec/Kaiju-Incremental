@@ -18,6 +18,7 @@ public static class TankKeepOut
         internal readonly double keep, lane, pullBack;
         internal readonly S.Vector2 carHalf;
 
+        // Every tank's position and front this frame, and the street numbers and convoy hull size.
         public Poses(S.RampageSim sim, S.GDict cfg)
         {
             S.GDict convoy = sim.army["convoy"];
@@ -44,6 +45,7 @@ public static class TankKeepOut
             this.front.AddRange(front);
         }
 
+        // The street numbers from tuning: tank_keep, tank_lane, police_pull_back and car_half_tank.
         static (double, double, double, S.Vector2) Read(S.GDict cfg)
         {
             S.GArray<S.Variant> half = cfg["car_half_tank"];

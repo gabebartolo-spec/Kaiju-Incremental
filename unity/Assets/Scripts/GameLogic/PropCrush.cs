@@ -16,6 +16,7 @@ namespace Kaiju.Game
         public N.Vector3 origin;
     }
 
+    // prop_field.gd's crush maths: how each cell lies flattened or folded and fallen, and whether a prop is underfoot.
     public static class PropCrush
     {
         // prop_field.gd FOLD: a folded prop's cells close in on its pole to this share of their reach.

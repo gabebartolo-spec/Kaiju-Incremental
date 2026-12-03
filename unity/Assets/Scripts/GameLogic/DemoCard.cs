@@ -20,6 +20,7 @@ namespace Kaiju.Game
         public string id, label;
     }
 
+    // Everything the thanks card shows, built by DemoCard.Build.
     public sealed class DemoCardModel
     {
         // demo_end.gd species_id and stage (KaijuModel.stage_for at the data's thanks size).
@@ -32,6 +33,7 @@ namespace Kaiju.Game
         public string focus = DemoCard.ENDLESS;
     }
 
+    // Builds the thanks card's model from the save and tuning "demo".
     public static class DemoCard
     {
         // The buttons' names, left to right as demo_end.gd adds them.

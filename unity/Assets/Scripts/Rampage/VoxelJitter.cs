@@ -22,6 +22,7 @@ public static class VoxelJitter
         return Channel(rgb >> RED, by) << RED | Channel(rgb >> GREEN, by) << GREEN | Channel(rgb, by);
     }
 
+    // One 8-bit channel of `value` scaled by `by`, rounded and clamped to 0..255.
     static int Channel(int value, double by) =>
         (int)Math.Min(CHANNEL, Math.Max(0.0, Math.Round((value & CHANNEL) * by)));
 }

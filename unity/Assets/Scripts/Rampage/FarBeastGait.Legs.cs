@@ -7,6 +7,7 @@ public sealed partial class FarBeastGait
     const double SWING_LIFT = 1.2, TAP_LIFT = 0.6, MIN_SWING = 0.05, STAGE_SCALE = 1.3, STAGE_MIN = 0.4;
     const double KNEE_OUT = 0.6, REACH_EPS = 0.0001, FIRST_SWING = 0.1;
 
+    // One leg: its three bones, pair and side, stance, swing state and footfall id.
     sealed class Leg
     {
         public readonly string[] names = new string[3];
@@ -108,6 +109,7 @@ public sealed partial class FarBeastGait
         }
     }
 
+    // Sets the foot down at `land` and reports the footfall, weighted by the stride's speed and the beast's size.
     void Plant(Leg leg, BV land)
     {
         leg.planted = true;
@@ -132,6 +134,7 @@ public sealed partial class FarBeastGait
         return land + flat.Normalized() * most - flat;
     }
 
+    // Lifts the foot for a swing of `seconds`, its landing moved by `shift`.
     void Lift(Leg leg, double seconds, BV shift)
     {
         leg.planted = false;
@@ -143,8 +146,10 @@ public sealed partial class FarBeastGait
 
     double Stretch(Leg leg, BT root) => (rig.Global(leg.names[0]).origin - Ankle(leg, root)).Length() / ((leg.l1 + leg.l2) * s);
 
+    // Where the leg's ankle is, from its foot and the body's basis.
     static BV Ankle(Leg leg, BT root) => leg.foot - root.basis * leg.tarsus;
 
+    // Aims each leg's three bones from hip to knee to ankle to foot, the knee arched high and out.
     void Solve(BT root, double dt)
     {
         BV up = root.basis.Y.Normalized();

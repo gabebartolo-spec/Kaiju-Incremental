@@ -15,6 +15,7 @@ public sealed class BoatView
     readonly S.RampageSim sim;
     double maxRoll;
 
+    // Builds a node per boat from Boats under `parent`.
     public BoatView(S.RampageSim sim, Shader lit, Transform parent)
     {
         this.sim = sim;
@@ -40,6 +41,7 @@ public sealed class BoatView
         }
     }
 
+    // The shared mesh of boat model `id`, built once; null when the model is missing.
     Mesh Mesh(string id, float voxel)
     {
         if (meshes.TryGetValue(id, out Mesh mesh)) return mesh;
@@ -48,12 +50,14 @@ public sealed class BoatView
         return mesh;
     }
 
+    // Moves the boats on by `dt` and poses their nodes.
     public void Step(float dt)
     {
         boats.Step(dt, sim.kaijuPos);
         for (int i = 0; i < nodes.Count; i++) Place(i);
     }
 
+    // Shows or hides boat `i`'s node and sets its pose (z flipped).
     void Place(int i)
     {
         Boats.Boat b = boats.boats[i];
@@ -100,6 +104,7 @@ public sealed class BoatView
         return $"{moved} of {moored.Count} drifted (most {most:F2} u), rocked up to {System.Math.Asin(maxRoll) * Mathf.Rad2Deg:F1} deg, capsized {boats.capsized}, sunk {sunk}";
     }
 
+    // Destroys the boat meshes and the material.
     public void Dispose()
     {
         foreach (Mesh mesh in meshes.Values)

@@ -4,6 +4,7 @@ using UnityEngine;
 // rings, RiverView). Godot axes.
 public sealed partial class CityFx
 {
+    // Spawns one ring at `at` (lifted by RING_LIFT) of `radius`, growing from `start`, in `tint`.
     public void RingOf(Vector3 at, float radius, float start, Color tint) =>
         bursts.Ring(at + Vector3.up * RING_LIFT, radius * ringScale * RING_PLANE * 0.5f, start, ringSeconds, tint, ringAlpha, ringSoft, Now);
 }

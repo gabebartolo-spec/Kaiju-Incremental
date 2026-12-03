@@ -34,20 +34,24 @@ public sealed class VipView
     // The strip's line now, or null: IMGUI never reaches a clip's frames, so the log and this are its proof.
     public string Headline => headline;
 
+    // A tuning number as a float.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
+    // A colour from "rrggbb".
     static Color Hex(string hex)
     {
         ColorUtility.TryParseHtmlString("#" + hex, out Color c);
         return c;
     }
 
+    // A colour as 0xRRGGBB.
     static int Rgb(Color color)
     {
         Color32 c = color;
         return c.r << 16 | c.g << 8 | c.b;
     }
 
+    // Reads the leader's look, beacon and paint band from tuning vip and vehicles.
     public VipView(S.RampageSim sim, ArmyView army, float exposureUnit, float lightMatch)
     {
         this.sim = sim;
@@ -69,6 +73,7 @@ public sealed class VipView
         lightIntensity = F(lamp, "light") * Mathf.PI * exposureUnit * lightMatch;
     }
 
+    // Spawns, downs or removes the leader's helicopter, and shows the headline for its liftoff, death or escape.
     public void OnEvent(S.GDict e)
     {
         switch (S.Gd.Str(e["type"]))
@@ -101,6 +106,7 @@ public sealed class VipView
         return VipPaint.Paint(voxels.xyz.Raw, voxels.rgb, body ? whiteRgb : goldRgb, goldRgb, body ? dark : 0f, bandFrom, bandTo);
     }
 
+    // Builds the leader's painted helicopter at the sim's spot, with its beacon.
     void Spawn()
     {
         model = army.BuildHeli(S.VipHeli.ID, parts, "vip", white, gold, Paint);

@@ -110,6 +110,7 @@ namespace Kaiju.Game
         static readonly Dictionary<string, Dictionary<string, List<string>>> changed =
             new Dictionary<string, Dictionary<string, List<string>>>();
 
+        // A new map holding a copy of every default row's keys and pad slots.
         static Dictionary<string, Dictionary<string, List<string>>> Fresh()
         {
             var o = new Dictionary<string, Dictionary<string, List<string>>>();
@@ -138,6 +139,7 @@ namespace Kaiju.Game
             return o;
         }
 
+        // True for an action the map holds; false for null.
         public static bool HasAction(string action)
         {
             return action != null && map.ContainsKey(action);
@@ -242,6 +244,7 @@ namespace Kaiju.Game
             return changed.TryGetValue(action ?? "", out Dictionary<string, List<string>> slots) && slots.ContainsKey(slot ?? "");
         }
 
+        // True when any of `acts` has `slot` changed from its default.
         static bool AnyChanged(string[] acts, string slot)
         {
             foreach (string action in acts)
@@ -297,6 +300,7 @@ namespace Kaiju.Game
             }
         }
 
+        // Puts `list` in the slot and records it as changed, so Write saves it.
         static void SetSlot(string action, string slot, List<string> list)
         {
             map[action][slot] = list;

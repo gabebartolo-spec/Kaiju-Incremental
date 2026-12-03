@@ -19,6 +19,7 @@ public sealed partial class RampageGame
     // The speed this frame's delta was shrunk by: the one set last frame (landmark_slowmo.gd scale_then).
     double speedThen = 1.0;
 
+    // One frame's input: the move stick and which actions were pressed (`held`: the signature button kept down).
     struct Presses
     {
         public Vector2 stick;
@@ -60,6 +61,7 @@ public sealed partial class RampageGame
         return p;
     }
 
+    // Makes the two input latches (tuning emerge.input_latch_seconds) and the landmark slow-motion.
     void MakeLatches()
     {
         double window = S.Num.F(S.Content.Section("emerge")["input_latch_seconds"]);
@@ -99,6 +101,7 @@ public sealed partial class RampageGame
         Time.timeScale = (float)speedThen;
     }
 
+    // Ends any slow-motion and puts time back to full speed.
     void StopSlowmo()
     {
         slowmo.Stop();

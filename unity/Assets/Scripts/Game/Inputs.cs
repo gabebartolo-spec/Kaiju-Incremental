@@ -8,6 +8,7 @@ using Kaiju.Game;
 // query in a frame nobody polled polls first, so the standalone rampage needs no wiring.
 public static class Inputs
 {
+    // The device last touched: keyboard and mouse, or a pad.
     public enum Device { Keys, Pad }
 
     // The stick's dead centre, as every Godot action had (settings.gd DEADZONE).
@@ -138,6 +139,7 @@ public static class Inputs
         return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) || PadDown(XInput.A);
     }
 
+    // Esc or pad B went down this frame (never while a binding is being captured).
     public static bool Cancel()
     {
         if (Quiet()) return false;
@@ -158,6 +160,7 @@ public static class Inputs
         return (buttons & bit) != 0 && (buttonsBefore & bit) == 0;
     }
 
+    // The pad button `bit` is held now.
     public static bool PadHeld(int bit)
     {
         Ensure();
@@ -175,6 +178,7 @@ public static class Inputs
         rumbleUntil = Time.unscaledTime + seconds;
     }
 
+    // Stops the motors if they are running.
     public static void StopRumble()
     {
         if (rumbleUntil < 0f) return;
@@ -193,6 +197,7 @@ public static class Inputs
         captureFrom = Time.frameCount;
     }
 
+    // Ends a binding capture; the press that ended it does nothing else this frame.
     public static void EndCapture()
     {
         if (!capturing) return;
@@ -235,6 +240,7 @@ public static class Inputs
         return "";
     }
 
+    // NextPress without the device.
     public static string NextPress() => NextPress(out _);
 
     // ---- names and bindings ----
@@ -256,6 +262,7 @@ public static class Inputs
         return 0;
     }
 
+    // Forgets the cached bindings so the next read takes the new ones (on every settings change).
     static void Rebound() => bound.Clear();
 
     // The one place Inputs reads KeyBinds. An unknown name is skipped and logged once.
@@ -283,18 +290,21 @@ public static class Inputs
         return made;
     }
 
+    // Keys and PadBits: an action's bound keys and pad button bits.
     static KeyCode[] Keys(string action) => Of(action).keys;
 
     static int PadBits(string action) => Of(action).bits;
 
     // ---- inner ----
 
+    // Any of the action's keys is held.
     static bool KeyHeld(string action)
     {
         foreach (KeyCode k in Keys(action)) if (Input.GetKey(k)) return true;
         return false;
     }
 
+    // The action's stick direction is pushed past DEADZONE.
     static bool AxisOn(string action, XInput.Pad p)
     {
         if (!AXES.TryGetValue(action, out var axis)) return false;
@@ -309,6 +319,7 @@ public static class Inputs
         return capturing || quietFrame == Time.frameCount;
     }
 
+    // Polls the pad once per frame, on the first read.
     static void Ensure()
     {
         if (polledFrame != Time.frameCount) Poll();

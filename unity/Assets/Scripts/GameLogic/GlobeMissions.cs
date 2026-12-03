@@ -44,6 +44,7 @@ namespace Kaiju.Game
         public double t;
     }
 
+    // The globe's campaign rules as functions of the save (see the file header).
     public static class GlobeMissions
     {
         // mission_panel.gd PERCENT.
@@ -58,6 +59,7 @@ namespace Kaiju.Game
             return Campaign.States(Content.Continents(), save.Get("conquered", Gd.Arr()));
         }
 
+        // A continent's Campaign.State in states; LOCKED when it isn't there.
         public static long StateOf(GDict states, string id)
         {
             return Num.I(states.Get(id, Campaign.State.LOCKED));
@@ -208,6 +210,7 @@ namespace Kaiju.Game
             return Pending(save, def, OVER_LINE);
         }
 
+        // An outcome that still owes the WIN / LOSE choice for this continent, with the save's threat and demo flag.
         static MissionOutcome Pending(GDict save, GDict def, string line)
         {
             MissionOutcome o = new MissionOutcome { pending = true, def = def, id = Gd.Str(def["id"]), line = line };
@@ -235,6 +238,7 @@ namespace Kaiju.Game
             return Settled(o, pending.save);
         }
 
+        // Fills the outcome's save, threat (0 when unset) and demo_done (false when unset), and returns it.
         static MissionOutcome Settled(MissionOutcome o, GDict save)
         {
             o.save = save;

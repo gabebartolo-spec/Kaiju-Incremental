@@ -27,12 +27,14 @@ public struct BV
     public override bool Equals(object o) => o is BV v && v == this;
     public override int GetHashCode() => x.GetHashCode() ^ y.GetHashCode() << 2 ^ z.GetHashCode() >> 2;
 
+    // Godot's Vector3 maths: dot, cross, length, normalised (zero when tiny), lerp.
     public double Dot(BV o) => x * o.x + y * o.y + z * o.z;
     public BV Cross(BV o) => new BV(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
     public double Length() => Math.Sqrt(Dot(this));
     public BV Normalized() { double l = Length(); return l < TINY ? ZERO : this / l; }
     public BV Lerp(BV to, double w) => this + (to - this) * w;
 
+    // This point moved `delta` toward `to`, landing on it when nearer than that.
     public BV MoveToward(BV to, double delta)
     {
         BV d = to - this;
@@ -61,6 +63,7 @@ public struct BB
     public BV Y => new BV(r0.y, r1.y, r2.y);
     public BV Z => new BV(r0.z, r1.z, r2.z);
 
+    // A basis from its three columns.
     public static BB FromColumns(BV x, BV y, BV z) => new BB(new BV(x.x, y.x, z.x), new BV(x.y, y.y, z.y), new BV(x.z, y.z, z.z));
 
     // Basis(axis, angle).
@@ -97,6 +100,7 @@ public struct BB
         return FromColumns(x, z.Cross(x), z);
     }
 
+    // A scaling basis.
     public static BB Scale(BV s) => new BB(new BV(s.x, 0, 0), new BV(0, s.y, 0), new BV(0, 0, s.z));
 
     public static BB operator *(BB a, BB b)
@@ -109,6 +113,7 @@ public struct BB
 
     public static BV operator *(BB a, BV v) => new BV(a.r0.Dot(v), a.r1.Dot(v), a.r2.Dot(v));
 
+    // The basis's inverse.
     public BB Inverse()
     {
         BV c0 = r1.Cross(r2), c1 = r2.Cross(r0), c2 = r0.Cross(r1);
@@ -116,6 +121,7 @@ public struct BB
         return FromColumns(c0 / det, c1 / det, c2 / det);
     }
 
+    // The basis made orthonormal, Gram-Schmidt from its x column.
     public BB Orthonormalized()
     {
         BV x = X.Normalized(), y = Y, z = Z;
@@ -143,6 +149,7 @@ public struct BT
     public static BT operator *(BT a, BT b) => new BT(a.basis * b.basis, a * b.origin);
     public static BV operator *(BT a, BV v) => a.basis * v + a.origin;
 
+    // The transform's inverse.
     public BT AffineInverse()
     {
         BB inv = basis.Inverse();
@@ -153,8 +160,10 @@ public struct BT
 // The GDScript maths the gait calls by name.
 public static class BMath
 {
+    // `v` kept within lo..hi.
     public static double Clamp(double v, double lo, double hi) => v < lo ? lo : v > hi ? hi : v;
 
+    // `v` wrapped into lo..hi; lo when the range is empty.
     public static double Wrap(double v, double lo, double hi)
     {
         double range = hi - lo;

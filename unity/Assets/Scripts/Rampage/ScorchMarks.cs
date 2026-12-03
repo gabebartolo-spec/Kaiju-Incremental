@@ -10,6 +10,7 @@ using UnityEngine.Rendering;
 // heavy stomp's or a leap landing's molten cracks (StompCracks). Godot axes throughout.
 public sealed class ScorchMarks : IDisposable
 {
+    // The texture shape: a round disc or the breath's wedge.
     public enum Shape { Disc, Wedge }
 
     // scenes/fx_decals.gd: SIZE, DEPTH, the centre's lift (a share of DEPTH), normal_fade, the cracks' default.
@@ -30,6 +31,7 @@ public sealed class ScorchMarks : IDisposable
     // The fractal noise's fixed offsets (FastNoiseLite's seed 7 + shape is not in Unity); each shape shifts by one more.
     const float NOISE_X = 31.7f, NOISE_Y = 11.3f, SHAPE_SHIFT = 57.1f;
 
+    // One live mark: its draw block, age, timings, glow energy and soot, and any fade-out.
     public sealed class Mark
     {
         public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
@@ -42,6 +44,7 @@ public sealed class ScorchMarks : IDisposable
     readonly Material mat;
     readonly Dictionary<(Shape, int, int), Texture2D> drawn = new Dictionary<(Shape, int, int), Texture2D>();
 
+    // A unit cube with huge bounds (the shader places the mark) and the material.
     public ScorchMarks(Shader shader)
     {
         mesh = SliceGame.CubeMesh(1f, false);
@@ -70,6 +73,7 @@ public sealed class ScorchMarks : IDisposable
         return m;
     }
 
+    // Adds a mark of `tex` at `at`, turned to `dir`, `size` across, with its tint.
     Mark Place(Texture2D tex, Vector3 at, Vector3 dir, float size, Color tint)
     {
         var m = new Mark();
@@ -91,6 +95,7 @@ public sealed class ScorchMarks : IDisposable
         m.fadeS = m.fadeLeft = Mathf.Max(seconds, FADE_MIN);
     }
 
+    // Ages every mark, drops spent or faded ones, and draws the rest with their soot and glow.
     public void Step(float dt)
     {
         for (int i = marks.Count - 1; i >= 0; i--)
@@ -129,6 +134,7 @@ public sealed class ScorchMarks : IDisposable
         return sum / total * 2f;
     }
 
+    // Smoothstep of `x` between `a` and `b`.
     static float Smooth(float a, float b, float x)
     {
         float k = Mathf.Clamp01((x - a) / (b - a));
@@ -152,6 +158,7 @@ public sealed class ScorchMarks : IDisposable
         return tex;
     }
 
+    // One texel of a shape's texture: soot shade, cover and crack line.
     static Color32 Pixel(Shape shape, int cracks, float half, int x, int y, float shift)
     {
         float px0 = (float)x / (SIZE - 1) * 2f - 1f, py0 = (float)y / (SIZE - 1) * 2f - 1f;
@@ -185,6 +192,7 @@ public sealed class ScorchMarks : IDisposable
         return (1f - Smooth(width * WIDTH_SOFT, width, toCrack)) * Smooth(CRACK_FROM, CRACK_FULL, r);
     }
 
+    // Destroys the mesh, the material and every drawn texture.
     public void Dispose()
     {
         UnityEngine.Object.Destroy(mesh);

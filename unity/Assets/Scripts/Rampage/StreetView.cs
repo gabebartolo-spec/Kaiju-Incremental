@@ -95,6 +95,7 @@ public sealed class StreetView
     public IReadOnlyList<WetStreets.Lamp> LampLights => decor.lampLights;
     public int PropsCrushed => decor.Crushed + (beach != null ? beach.Crushed : 0);
 
+    // Builds the street life: people and their meshes, decor, traffic, police, stadiums, and the harbour's beach props.
     public StreetView(S.RampageSim sim, CityFx fx, Shader shader, Transform parent, float exposureUnit, float lightMatch, long seed)
     {
         this.sim = sim;
@@ -168,6 +169,7 @@ public sealed class StreetView
         WetStreets.CrushBox(decor.lampLights, body, foot);
     }
 
+    // Crushes a prop field within `radius` of `at`, with a puff at the first prop crushed.
     void Flatten(PropTiles field, Vector3 at, float radius)
     {
         if (field.Crush(at, radius, out Vector3 first) > 0) fx.Puff(first);
@@ -184,6 +186,7 @@ public sealed class StreetView
 
     readonly List<S.Vector3> spots = new List<S.Vector3>();
 
+    // Crushes props, traffic and players at each spot (x, z, radius), then the people across all of them.
     void CrushSpots(List<S.Vector3> at)
     {
         foreach (S.Vector3 s in at)
@@ -195,6 +198,7 @@ public sealed class StreetView
         people.CrushAll(at);
     }
 
+    // Crushes the street under stomps, tail sweeps, abilities, leap landings and stray shells, and under a fall.
     public void OnEvent(S.GDict e)
     {
         var feet = new Vector3((float)sim.kaijuPos.x, 0f, (float)sim.kaijuPos.y);
@@ -287,6 +291,7 @@ public sealed class StreetView
         foreach (StadiumView stadium in stadiums) stadium.Draw();
     }
 
+    // Destroys the people meshes and material, then disposes every street part.
     public void Dispose()
     {
         foreach (Mesh mesh in meshes)

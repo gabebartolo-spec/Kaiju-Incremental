@@ -19,6 +19,7 @@ public sealed class OptionsLabels : MonoBehaviour
         label.text = text();
     }
 
+    // Re-labels `button` each frame with `text`; a null button is ignored.
     public void Add(KitButton button, Func<string> text)
     {
         if (button != null) Add(button.label, text);

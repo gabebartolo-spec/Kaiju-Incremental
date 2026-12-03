@@ -15,6 +15,7 @@ public sealed class SliceClip : MonoBehaviour
     RenderTexture target;
     Texture2D image;
 
+    // Starts filming `frames` frames at `fps` from `eye` toward `aim` into `dir`, after `skip`; returns a log line.
     public static string Begin(string dir, int frames, int fps, int skip, Vector3 eye, Vector3 aim)
     {
         Directory.CreateDirectory(dir);

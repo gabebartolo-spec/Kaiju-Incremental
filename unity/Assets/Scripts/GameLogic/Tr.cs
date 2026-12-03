@@ -55,6 +55,7 @@ namespace Kaiju.Game
             return T(key, Language);
         }
 
+        // The text in `language`; the key itself when that language or its row has none, "" for a null key.
         public static string T(string key, string language)
         {
             if (key == null) return "";
@@ -122,6 +123,7 @@ namespace Kaiju.Game
             return b.ToString();
         }
 
+        // %d: the number cut toward zero, with a "+" in front for %+d when not negative.
         static string Whole(object arg, bool plus)
         {
             long n = (long)Number(arg); // %d cuts a float toward zero, as GDScript does
@@ -129,6 +131,7 @@ namespace Kaiju.Game
             return plus && n >= 0 ? "+" + s : s;
         }
 
+        // A format argument as a number: null and unreadable text give 0, a bool 0 or 1.
         static double Number(object arg)
         {
             switch (arg)
@@ -142,6 +145,7 @@ namespace Kaiju.Game
             }
         }
 
+        // %s: a format argument as Godot's str() writes it; null gives "".
         static string Str(object arg)
         {
             switch (arg)

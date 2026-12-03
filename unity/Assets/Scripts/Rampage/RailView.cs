@@ -39,6 +39,7 @@ public sealed class RailView : System.IDisposable
     public int Cars { get; private set; }
     public int Derails { get; private set; }
 
+    // A colour from "rrggbb".
     static Color Hex(string hex)
     {
         ColorUtility.TryParseHtmlString("#" + hex, out Color c);
@@ -53,6 +54,7 @@ public sealed class RailView : System.IDisposable
         return Quaternion.LookRotation(new Vector3((float)f.x, (float)f.y, -(float)f.z), new Vector3((float)u.x, (float)u.y, -(float)u.z));
     }
 
+    // Bakes the locomotive and carriage meshes; `kick` shakes the camera at a derailment.
     public RailView(S.RampageSim sim, CityFx fx, ArmyView army, StreetPeople people, Shader shader, Transform parent, System.Action<Vector3> kick)
     {
         survivors = new WreckSurvivors(sim, people);
@@ -101,6 +103,7 @@ public sealed class RailView : System.IDisposable
         return ArmyView.Faces(Model(xyz, rgb), CAR_VOXEL, Vector3.zero, glow.ToArray());
     }
 
+    // Adds one cell and its colour to the parallel lists.
     static void Put(List<int> xyz, List<int> rgb, int x, int y, int z, int color)
     {
         xyz.Add(x);
@@ -109,6 +112,7 @@ public sealed class RailView : System.IDisposable
         rgb.Add(color);
     }
 
+    // The lists as a ModelColors.Model.
     static ModelColors.Model Model(List<int> xyz, List<int> rgb)
     {
         var model = new ModelColors.Model { xyz = new S.PackedInt32Array(), rgb = rgb.ToArray() };
@@ -189,6 +193,7 @@ public sealed class RailView : System.IDisposable
         }
     }
 
+    // One model per car of a new train, under the root.
     Transform[] Build(S.Rail.Train train)
     {
         var nodes = new Transform[(int)train.cars.Size()];
@@ -215,6 +220,7 @@ public sealed class RailView : System.IDisposable
 
     // ---------- Events (rail_view.gd on_event) ----------
 
+    // Draws a derailment, or the chunks of a broken station or track.
     public void OnEvent(S.GDict e)
     {
         switch (S.Gd.Str(e["type"]))
@@ -246,6 +252,7 @@ public sealed class RailView : System.IDisposable
         Debug.Log($"rail: derail {Derails} train {S.Num.I(e["train"])} at {pos.x:F1},{pos.z:F1} frame {Time.frameCount}, fires {fx.LiveFires}");
     }
 
+    // Destroys the two car meshes and the material.
     public void Dispose()
     {
         Object.Destroy(locoMesh);

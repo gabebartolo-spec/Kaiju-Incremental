@@ -30,6 +30,7 @@ public sealed class TreePlate : MaskableGraphic, IScrollHandler, IDragHandler
     // The area's size in canvas px (0 until the layout has run).
     public Vector2 Size => rectTransform.rect.size;
 
+    // Lays out `upgradeTree` and makes each node's button with `make`.
     public void Setup(S.UpgradeTree upgradeTree, Func<string, TreeNodeButton> make)
     {
         tree = upgradeTree;
@@ -66,6 +67,7 @@ public sealed class TreePlate : MaskableGraphic, IScrollHandler, IDragHandler
         if (view != null) Resized();
     }
 
+    // Fits the view to the new size, looks at the waiting node if there is one, and places the nodes.
     void Resized()
     {
         view.Resize(V(Size));
@@ -97,6 +99,7 @@ public sealed class TreePlate : MaskableGraphic, IScrollHandler, IDragHandler
         SetVerticesDirty();
     }
 
+    // Marks the plate's drawing dirty.
     public void Redraw()
     {
         SetVerticesDirty();
@@ -111,6 +114,7 @@ public sealed class TreePlate : MaskableGraphic, IScrollHandler, IDragHandler
     static S.Vector2 V(Vector2 v) { return new S.Vector2(v.x, v.y); }
     static Vector2 U(S.Vector2 v) { return new Vector2((float)v.x, (float)v.y); }
 
+    // True when node `id` has a button that is active.
     bool Shown(string id)
     {
         return buttons.TryGetValue(id, out TreeNodeButton b) && b.gameObject.activeSelf;
@@ -204,6 +208,7 @@ public sealed class TreePlate : MaskableGraphic, IScrollHandler, IDragHandler
         Place();
     }
 
+    // True while either key is held.
     static bool Key(KeyCode a, KeyCode b)
     {
         return Input.GetKey(a) || Input.GetKey(b);

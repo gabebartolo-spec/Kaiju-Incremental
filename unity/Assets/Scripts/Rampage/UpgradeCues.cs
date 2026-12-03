@@ -94,6 +94,7 @@ public sealed class UpgradeCues : IDisposable
         ReadyPulses++;
     }
 
+    // Draws the head flare, fading it over FLARE_SECONDS, then stops.
     void DrawFlare(float dt)
     {
         if (flareAge < 0f) return;
@@ -107,6 +108,7 @@ public sealed class UpgradeCues : IDisposable
         Graphics.DrawMesh(quad, Matrix4x4.identity, flareMat, 0, null, 0, flare, ShadowCastingMode.Off, false);
     }
 
+    // Destroys the flare quad and its material.
     public void Dispose()
     {
         UnityEngine.Object.Destroy(quad);

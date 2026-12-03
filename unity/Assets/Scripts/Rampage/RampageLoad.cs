@@ -58,6 +58,7 @@ public sealed partial class RampageGame
         LoadDone();
     }
 
+    // Runs one load step; on an exception, keeps its text to show, logs it, and returns false.
     bool Try(Action step)
     {
         try
@@ -75,6 +76,7 @@ public sealed partial class RampageGame
         }
     }
 
+    // Marks the load finished, enables the component and hides the loading screen once drawn.
     void LoadDone()
     {
         loaded = true;

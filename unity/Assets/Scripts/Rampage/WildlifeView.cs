@@ -27,14 +27,17 @@ public sealed class WildlifeView
     readonly S.GDict whale;
     int spouted;
 
+    // A tuning number as a float.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
+    // A "rrggbb" colour in linear space.
     static Color Linear(S.Variant hex)
     {
         ColorUtility.TryParseHtmlString("#" + S.Gd.Str(hex), out Color c);
         return c.linear;
     }
 
+    // Builds the wildlife and, per flock, its bird mesh, material and pose buffer; then the whale's and the spout.
     public WildlifeView(S.RampageSim sim, Shader lit, CityFx fx)
     {
         this.fx = fx;
@@ -59,6 +62,7 @@ public sealed class WildlifeView
         spout = SpoutStyle(whale["spout"]);
     }
 
+    // An instanced, double-sided bird material of `color` and `roughness`.
     static Material Material(Shader lit, S.Variant color, float roughness)
     {
         var m = new Material(lit) { enableInstancing = true };
@@ -71,6 +75,7 @@ public sealed class WildlifeView
         return m;
     }
 
+    // The whale spout's particle style from tuning.
     BurstStyle SpoutStyle(S.GDict s)
     {
         Color c = Linear(s["color"]);
@@ -149,6 +154,7 @@ public sealed class WildlifeView
     // rampage.gd _on_event: WildlifeView.feed (birds scatter, the whale dives). feet: the kaiju, Godot axes.
     public void OnEvent(S.GDict e, Vector3 feet) => wild.OnEvent(e, new S.Vector3(feet.x, feet.y, feet.z));
 
+    // Steps the wildlife, spouts when due, and draws every flock and the whale when it shows.
     public void Step(float dt)
     {
         wild.Step(dt);
@@ -177,6 +183,7 @@ public sealed class WildlifeView
         Graphics.DrawMeshInstancedProcedural(whaleMesh, 0, whaleMat, bounds, 1, null, ShadowCastingMode.On, true);
     }
 
+    // Writes one instance's basis, position and custom data into the pose array.
     static void Pose(Vector4[] data, int i, S.Vector3 x, S.Vector3 y, S.Vector3 z, S.Vector3 at, Vector4 custom)
     {
         int o = i * POSE_FLOATS;
@@ -212,6 +219,7 @@ public sealed class WildlifeView
         return $"{wild.scattered} birds scattered, {up} of {wild.flocks[1].birds.Count} pigeons off their roofs, whale surfaced {wild.surfacings} dived {wild.dives} spouted {wild.spouts} ({wild.whaleState})";
     }
 
+    // Destroys the meshes and materials and releases the pose buffers.
     public void Dispose()
     {
         foreach ((Mesh mesh, Material mat, GraphicsBuffer buffer, Vector4[] _) in flocks)

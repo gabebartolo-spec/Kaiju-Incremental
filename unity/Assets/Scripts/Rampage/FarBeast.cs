@@ -90,6 +90,7 @@ public sealed class FarBeast : IDisposable
         RenderPipelineManager.beginCameraRendering += OnCamera;
     }
 
+    // The GPU buffer of the model's cubes, read from the skin file, their colours jittered by `noise`.
     GraphicsBuffer Cubes(byte[] skin, float voxel, float noise, float seamDark)
     {
         var data = new NativeArray<Croc.Cube>(cubeCount, Allocator.Temp, NativeArrayOptions.ClearMemory);
@@ -170,6 +171,7 @@ public sealed class FarBeast : IDisposable
         modelRim = Lamp("far beast cool rim", Hex(MODEL_RIM_COLOR), MODEL_RIM_ENERGY, unit);
     }
 
+    // A directional light of `color` that lights only the beast's layer, off until used.
     Light Lamp(string name, Color color, double energy, float unit)
     {
         var go = new GameObject(name) { layer = LAYER };
@@ -186,6 +188,7 @@ public sealed class FarBeast : IDisposable
         return light;
     }
 
+    // The impostor quad's material: the beast's picture, drawn with depth so it hides what stands behind it.
     Material Quad(S.GDict cfg, int px)
     {
         var mat = new Material(Resources.Load<Shader>("Shaders/HorizonFx")) { renderQueue = (int)RenderQueue.Transparent };
@@ -231,8 +234,10 @@ public sealed class FarBeast : IDisposable
         Draw();
     }
 
+    // A footfall from the sim: the walk stomps.
     public void Stomp() => walk.Stomp();
 
+    // Draws the beast's cubes in its little world at its current pose.
     void Draw()
     {
         for (int i = 0; i < pose.Length; i++) pose[i] = M(walk.rig.SkinPose(i));
@@ -257,6 +262,7 @@ public sealed class FarBeast : IDisposable
         return m;
     }
 
+    // Conversions: a Godot vector to Unity axes (z negated), and degrees to radians.
     static Vector3 U(BV v) => new Vector3((float)v.x, (float)v.y, (float)-v.z);
 
     static BV Rad(Vector3 degrees) => new BV(degrees.x * Mathf.Deg2Rad, degrees.y * Mathf.Deg2Rad, degrees.z * Mathf.Deg2Rad);
@@ -264,8 +270,10 @@ public sealed class FarBeast : IDisposable
     // A Godot light's basis (it shines along its -z) as a Unity rotation.
     static Quaternion Toward(BB basis) => Quaternion.LookRotation(U(-basis.Z));
 
+    // A hex colour (with or without "#"), magenta when it does not parse.
     static Color Hex(string s) => ColorUtility.TryParseHtmlString("#" + s.TrimStart('#'), out Color c) ? c : Color.magenta;
 
+    // Unhooks the camera callback and frees its buffers, lights, lens, picture and materials.
     public void Dispose()
     {
         RenderPipelineManager.beginCameraRendering -= OnCamera;

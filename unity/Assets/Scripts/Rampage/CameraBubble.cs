@@ -25,6 +25,7 @@ public sealed class CameraBubble
     public int Open => open.Count;
     public IEnumerable<int> OpenNow => open.Keys;
 
+    // Keeps the sim and the city drawing, and reads the bubble's size and core from the camera config.
     public CameraBubble(S.RampageSim simulation, CityDraw draw)
     {
         sim = simulation;
@@ -49,8 +50,10 @@ public sealed class CameraBubble
         }
     }
 
+    // A grid cell (x, z) as one key.
     static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 
+    // The kaiju's destruction field: the furthest of his stomp, ability, tail and sweep reaches.
     float Field()
     {
         double bs = sim.BodyScale();
@@ -58,14 +61,17 @@ public sealed class CameraBubble
         return (float)System.Math.Max(System.Math.Max(sim.StompRadius(), sim.AbilityReach()), System.Math.Max(tail, sim.powers.sweep.Reach()));
     }
 
+    // True when the building has lost chunks.
     static bool Damaged(S.RampageSim.Building b) => b.frame != null && b.frame.aliveCount < b.startChunks;
 
+    // True when the building's footprint reaches into the field round the kaiju.
     static bool InField(S.RampageSim.Building b, Vector3 kaiju, float field)
     {
         float dx = (float)(double)b.x - kaiju.x, dz = (float)(double)b.z - kaiju.z;
         return Mathf.Sqrt(dx * dx + dz * dz) <= field + Mathf.Max((float)(double)b.w, (float)(double)b.d) * 0.5f;
     }
 
+    // The distance from `eye` to the nearest point of the building's box.
     static float Reach(Vector3 eye, S.RampageSim.Building b)
     {
         float hw = (float)(double)b.w * 0.5f, hd = (float)(double)b.d * 0.5f, x = (float)(double)b.x, z = (float)(double)b.z;
@@ -73,6 +79,7 @@ public sealed class CameraBubble
         return Vector3.Distance(eye, at);
     }
 
+    // How much of the screen the building's box covers (0..1), 1 when the camera is inside it.
     float Share(Camera cam, S.RampageSim.Building b)
     {
         float hw = (float)(double)b.w * 0.5f, hd = (float)(double)b.d * 0.5f, x = (float)(double)b.x, z = (float)(double)b.z, h = (float)(double)b.height;
@@ -98,6 +105,7 @@ public sealed class CameraBubble
         return Mathf.Max(0f, hix - lox) * Mathf.Max(0f, hiy - loy) / 4f;
     }
 
+    // Updates which buildings the sphere round the camera cuts away this frame.
     public void Step(Camera cam, Vector3 kaiju, float dt)
     {
         Vector3 w = cam.transform.position;

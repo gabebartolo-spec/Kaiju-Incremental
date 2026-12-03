@@ -81,10 +81,12 @@ public sealed class CreationRoom
     public double WashEnergy => S.Num.F(cfg["wash"]);
     public float WashRange => (float)S.Num.F(cfg["wash_range"]);
 
+    // Shorthands for CreationPaint's colour helpers.
     static Color Rgb(int c) => CreationPaint.Rgb(c);
 
     static int Hex(string s) => CreationPaint.Hex(s);
 
+    // Room colour `key` from the config, as 0xRRGGBB.
     int C(string key)
     {
         S.GDict colors = cfg["colors"];
@@ -94,12 +96,14 @@ public sealed class CreationRoom
     // Godot's absi(hash(Vector2i(a, b))) % n.
     static int Pick(int a, int b, int n) => (int)(S.GodotHash.Vector2i(a, b) % (uint)n);
 
+    // `a` mod `n`, never negative.
     static int PosMod(int a, int n) => ((a % n) + n) % n;
 
     int N(double metres) => (int)Math.Round(metres / v, MidpointRounding.AwayFromZero);
 
     int N(S.Variant metres) => N(S.Num.F(metres));
 
+    // A metres pair from the config as a pair of cell counts.
     Vector2Int Span(S.Variant raw)
     {
         S.GArray<S.Variant> pair = raw;

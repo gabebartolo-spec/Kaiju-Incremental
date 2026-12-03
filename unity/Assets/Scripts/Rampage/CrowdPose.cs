@@ -37,6 +37,7 @@ public struct CrowdPose
         return pose;
     }
 
+    // The panicked run: after the fan's delay, out from the middle and up the stands, hopping, then down out of sight.
     void Run(StadiumCrowd crowd, StadiumCrowd.Fan fan, double ft, double h)
     {
         S.GDict cfg = crowd.cfg;
@@ -55,6 +56,7 @@ public struct CrowdPose
         off = new S.Vector3(dir.x * along, hop + along * S.Num.F(cfg["flee_slope"]) - down, dir.y * along);
     }
 
+    // The fall of a fan that died: down to its landing height, over, lying a while, then shrinking away.
     void Fall(StadiumCrowd crowd, StadiumCrowd.Fan fan, double h)
     {
         double dt = Math.Max(0.0, crowd.clock - fan.fellAt);

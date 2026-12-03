@@ -59,6 +59,7 @@ public static class RooftopAim
     // A point of the figure, given in its own voxels.
     public static Vector3 Point(Transform3D t, Vector3 cells, double voxel) => t.origin + t.basis * (cells * (voxel * FIGURE_SCALE));
 
+    // The rifle's muzzle, the figure's centre at muzzle height, its facing, and the flash just ahead of the muzzle.
     public static Vector3 Muzzle(Transform3D t, double voxel) => Point(t, new Vector3(0, MUZZLE_HEIGHT, -MUZZLE_AHEAD), voxel);
 
     public static Vector3 Top(Transform3D t, double voxel) => Point(t, new Vector3(0, MUZZLE_HEIGHT, 0), voxel);
@@ -70,6 +71,7 @@ public static class RooftopAim
     // The frames a rifle waits after the squad's first: a ragged volley. Rifle 0 draws nothing.
     public static int Wait(int k, RandomNumberGenerator rng) => k == 0 ? 0 : (int)rng.RandiRange(RAGGED_FROM, RAGGED_FRAMES);
 
+    // A tracer's seconds from muzzle to `to` at TRACER_SPEED, and those seconds in 60 Hz ticks.
     public static double Flight(Vector3 muzzle, Vector3 to) => muzzle.DistanceTo(to) / TRACER_SPEED;
 
     public static int Frames(double flight) => (int)Gd.Roundi(flight * TICKS_PER_SECOND);

@@ -10,6 +10,7 @@ namespace Kaiju.Sim
         /// Variant::ARRAY, which opens every array's hash.
         const uint ArrayType = 28U;
 
+        // hash(String): djb2 (hash * 33 + c) over the text's code points, a surrogate pair counted as one.
         public static uint String(string text)
         {
             uint hash = 5381U;
@@ -21,6 +22,7 @@ namespace Kaiju.Sim
             return hash;
         }
 
+        // hash(int): hash_one_uint64, Thomas Wang's 64-to-32-bit mix.
         public static uint Int(long value)
         {
             ulong v = unchecked((ulong)value);
@@ -33,6 +35,7 @@ namespace Kaiju.Sim
             return (uint)v;
         }
 
+        // hash(float): murmur3 over the double's two 32-bit halves, low then high; -0.0 hashes as 0.0, every NaN alike.
         public static uint Double(double value)
         {
             ulong bits = value == 0.0
@@ -47,6 +50,7 @@ namespace Kaiju.Sim
         /// hash(Vector2i(x, y)).
         public static uint Vector2i(int x, int y) => Mix(Murmur(unchecked((uint)y), Murmur(unchecked((uint)x), MurmurSeed)));
 
+        // hash(Vector4i(x, y, z, w)).
         public static uint Vector4i(int x, int y, int z, int w)
         {
             uint h = Murmur(unchecked((uint)x), MurmurSeed);
@@ -65,6 +69,7 @@ namespace Kaiju.Sim
             return Mix(h);
         }
 
+        // hash_murmur3_one_32: one 32-bit value into `seed`.
         static uint Murmur(uint value, uint seed)
         {
             unchecked
@@ -78,6 +83,7 @@ namespace Kaiju.Sim
             }
         }
 
+        // hash_fmix32: murmur3's final avalanche.
         static uint Mix(uint h)
         {
             unchecked

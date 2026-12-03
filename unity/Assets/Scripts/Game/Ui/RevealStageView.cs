@@ -66,6 +66,7 @@ public sealed class RevealStageView : MonoBehaviour
         return v;
     }
 
+    // Builds the set from the city config that matches `stats`.
     void Build(S.GDict stats, float back, float shift)
     {
         S.GDict cfg = S.CityGrowth.ForStats(stats);

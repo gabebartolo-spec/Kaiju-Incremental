@@ -25,6 +25,7 @@ namespace Kaiju.Game
             return hits.AnyNear(hit.bone, hit.cell, EYE_KEEP_OFF, c => Near(c, eye) || Near(c, IVORY) || Near(c, PUPIL));
         }
 
+        // _near: true when the channels' summed difference is under NEAR.
         public static bool Near(N.Vector3 a, N.Vector3 b)
         {
             return Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) + Math.Abs(a.Z - b.Z) < NEAR;

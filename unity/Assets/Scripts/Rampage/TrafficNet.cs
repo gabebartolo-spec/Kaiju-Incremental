@@ -25,6 +25,7 @@ public sealed class TrafficNet
 
     readonly double half, twoWayLane, citySlack;
 
+    // An empty network for a city `half` wide each way, with its lane numbers from tuning street.
     public TrafficNet(double half, S.GDict cfg)
     {
         this.half = half;
@@ -76,14 +77,17 @@ public sealed class TrafficNet
             AddLane(b, a, 0.0);
     }
 
+    // Adds a lane from crossing a to b, `lane` off the centre line, and lists it as a spawn street.
     void AddLane(int a, int b, double lane)
     {
         lanes[a].Add(new Lane { to = b, lane = lane });
         ends.Add((a, b));
     }
 
+    // True when `p` lies in the city, allowing car_city_slack.
     internal bool Inside(S.Vector2 p) => Math.Max(Math.Abs(p.x), Math.Abs(p.y)) <= half + citySlack;
 
+    // The position of crossing `n`.
     public S.Vector2 Crossing(int n) => nodes[n];
 
     // Crossings inside the city that cars can reach (the police pick blockade spots from these).

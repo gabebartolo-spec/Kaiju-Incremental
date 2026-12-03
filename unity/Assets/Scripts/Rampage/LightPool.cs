@@ -35,6 +35,7 @@ public sealed class LightPool
 
     public int Count => all.Count;
 
+    // Reads the pool's size, timer, repick distance and fade from the lights config.
     public LightPool()
     {
         S.GDict cfg = S.Content.Section("lights");
@@ -52,8 +53,10 @@ public sealed class LightPool
         return slot;
     }
 
+    // Drops `slot` from the pool.
     public void Remove(Slot slot) => all.Remove(slot);
 
+    // How many lights are lit now.
     public int Live()
     {
         int live = 0;
@@ -83,6 +86,7 @@ public sealed class LightPool
         }
     }
 
+    // The distance between two points.
     static float Distance(float ax, float ay, float az, float bx, float by, float bz)
     {
         float x = ax - bx, y = ay - by, z = az - bz;
@@ -112,6 +116,7 @@ public sealed class LightPool
         return best;
     }
 
+    // Picks the lights nearest the camera; the others fade out and a picked one starts once a slot is free.
     public void Repick(float cx, float cy, float cz)
     {
         List<Slot> near = Nearest(cx, cy, cz);

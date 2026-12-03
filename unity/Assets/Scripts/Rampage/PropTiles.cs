@@ -10,6 +10,7 @@ public sealed partial class PropTiles
 {
     const float TILE = 32f;
 
+    // A baked mesh's arrays, appended into a tile's merged mesh.
     sealed class Shape
     {
         public Vector3[] verts, normals;
@@ -18,6 +19,7 @@ public sealed partial class PropTiles
         public int[] tris;
     }
 
+    // One placed prop: where it stands, which shape, and whether it is down.
     struct Prop
     {
         public Vector3 at;
@@ -27,6 +29,7 @@ public sealed partial class PropTiles
         public Shape flat;
     }
 
+    // One TILE-sized ground square: its props and their merged mesh, remade when dirty.
     sealed class Tile
     {
         public readonly List<int> props = new List<int>();
@@ -56,8 +59,10 @@ public sealed partial class PropTiles
         material = ArmyView.PlainMaterial(shader, voxel);
     }
 
+    // The tile coordinates holding the point (x, z).
     static Vector2Int Cell(float x, float z) => new Vector2Int(Mathf.FloorToInt(x / TILE), Mathf.FloorToInt(z / TILE));
 
+    // Fills every cell between corners `a` and `b` (inclusive) with `color`.
     public static void Box(Dictionary<Vector3Int, int> cells, Vector3Int a, Vector3Int b, int color)
     {
         for (int x = Mathf.Min(a.x, b.x); x <= Mathf.Max(a.x, b.x); x++)
@@ -80,6 +85,7 @@ public sealed partial class PropTiles
                 }
     }
 
+    // The cells as a ModelColors.Model: packed coordinates and their colours, in the same order.
     public static ModelColors.Model Model(Dictionary<Vector3Int, int> cells)
     {
         var model = new ModelColors.Model { xyz = new S.PackedInt32Array(), rgb = new int[cells.Count] };
@@ -136,6 +142,7 @@ public sealed partial class PropTiles
     readonly List<Vector2> uBuf = new List<Vector2>();
     readonly List<int> tBuf = new List<int>();
 
+    // Rebuilds a tile's mesh from its props (standing shapes, or the flattened mesh of a crushed one).
     void Remake(Tile tile)
     {
         tile.dirty = false;
@@ -166,6 +173,7 @@ public sealed partial class PropTiles
         tile.mesh.SetTriangles(tBuf, 0);
     }
 
+    // Appends a shape's arrays to the build buffers, moved by `offset`.
     void Append(Shape shape, Vector3 offset)
     {
         int at = vBuf.Count;
@@ -207,6 +215,7 @@ public sealed partial class PropTiles
             if (tile.dirty) Remake(tile);
     }
 
+    // Destroys the tile meshes and the material.
     public void Dispose()
     {
         foreach (Tile tile in tiles.Values)

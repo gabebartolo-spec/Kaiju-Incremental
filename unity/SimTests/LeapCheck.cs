@@ -21,6 +21,7 @@ static class LeapCheck
 
     static int failed;
 
+    // Runs this file's checks against the repo at `repoRoot`; returns how many failed.
     public static int Run(string repoRoot)
     {
         failed = 0;

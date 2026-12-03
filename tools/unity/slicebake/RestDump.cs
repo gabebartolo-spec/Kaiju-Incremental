@@ -12,6 +12,9 @@ static partial class CrocBake
 {
     static readonly string[] REST_SPECIES = { "reptilian", "insectoid" };  // the croc and the far beast
 
+    // Writes outPath: per reptilian and insectoid stage that has a .rig.json and a .kvox with a height, the voxel
+    // size and each bone's rest transform to the rig and head (bipeds' arms relaxed, others lowered). Returns 0;
+    // a missing model is skipped, an unreadable file throws.
     public static int DumpRest(string outPath, string repo)
     {
         var dump = new GDict();

@@ -35,6 +35,7 @@ public static class RubbleShape
     const double PILE_SHIFT = 0.8, PILE_SHIFT_STEP = 7.0, PILE_NARROW = 0.45, PILE_SPAN = 1.2;
     const int PILE_LUMPS = 5, PILE_BLOCK = 3;
 
+    // Mixes three ints into one well-spread 32-bit hash.
     public static uint Hash(int a, int b, int c)
     {
         unchecked
@@ -49,6 +50,7 @@ public static class RubbleShape
         }
     }
 
+    // Rounding half away from zero, floored division, and the grains in a column `high` tall (at least 1).
     static int Round(double v) => (int)Math.Round(v, MidpointRounding.AwayFromZero);
 
     static int FloorDiv(int a, double b) => (int)Math.Floor(a / b);

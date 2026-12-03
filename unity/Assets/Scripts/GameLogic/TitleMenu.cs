@@ -11,6 +11,7 @@ namespace Kaiju.Game
     // What picking a slot does (slot_list.gd Mode).
     public enum SlotMode { Continue, New }
 
+    // The title screen's numbers and the rules and text this file's header lists.
     public static class TitleMenu
     {
         // ---- title_screen.gd ------------------------------------------------------------------------------
@@ -76,11 +77,13 @@ namespace Kaiju.Game
             return species != "" ? species + " (" + info.Specimen + ")" : info.Specimen;
         }
 
+        // The question before a taken slot is started over.
         public static string StartOverQuestion(SlotInfo info)
         {
             return Tr.F("Start over in slot %d? Your %s and every evolution are lost.", info.Slot, Who(info));
         }
 
+        // The question before a slot is deleted.
         public static string DeleteQuestion(SlotInfo info)
         {
             return Tr.F("Delete slot %d? Your %s and every evolution are lost.", info.Slot, Who(info));
@@ -119,6 +122,7 @@ namespace Kaiju.Game
             return "";
         }
 
+        // CONTINUE GAME over the save's summary in capitals.
         public static string ContinueLabel(string summary)
         {
             return Tr.F("CONTINUE GAME\n%s", summary.ToUpperInvariant());
@@ -279,6 +283,7 @@ namespace Kaiju.Game
             return (float)(S.Num.F(eyeCfg["idle"]) * (1.0 - share + share * 2.0 * pulse));
         }
 
+        // Tuning title "camera": the eye, the point it looks at and the field of view.
         static void Camera(S.GDict title, out double[] eye, out double[] look, out double fov)
         {
             S.GDict cam = title["camera"];

@@ -22,6 +22,7 @@ public sealed class LampPools : IDisposable
     readonly Mesh mesh;
     readonly Material mat;
 
+    // Builds one pool disc per lamp spot under `parent`; none when the look's strength is 0.
     public LampPools(IReadOnlyList<S.Vector2> spots, Transform parent)
     {
         S.GDict look = S.Content.Look();
@@ -66,6 +67,7 @@ public sealed class LampPools : IDisposable
         Debug.Log($"lamp pools: {Count} at {strength}");
     }
 
+    // Destroys the pools' mesh and material.
     public void Dispose()
     {
         if (mesh != null) UnityEngine.Object.Destroy(mesh);

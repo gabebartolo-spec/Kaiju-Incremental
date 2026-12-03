@@ -16,6 +16,8 @@ namespace Kaiju.Game
         readonly double[] until, db, start;
         readonly Dictionary<string, double> lastStart = new Dictionary<string, double>();
 
+        // A pool of `count` voices, all free, with tuning "sfx" "voice_caps" as cfg (categories, reserve_hero,
+        // hero_cut_after_s).
         public AudioVoices(int count, GDict cfg)
         {
             this.count = count;
@@ -33,14 +35,17 @@ namespace Kaiju.Game
 
         public void Advance(double delta) => now += delta;
 
+        // Whether this kind is a hero (the kaiju's own sounds), whose voices other kinds never take.
         public bool IsHero(string kind)
         {
             GDict spec = Spec(kind);
             return spec != null && spec.Has("hero") && (bool)spec["hero"];
         }
 
+        // The most voices this kind may hold at once. An unknown kind throws (no spec).
         public int Cap(string kind) => (int)Num.I(Spec(kind)["cap"]);
 
+        // Voices playing now in this kind, or in every kind when kind is "".
         public int BusyIn(string kind)
         {
             int n = 0;
@@ -87,6 +92,9 @@ namespace Kaiju.Game
             lastStart.Clear();
         }
 
+        // The voice for a new sound: at its kind's cap, a hero cuts its own oldest voice past hero_cut_after_s and any
+        // other kind takes its own quietest; a non-hero past the non-reserved share takes the quietest non-hero; else
+        // the first free voice. -1 when nothing may be taken.
         int Pick(string kind, double level)
         {
             bool hero = IsHero(kind);
@@ -101,6 +109,7 @@ namespace Kaiju.Game
             return Quieter(hero ? double.PositiveInfinity : level, "");
         }
 
+        // This kind's longest-playing voice that has played at least hero_cut_after_s, or -1.
         int OldestOwn(string kind)
         {
             int best = -1;
@@ -111,6 +120,8 @@ namespace Kaiju.Game
             return best;
         }
 
+        // The quietest playing non-hero voice (of kind, when given; oldest first on a tie), if level is at least as
+        // loud as it; else -1.
         int Quieter(double level, string kind)
         {
             int best = -1;
@@ -123,6 +134,7 @@ namespace Kaiju.Game
             return best >= 0 && level >= db[best] ? best : -1;
         }
 
+        // Voices playing now that aren't heroes.
         int BusyOthers()
         {
             int n = 0;
@@ -133,6 +145,7 @@ namespace Kaiju.Game
 
         bool Busy(int i) => now < until[i];
 
+        // The category's spec in cfg, or null for an unknown kind.
         GDict Spec(string kind)
         {
             GDict categories = cfg["categories"];

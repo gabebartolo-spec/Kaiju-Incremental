@@ -10,6 +10,7 @@ public sealed class AirstrikeView : System.IDisposable
     // scenes/airstrike_view.gd BASE.
     const string PARTS = "res://assets/vehicles/jet.parts.json", FOLDER = "res://assets/vehicles/", PART = "body";
 
+    // One jet in flight: its body, its path and offset in the V, height, flight time and time flown.
     sealed class Jet
     {
         public Transform body;
@@ -30,8 +31,10 @@ public sealed class AirstrikeView : System.IDisposable
     public int Flown { get; private set; }
     public int Live => jets.Count;
 
+    // Event or config number `key` as a float.
     static float F(S.GDict d, string key) => (float)(double)S.Num.F(d[key]);
 
+    // Builds the empty airstrike root under `parent`; jets come from the events.
     public AirstrikeView(S.RampageSim sim, Shader lit, Transform parent)
     {
         this.sim = sim;
@@ -50,6 +53,7 @@ public sealed class AirstrikeView : System.IDisposable
         material = ArmyView.PlainMaterial(lit, voxel);
     }
 
+    // An "airstrike" event launches its jets in a V; any other event is ignored.
     public void OnEvent(S.GDict e)
     {
         if (S.Gd.Str(e["type"]) != "airstrike") return;
@@ -77,6 +81,7 @@ public sealed class AirstrikeView : System.IDisposable
         Debug.Log($"airstrike: {count} jets from {a.x:F1},{a.y:F1} to {b.x:F1},{b.y:F1} in {seconds:F2}s at {altitude:F1}, kaiju {sim.kaijuPos.x:F1},{sim.kaijuPos.y:F1}, view clock {clock:F3}");
     }
 
+    // Moves `jet` to `share` of its path and returns where that is (sim axes).
     S.Vector2 Place(Jet jet, double share)
     {
         S.Vector2 at = AirstrikePath.At(jet.from, jet.to, jet.offset, share);
@@ -84,6 +89,7 @@ public sealed class AirstrikeView : System.IDisposable
         return at;
     }
 
+    // Flies each jet on by `dt`, removing those at the end of their path.
     public void Step(float dt)
     {
         clock += dt;
@@ -108,6 +114,7 @@ public sealed class AirstrikeView : System.IDisposable
         }
     }
 
+    // Destroys the jet mesh and material.
     public void Dispose()
     {
         Object.Destroy(mesh);

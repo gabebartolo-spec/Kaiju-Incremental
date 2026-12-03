@@ -16,6 +16,7 @@ public sealed class HudVignette : Graphic
 
     public double Strength => hurt.Strength;
 
+    // The full-screen hurt vignette under `parent`; it never takes clicks.
     public static HudVignette Create(Transform parent)
     {
         RectTransform rt = UiKit.Box(parent, "Hurt");
@@ -35,6 +36,7 @@ public sealed class HudVignette : Graphic
         return v;
     }
 
+    // One frame of HudHurt from the kaiju's health; redraws the edge when it changed.
     public void Step(double hp, double maxHp, float dt)
     {
         hurt.Step(hp, maxHp, dt, widthMax, alphaMax, easeRate, below, hz, depth, flashS, flashAlpha);

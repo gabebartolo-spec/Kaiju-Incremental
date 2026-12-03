@@ -7,6 +7,7 @@ using S = Kaiju.Sim;
 // The numbers are aircraft.gd's literals, held in StreamingAssets/tuning.json (aircraft_*).
 public sealed class Aircraft : System.IDisposable
 {
+    // One aircraft: its body, its blinking light, where it is and how it flies.
     sealed class Plane
     {
         public Transform body;
@@ -25,12 +26,14 @@ public sealed class Aircraft : System.IDisposable
     // Lights showing on this frame.
     public int Lit { get; private set; }
 
+    // A hex colour string (no "#") as a Color.
     static Color Hex(string hex)
     {
         ColorUtility.TryParseHtmlString("#" + hex, out Color c);
         return c;
     }
 
+    // Builds the planes under `parent` from the tuning, placed by `seed`.
     public Aircraft(Tuning tuning, Shader lit, Transform parent, int seed)
     {
         this.tuning = tuning;
@@ -81,6 +84,7 @@ public sealed class Aircraft : System.IDisposable
         return mesh;
     }
 
+    // Flies each plane on by `dt`, wrapping it at the edge, and blinks its light; Lit counts the lights on.
     public void Step(float dt)
     {
         clock += dt;
@@ -96,6 +100,7 @@ public sealed class Aircraft : System.IDisposable
         }
     }
 
+    // Destroys the two light materials and the plane material.
     public void Dispose()
     {
         Object.Destroy(red);

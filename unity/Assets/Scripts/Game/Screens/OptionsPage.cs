@@ -119,6 +119,7 @@ public sealed class OptionsPage : MonoBehaviour
         UiFocus.Grab(grid.Count > 0 ? First(grid[0]) : Back);
     }
 
+    // A heading-size button in the foot line, trimmed by BACK_MARGIN, with a translated label.
     KitButton FootButton(Transform line, string text, Action press)
     {
         KitButton b = UiKit.Button(line, text, press, UiKit.SIZE_HEAD);
@@ -127,6 +128,7 @@ public sealed class OptionsPage : MonoBehaviour
         return b;
     }
 
+    // The first cell that is not null, or null.
     static Selectable First(Selectable[] cells)
     {
         foreach (Selectable s in cells) if (s != null) return s;
@@ -141,6 +143,7 @@ public sealed class OptionsPage : MonoBehaviour
         return box;
     }
 
+    // Destroys the page once and gives focus back to its opener.
     public void Close()
     {
         if (closing) return;

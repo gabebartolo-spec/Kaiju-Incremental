@@ -19,6 +19,7 @@ public sealed class Pavements
     // Within this of the kaiju no walker turns toward it (StreetPeople sets it each frame).
     public double wary;
 
+    // Builds the graph for the sim's city: the corners, the links round each block and across the streets.
     public Pavements(S.RampageSim sim)
     {
         S.GDict city = sim.city;
@@ -75,6 +76,7 @@ public sealed class Pavements
         return false;
     }
 
+    // Links each corner off the road to the nearest corner across the street on each axis.
     void CrossStreets()
     {
         for (int a = 0; a < nodes.Count; a++)
@@ -174,6 +176,7 @@ public sealed class Pavements
         return (nodes[n] - at).Dot(at - kaiju) >= 0.0;
     }
 
+    // Links corners `a` and `b` both ways.
     void Link(int a, int b)
     {
         links[a].Add(b);

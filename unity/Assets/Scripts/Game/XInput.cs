@@ -19,6 +19,7 @@ public static class XInput
     // An empty slot costs a device scan in XInputGetState, so absent pads are looked for this often, not each frame.
     const float RESCAN_SECONDS = 1f;
 
+    // XINPUT_GAMEPAD, field for field.
     [StructLayout(LayoutKind.Sequential)]
     struct Gamepad
     {
@@ -27,6 +28,7 @@ public static class XInput
         public short lx, ly, rx, ry;
     }
 
+    // XINPUT_STATE, field for field.
     [StructLayout(LayoutKind.Sequential)]
     struct State
     {
@@ -34,6 +36,7 @@ public static class XInput
         public Gamepad pad;
     }
 
+    // XINPUT_VIBRATION, field for field.
     [StructLayout(LayoutKind.Sequential)]
     struct Vibration
     {
@@ -108,6 +111,7 @@ public static class XInput
         }
     }
 
+    // Turns pad support off for good after the DLL failed with `e`; keyboard and mouse stay.
     static void Kill(Exception e)
     {
         dead = true;
@@ -115,8 +119,10 @@ public static class XInput
         Debug.Log($"input: no pad support ({DLL}: {e.GetType().Name}); keyboard and mouse only");
     }
 
+    // A 0..1 share as a 0..65535 motor speed.
     static ushort Word(float share) => (ushort)Mathf.RoundToInt(Mathf.Clamp01(share) * 65535f);
 
+    // A connected Pad from a read XINPUT_STATE.
     static Pad From(State s)
     {
         return new Pad

@@ -14,6 +14,7 @@ static class RooftopCheck
 
     static int failures;
 
+    // Runs this file's checks; returns how many failed.
     public static int Run()
     {
         failures = 0;

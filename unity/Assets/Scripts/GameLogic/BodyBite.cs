@@ -20,6 +20,7 @@ namespace Kaiju.Game
         public readonly List<BurstFragment> chipped = new List<BurstFragment>();
     }
 
+    // body_bite.gd's sums: a piece torn off a building by the kaiju's body, its fall and where its samples land.
     public static class BodyBite
     {
         // body_bite.gd:11 THROW: how far out from the wall a torn piece lands (world units).

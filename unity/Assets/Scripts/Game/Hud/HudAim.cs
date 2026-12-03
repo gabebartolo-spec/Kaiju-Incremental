@@ -23,6 +23,7 @@ public sealed class HudAim
 
     public bool Showing { get; private set; }
 
+    // The breath's aim wedge for `sim`, in `tint`, fading in and out over `fadeSeconds`.
     public HudAim(S.RampageSim sim, Color tint, float exposureUnit, float fadeSeconds)
     {
         this.sim = sim;
@@ -68,6 +69,7 @@ public sealed class HudAim
         Graphics.DrawMesh(mesh, Matrix4x4.identity, material, 0, null, 0, null, ShadowCastingMode.Off, false);
     }
 
+    // Rebuilds the wedge mesh for this reach and half-angle: the fill and the bright edge.
     void Build(double reach, double half)
     {
         if (mesh == null) mesh = new Mesh { name = "BreathAim" };
@@ -91,6 +93,7 @@ public sealed class HudAim
         mesh.bounds = new Bounds(Vector3.zero, Vector3.one * BOUNDS);
     }
 
+    // Destroys the mesh and material.
     public void Dispose()
     {
         if (mesh != null) Object.Destroy(mesh);

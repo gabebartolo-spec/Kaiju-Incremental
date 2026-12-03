@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 
+// One particle system of a fire (flame, ember or smoke): its count, life, box, spread, rise and curves.
 [Serializable]
 public sealed class FireSystem
 {
@@ -12,6 +13,7 @@ public sealed class FireSystem
     public float[] speed, scale, curve;
 }
 
+// A fire placed in fire.json: where it burns, its size and its seed.
 [Serializable]
 public sealed class FireSpot
 {
@@ -33,6 +35,7 @@ public sealed class FireTuning
     public FireSystem flame, ember, smoke;
     public FireSpot[] spots;
 
+    // Reads StreamingAssets/fire.json.
     public static FireTuning Load()
     {
         return JsonUtility.FromJson<FireTuning>(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "fire.json")));
@@ -45,6 +48,7 @@ public sealed class Fires : IDisposable
 {
     const int QUAD_VERTS = 6, CUBE_VERTS = 36;
 
+    // One fire alight: where it is, its seed, light energy and fade, and its drawn parts.
     public sealed class Burning
     {
         public Vector3 at;
@@ -74,6 +78,7 @@ public sealed class Fires : IDisposable
 
     public readonly LightPool pool;  // null: every fire is an ordinary light
 
+    // The fires drawn with `shader`, lit from `pool` when given; `spots` lights fire.json's placed fires at once.
     public Fires(FireTuning tuning, Shader shader, float exposureUnit, bool spots = true, LightPool pool = null)
     {
         this.pool = pool;
@@ -99,6 +104,7 @@ public sealed class Fires : IDisposable
     // A system's particles for a fire of `size`, at the preset's share (never under one).
     float Amount(FireSystem s, float size) => Mathf.Max(1f, Mathf.Round(s.count * Mathf.Max(1f, size) * particles));
 
+    // A material for one system, with its shader keyword and render queue.
     static Material Make(Shader shader, string keyword, FireSystem system)
     {
         var mat = new Material(shader) { renderQueue = (int)system.queue };
@@ -135,6 +141,7 @@ public sealed class Fires : IDisposable
         fire.gone = time + Mathf.Max(tuning.smoke.life, fade);
     }
 
+    // Marks a fire's system as ending at `time`.
     static void Stop(MaterialPropertyBlock block, float time) => block.SetFloat(END, time);
 
     public FireTuning Tuning => tuning;
@@ -166,6 +173,7 @@ public sealed class Fires : IDisposable
         fire.smoke.SetVector("_FireLightPos", new Vector4(lit.x, lit.y, lit.z, smoke.w));
     }
 
+    // Lights a fire at `spot` from `start`, sized by tuning.grow, with its light.
     Burning Add(FireSpot spot, float start)
     {
         float size = spot.size;
@@ -234,6 +242,7 @@ public sealed class Fires : IDisposable
         return at;
     }
 
+    // The per-fire property block for one system (a reused one when given): its start, size and place.
     MaterialPropertyBlock Block(MaterialPropertyBlock reuse, Burning burning, FireSystem s, float size, float scaleBy, float start)
     {
         MaterialPropertyBlock b = reuse ?? new MaterialPropertyBlock();
@@ -261,6 +270,8 @@ public sealed class Fires : IDisposable
         Shader.SetGlobalVector(FOCUS, new Vector4(tuning.focus_clear, tuning.focus_full, focusDepth, tuning.soft_contact_m));
     }
 
+    // Sets the shader time, retires the fires past their end to the free list, and draws the rest with their
+    // fade and flickering light.
     public void Draw(float time)
     {
         Shader.SetGlobalFloat(TIME, time);
@@ -298,6 +309,7 @@ public sealed class Fires : IDisposable
         }
     }
 
+    // Destroys every fire's light and the three materials.
     public void Dispose()
     {
         foreach (Burning fire in fires)

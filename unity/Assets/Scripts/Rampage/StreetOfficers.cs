@@ -27,6 +27,7 @@ public sealed partial class StreetPeople
         return n;
     }
 
+    // Everyone who is an officer.
     public int Officers() => people.Count - Civilians();
 
     // Officer i takes its police step, or leaves when its job is done (street_steps.gd walk_cop).

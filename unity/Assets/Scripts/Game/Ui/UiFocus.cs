@@ -65,11 +65,13 @@ public sealed class UiFocus : MonoBehaviour
         Wire(items, false);
     }
 
+    // Column, taking a list.
     public static void Column(IList<Selectable> items)
     {
         Wire(items, true);
     }
 
+    // Row, taking a list.
     public static void Row(IList<Selectable> items)
     {
         Wire(items, false);
@@ -87,6 +89,7 @@ public sealed class UiFocus : MonoBehaviour
         from.navigation = n;
     }
 
+    // Links each non-null item to the one before and after it, up and down or left and right.
     static void Wire(IList<Selectable> items, bool vertical)
     {
         List<Selectable> live = new List<Selectable>();
@@ -189,6 +192,7 @@ public sealed class UiFocus : MonoBehaviour
     static bool Left() { return Input.GetKey(KeyCode.LeftArrow) || Inputs.PadHeld(XInput.DPAD_LEFT); }
     static bool Right() { return Input.GetKey(KeyCode.RightArrow) || Inputs.PadHeld(XInput.DPAD_RIGHT); }
 
+    // Sends a move in `direction` to the selected control, as the arrows would.
     static void Move(EventSystem es, MoveDirection direction)
     {
         GameObject at = es.currentSelectedGameObject;
@@ -200,6 +204,7 @@ public sealed class UiFocus : MonoBehaviour
         ExecuteEvents.Execute(at, data, ExecuteEvents.moveHandler);
     }
 
+    // Runs the newest cancel action whose owner is active, dropping those whose owner is gone.
     static void Back()
     {
         for (int i = cancels.Count - 1; i >= 0; i--)

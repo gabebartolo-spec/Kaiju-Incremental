@@ -15,6 +15,7 @@ public sealed class HudNews : MonoBehaviour
 
     public HudNewsQueue Queue => queue;
 
+    // The news strip along the bottom of `parent`.
     public static HudNews Create(Transform parent)
     {
         RectTransform rt = UiKit.Box(parent, "News");
@@ -42,6 +43,7 @@ public sealed class HudNews : MonoBehaviour
         queue.Add(HudText.NewsLine(e, live));
     }
 
+    // Silences the strip and hides it.
     public void Mute()
     {
         queue.Muted = true;

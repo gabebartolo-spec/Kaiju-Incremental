@@ -14,6 +14,7 @@ public sealed class OceanWaves : IDisposable
     const int SPECTRA = 4, MIN_LAYERS = 2, MAX_CASCADES = 8;
     const int SPECTRUM_TILE = 16, TRANSPOSE_TILE = 32;
 
+    // One FFT cascade: its config, spectrum seeds, time and foam rates, and whether its spectrum needs making.
     sealed class Cascade
     {
         public S.GDict cfg;
@@ -22,6 +23,7 @@ public sealed class OceanWaves : IDisposable
         public bool spectrum = true;
     }
 
+    // One FFT butterfly entry: two indices and an (x, y) weight.
     struct Butterfly
     {
         public uint r0, r1;
@@ -40,6 +42,7 @@ public sealed class OceanWaves : IDisposable
     double now, next;
     int left;
 
+    // Reads water.ocean, seeds the cascades and makes the maps and the FFT buffers.
     public OceanWaves(ComputeShader shader)
     {
         cs = shader;
@@ -103,6 +106,7 @@ public sealed class OceanWaves : IDisposable
         mat.SetVector("_OceanFade", new Vector2((float)S.Num.F(fade[0]), (float)S.Num.F(fade[1])));
     }
 
+    // Moves the clock on by `delta`: an update at updates_per_second, and one cascade's FFT each frame.
     public void Step(float delta)
     {
         double rate = S.Num.F(cfg["updates_per_second"]);
@@ -135,6 +139,7 @@ public sealed class OceanWaves : IDisposable
         left = cascades.Length;
     }
 
+    // Runs cascade `i` on the GPU: spectrum when needed, then modulate, FFT, transpose and unpack into the maps.
     void Run(int i)
     {
         Cascade c = cascades[i];
@@ -198,6 +203,7 @@ public sealed class OceanWaves : IDisposable
         return b;
     }
 
+    // An array texture of `layers` map-sized layers in `format`, writable by the compute shader.
     RenderTexture Map(RenderTextureFormat format, int layers)
     {
         var rt = new RenderTexture(map, map, 0, format, RenderTextureReadWrite.Linear)
@@ -213,6 +219,7 @@ public sealed class OceanWaves : IDisposable
         return rt;
     }
 
+    // Releases the buffers and the maps.
     public void Dispose()
     {
         butterfly.Release();

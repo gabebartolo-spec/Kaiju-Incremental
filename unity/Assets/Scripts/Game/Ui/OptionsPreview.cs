@@ -20,6 +20,7 @@ public sealed class OptionsPreview : MonoBehaviour
     float since;
     float fps;
 
+    // Builds the preview card under `parent`.
     public static OptionsPreview Build(Transform parent)
     {
         RectTransform card = UiKit.Panel(parent);
@@ -54,6 +55,7 @@ public sealed class OptionsPreview : MonoBehaviour
         Refresh();
     }
 
+    // Rewrites the level and frame-rate line when its text has changed.
     void Refresh()
     {
         string now = OptionsRows.PreviewText(Opt.GraphicsLevel(), fps);
