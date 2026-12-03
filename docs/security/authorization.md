@@ -18,7 +18,7 @@ sources:
   - unity/Assets/Scripts/Sim/Game/Campaign.cs
   - unity/Assets/Scripts/Sim/Game/UpgradeTree.cs
   - scenes/main.gd
-related: [architecture/api-reference.md, domain/user-model.md, domain/features.md, security/security.md, architecture/data-model.md, flows/user-flow.md]
+related: [architecture/api-reference.md, domain/user-model.md, domain/features.md, security/security.md, architecture/data-model.md, flows/user-flow.md, system-description.md]
 ---
 # Authorization and Access Control
 

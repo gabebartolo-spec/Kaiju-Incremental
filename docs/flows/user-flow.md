@@ -11,7 +11,7 @@ sources:
   - unity/Assets/Scripts/Rampage/RampageLoad.cs
   - scenes/main.gd
   - scenes/globe_missions.gd
-related: [architecture/api-reference.md, domain/user-model.md, domain/features.md, security/authorization.md, domain/glossary.md]
+related: [architecture/api-reference.md, domain/user-model.md, domain/features.md, security/authorization.md, domain/glossary.md, system-description.md]
 ---
 # User Flows
 

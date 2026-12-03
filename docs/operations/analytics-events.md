@@ -9,7 +9,7 @@ sources:
   - unity/Assets/Scripts/Game/Sfx.cs
   - unity/Assets/Scripts/Rampage/RampageGame.cs
   - autoload/event_bus.gd
-related: [architecture/external-integrations.md, architecture/api-reference.md, operations/configuration.md]
+related: [architecture/external-integrations.md, architecture/api-reference.md, operations/configuration.md, system-description.md]
 ---
 # Analytics Events
 

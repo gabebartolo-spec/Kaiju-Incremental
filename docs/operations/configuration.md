@@ -37,7 +37,7 @@ sources:
   - export_presets.cfg
   - autoload/settings.gd
   - version.txt
-related: [architecture/api-reference.md, architecture/data-model.md, architecture/external-integrations.md, architecture/file-tree.md, security/security.md, domain/features.md, operations/analytics-events.md]
+related: [architecture/api-reference.md, architecture/data-model.md, architecture/external-integrations.md, architecture/file-tree.md, security/security.md, domain/features.md, operations/analytics-events.md, system-description.md]
 ---
 # Configuration
 

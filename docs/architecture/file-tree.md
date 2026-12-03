@@ -14,7 +14,7 @@ sources:
   - tools/lint/cs_source.py
   - project.godot
   - .github/workflows/*.yml
-related: [intake-existing-docs.md, architecture/data-model.md, architecture/external-integrations.md, architecture/api-reference.md, domain/features.md, operations/configuration.md]
+related: [intake-existing-docs.md, architecture/data-model.md, architecture/external-integrations.md, architecture/api-reference.md, domain/features.md, operations/configuration.md, system-description.md]
 ---
 # File Tree
 
