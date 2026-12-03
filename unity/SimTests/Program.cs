@@ -42,6 +42,9 @@ static class Program
             return 1;
         }
         failures += IntakeIntegrationSmokeCheck.Run(native);
+        // intake:testing-authorization
+        failures += AuthorizationMatrixCheck.Run(RepoRoot(), native);
+        failures += AuthorizationRatchetCheck.Run(RepoRoot());
         if (native) failures += BeamCheck.Run();
         if (native) failures += WaterCheck.Run();
         failures += RubbleCheck.Run();
