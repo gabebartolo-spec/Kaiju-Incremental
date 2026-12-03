@@ -413,19 +413,6 @@ namespace Kaiju.Sim
                 _Drop(i, State.BURNT);
             }
         }
-        // Building `i` stands whole again (Endless regrowth): no fire state is left on it, so it can burn,
-        // heat its neighbours and pay a full smash once more. The neighbour lists are rebuilt on demand.
-
-        public void ResetBuilding(long i)
-        {
-            state[i] = State.INTACT;
-            heat[i] = 0.0;
-            timer[i] = 0.0;
-            _active.Erase(i);
-            _crumbling.Erase(i);
-            _near.Clear();
-            sim.buildings[i].payShare = 1.0;
-        }
 
         public void _Drop(long i, long to)
         {

@@ -347,20 +347,15 @@ func _place(n: int, built: BuildingView) -> void:
 	_stand_ins.dissolve(n, built, _pinned[n] == 0)
 
 
-## Building n regrew (Endless mode): its view goes, pinned or not, and is rebuilt.
-func regrow(n: int) -> void:
-	_free_view(n, true)
-
-
-## An untouched, far building goes back to its box (or a regrown one); its meshes are dropped.
-func _free_view(n: int, force := false) -> void:
+## An untouched, far building goes back to its box; its meshes are dropped.
+func _free_view(n: int) -> void:
 	var gone := _views[n]
-	if gone == null or (_pinned[n] == 1 and not force):
+	if gone == null or _pinned[n] == 1:
 		return
 	_pinned[n] = 0
 	_views[n] = null
 	_state[n] = 0
-	_stand_ins.leave(n, gone, not force)
+	_stand_ins.leave(n, gone)
 
 
 func _exit_tree() -> void:

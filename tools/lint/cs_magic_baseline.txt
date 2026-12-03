@@ -27,7 +27,7 @@ unity/Assets/Scripts/GameLogic/AudioVoices.cs 1
 unity/Assets/Scripts/GameLogic/CreationLab.cs 12
 unity/Assets/Scripts/GameLogic/FeedbackReport.cs 13
 unity/Assets/Scripts/GameLogic/HudState.cs 1
-unity/Assets/Scripts/GameLogic/HudText.cs 3
+unity/Assets/Scripts/GameLogic/HudText.cs 1
 unity/Assets/Scripts/GameLogic/PlayerSettings.cs 3
 unity/Assets/Scripts/GameLogic/TitleMenu.cs 2
 unity/Assets/Scripts/GameLogic/TreeLayout.cs 2

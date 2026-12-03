@@ -61,12 +61,6 @@ namespace Kaiju.Sim
             }
             return n;
         }
-        // A regrown tower may topple (and count) again.
-
-        public void ForgetTopple(long index)
-        {
-            _toppledIds.Erase(index);
-        }
         // Turns every part of building `index` that lost support into a Fall. A carved building's
         // parts (Carving.settle) also carry their fine cells, which the fall_start event passes on.
 

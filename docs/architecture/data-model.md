@@ -155,15 +155,15 @@ Access: one local player, so authorization does not apply ([intake-existing-docs
 | `version` | int | 1..6 on load, else the save is refused; always 6 on write | state | `SaveFile.SaveGame`, `SaveFile.Migrate` |
 | `species` | string | Not validated on load. An unknown id resolves to the first playable species wherever it is looked up (`Content.SpeciesDef`) | | Set once by `SaveFile.NewSave`. `Demo.Continues` returns false when `Demo.Allows` rejects it |
 | `seed` | int | 32-bit, from `SaveFile.FreshSeed` (a GUID's first 4 bytes) or `SaveFile.PinnedSeed` | state | `NewSave`; `GameFlow.Continue` adds one to a save that has none. The slot's own city seed |
-| `rubble` | int | No range check on load | money | The biomass bank. Added by `SaveFile.Bank` (`result.rubble`, not in Endless), set to what is left after a buy by `unity/Assets/Scripts/GameLogic/TreeText.cs::TreeText.Bank`, raised by `SaveFile.RefundCutNodes` when migrating a pre-v3 save |
+| `rubble` | int | No range check on load | money | The biomass bank. Added by `SaveFile.Bank` (`result.rubble`), set to what is left after a buy by `unity/Assets/Scripts/GameLogic/TreeText.cs::TreeText.Bank`, raised by `SaveFile.RefundCutNodes` when migrating a pre-v3 save |
 | `levels` | object: upgrade id -> int | When a tree is built from it (`UpgradeTree` constructor), unknown ids are dropped and each level is clamped to 0..`max_level`. The save's dict keeps them until the next buy rewrites it | privilege | `TreeText.Bank` writes `tree.levels`. A level only rises through `UpgradeTree.Buy`, which needs `CanBuy` (unlocked, not maxed, cost <= rubble) |
-| `runs` | int | | money | +1 per banked rampage, not in Endless (`SaveFile.Bank`). It is the run index the city seeds use (`RunStart.Prepare`) |
+| `runs` | int | | money | +1 per banked rampage (`SaveFile.Bank`). It is the run index the city seeds use (`RunStart.Prepare`) |
 | `best` | object: stat -> number | Keys from `SaveFile.BestKeys`; each value is the higher of the old and the new (`SaveFile.MergeBest`) | money | `SaveFile.Bank`. Reset to the first rampage's result while `runs` is 0. `best_combo` is a key nothing feeds (F-007) |
 | `city_seconds` | float | | state | The Taskforce's clock: `SaveFile.Bank` sets it to the result's `city_seconds` (not added). Added as 0.0 by `Migrate` when missing |
 | `demo` | bool | | privilege, state | `GameFlow.OnSpeciesChosen` sets it to `Demo.Enabled()`. A full build won't continue a save with `demo: true` (`Demo.Continues`) |
-| `demo_done` | bool | | privilege, state | Set once by `TreeScreen.Bought` when `TreeText.DemoOver` (every node owned). True unlocks Endless (`GameFlow` reads it before the plain rampage) |
+| `demo_done` | bool | | privilege, state | Set once by `TreeScreen.Bought` when `TreeText.DemoOver` (every node owned). True means the thanks screen has shown, so it doesn't show again (`TreeText.DemoOver`) |
 | `totals` | object | Keys `biomass`, `buildings`, `eaten`, `fled`, `military`, `seconds` (`Demo.Add`) | money | Added by `SaveFile.Bank` only while `Demo.Enabled()`. Read by the thanks card (`DemoCard`) |
-| `specimen` | int | Starts at 1 | state | +1 by `SaveFile.NoteEnd` on every death (`reason` in `SaveFile.Deaths`: `defeated`, `time`, `ended`), Endless included |
+| `specimen` | int | Starts at 1 | state | +1 by `SaveFile.NoteEnd` on every death (`reason` in `SaveFile.Deaths`: `defeated`, `time`, `ended`) |
 | `lab_card` | bool | | state | Set by `NoteEnd`, cleared by `SaveFile.TakeLabCard` when `GameFlow.StartRampage` shows the card |
 | `conquered` | list of continent ids | No duplicates: `Campaign.Conquer` changes nothing for a continent already in it | state | Appended by `unity/Assets/Scripts/Sim/Game/Campaign.cs::Kaiju.Sim.Campaign.Conquer`, through `GlobeMissions.Win`. Not validated against `continents.json` on load |
 | `bonuses` | object: continent id -> bonus id | One entry per conquered continent | privilege | Written with `conquered` by `Campaign.Conquer`. Read into the run's stats (`RunStart.Prepare`, `UpgradeTree`) |
@@ -263,7 +263,7 @@ The whole `slice/` folder is git-ignored and built on demand ([file-tree.md](fil
 
 ## Run state that is saved or replayed
 
-`unity/Assets/Scripts/GameLogic/RunRequest.cs::Kaiju.Game.RunRequest` is what a rampage starts from. `RunStart.Prepare` builds it from the save: `species` (resolved), `levels`, `bonuses`, `continent`, `tier`, `seed`, `runIndex` (= `runs`), `citySeconds`, `time`, `weather`, `slot`, `endless`, `stats`. It is never written to disk.
+`unity/Assets/Scripts/GameLogic/RunRequest.cs::Kaiju.Game.RunRequest` is what a rampage starts from. `RunStart.Prepare` builds it from the save: `species` (resolved), `levels`, `bonuses`, `continent`, `tier`, `seed`, `runIndex` (= `runs`), `citySeconds`, `time`, `weather`, `slot`, `stats`. It is never written to disk.
 
 The rampage's result is a dict from `unity/Assets/Scripts/Sim/Game/RunTally.cs::Kaiju.Sim.RunTally.Result`:
 - From the sim: `rubble`, `destruction`, `buildings`, `seconds`, `tanks`, `helis`, `rooftops`, `agents`, `mechs`, `city_seconds`, `toppled`, `tallest_topple`, `landmarks`, `reason`.

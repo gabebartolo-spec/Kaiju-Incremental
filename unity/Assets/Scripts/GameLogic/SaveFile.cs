@@ -189,7 +189,7 @@ namespace Kaiju.Game
             return Gd.Format(Translate("SPECIMEN K-%02d"), Gd.Arr(Num.I(save.Get("specimen", 1L))));
         }
 
-        // After a rampage `result`: every death (Deaths, Endless too) makes the next rise a new specimen, one
+        // After a rampage `result`: every death (Deaths) makes the next rise a new specimen, one
         // number up, and owes the lab card before it rises. True when the number moved.
         public static bool NoteEnd(GDict save, GDict result)
         {
@@ -298,10 +298,10 @@ namespace Kaiju.Game
         }
 
         // Banks a rampage `result` into `save` (the flow and the globe's cities share it): every death makes the
-        // next rise a new specimen (NoteEnd, Endless too); a normal rampage adds its biomass, one run, the
-        // Taskforce's clock, the best record and, in the demo, the thanks screen's totals. Endless banks nothing
-        // else. Returns the best record before it ({} on a first rampage), for the results screen.
-        public static GDict Bank(GDict save, GDict result, bool endless)
+        // next rise a new specimen (NoteEnd); it adds its biomass, one run, the Taskforce's clock, the best record
+        // and, in the demo, the thanks screen's totals. Returns the best record before it ({} on a first rampage),
+        // for the results screen.
+        public static GDict Bank(GDict save, GDict result)
         {
             GDict previous = save.Get("best", default(Variant)).Obj as GDict ?? new GDict();
             if (Num.I(save.Get("runs", 0L)) == 0)
@@ -309,10 +309,6 @@ namespace Kaiju.Game
                 previous = new GDict();
             }
             NoteEnd(save, result);
-            if (endless)
-            {
-                return previous;
-            }
             save["rubble"] = Num.I(save.Get("rubble", 0L)) + Num.I(result.Get("rubble", 0L));
             save["runs"] = Num.I(save.Get("runs", 0L)) + 1;
             double clock = Num.F(save.Get("city_seconds", 0.0));

@@ -30,7 +30,7 @@ public static class ResultsScreen
     public const float STAMP_TILT = 6f;
 
     // previousBest: the save's best before this rampage ({} on a first one), as SaveFile.Bank returns it.
-    // goLabel: the button's text once the count is done ("EVOLVE  >", or "BACK  >" from an endless run).
+    // goLabel: the button's text once the count is done ("EVOLVE  >", or "BACK  >" from a city).
     // The button is named Go: its first press while the rows count skips the count, the next calls onContinue.
     public static RectTransform Show(S.GDict result, S.GDict previousBest, string goLabel, Action onContinue)
     {

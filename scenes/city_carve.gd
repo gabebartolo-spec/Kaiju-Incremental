@@ -25,7 +25,6 @@ var _stream: BuildingStream
 var _upload_usec := 0
 var _sites: Dictionary = {}  # building index -> Site
 var _by_view: Dictionary = {}  # BuildingView instance id -> building index
-var _orphans: Array[int] = []  # tasks of forgotten sites (regrow), waited for before they go
 
 
 func _init(sim: RampageSim, stream: BuildingStream) -> void:
@@ -88,19 +87,6 @@ func bite(view: BuildingView, mid: Vector3) -> Node3D:
 	return node
 
 
-## Building n regrew (Endless): its fine view goes with its old view; a new promotion starts over.
-func forget(n: int) -> void:
-	var site: Site = _sites.get(n, null)
-	if site == null:
-		return
-	if site.task >= 0:
-		_orphans.append(site.task)
-	for h: Dictionary in site.held:
-		_show(h)
-	_by_view.erase(site.view.get_instance_id())
-	_sites.erase(n)
-
-
 ## Building n's fine view as this node feeds it (null: none yet, or not carved here).
 func view_of(n: int) -> CellView:
 	var site: Site = _sites.get(n, null)
@@ -111,21 +97,14 @@ func _process(_delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	for site: Site in _sites.values():
 		_tick(site)
-	for k: int in range(_orphans.size() - 1, -1, -1):
-		if WorkerThreadPool.is_task_completed(_orphans[k]):
-			WorkerThreadPool.wait_for_task_completion(_orphans[k])
-			_orphans.remove_at(k)
 	CellView.spend(Time.get_ticks_usec() - t0)
 
 
 func _exit_tree() -> void:
 	for site: Site in _sites.values():
 		if site.task >= 0:
-			_orphans.append(site.task)
+			WorkerThreadPool.wait_for_task_completion(site.task)
 			site.task = -1
-	for task: int in _orphans:
-		WorkerThreadPool.wait_for_task_completion(task)
-	_orphans.clear()
 
 
 ## Building n's site, made on its first event; null when it is not carved here.

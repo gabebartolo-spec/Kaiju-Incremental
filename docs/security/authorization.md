@@ -53,7 +53,7 @@ None of these asserts who the caller is. Each is a precondition on the save in p
 | continent open | `unity/Assets/Scripts/GameLogic/GlobeMissions.cs::Kaiju.Game.GlobeMissions.Locked`, from `Campaign.States` | the continent isn't LOCKED | the globe's pick only (`unity/Assets/Scripts/Game/Ui/GlobeHologram.cs::GlobeHologram.OpenAt`, `GlobeMissions.Open`); LAUNCH in `unity/Assets/Scripts/Game/Screens/Globe.cs::Globe.Show` and `GameFlow.StartRampage` don't re-check |
 | conquered once | `unity/Assets/Scripts/Sim/Game/Campaign.cs::Kaiju.Sim.Campaign.Conquer` (`conquered.Has(id)`) | a second conquest of the same continent changes nothing | in the handler |
 | can buy | `unity/Assets/Scripts/Sim/Game/UpgradeTree.cs::Kaiju.Sim.UpgradeTree.CanBuy` (`IsUnlocked`, which needs `RingOpen`; not `IsMaxed`; cost within `rubble`) | the node's ring is open, its requirements are owned, it isn't maxed and the bank covers it | in the handler: `UpgradeTree.Buy` re-checks `CanBuy` and returns 0 when it fails |
-| demo done | `unity/Assets/Scripts/GameLogic/TreeText.cs::Kaiju.Game.TreeText.DemoOver` (sets it), save `demo_done` (read) | Endless is unlocked | the tree's ENDLESS MODE button only (`GameFlow.ShowTree`); `GameFlow.StartRampage(null, true)` doesn't re-check |
+| demo done | `unity/Assets/Scripts/GameLogic/TreeText.cs::Kaiju.Game.TreeText.DemoOver` (sets it), save `demo_done` (read) | the demo end screen shows once, after the buy that sets it | the tree's buy only (`TreeScreen.Bought`) |
 | lab card owed | `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.TakeLabCard` | the card shows once, and the flag is cleared before it shows | in the handler (`GameFlow.StartRampage`) |
 
 ## Principals
@@ -80,7 +80,7 @@ The contract's `anonymous`, `authenticated` and `owner` columns collapse into on
 | INV-8 | A normal-mode rampage banks what it earned however it ends | [features.md](../domain/features.md#project-invariants) |
 | INV-9 | Threat stays at or under 99 until the conquest that opens the capital sets 100 | [features.md](../domain/features.md#project-invariants) |
 | INV-10 | A continent is conquered once | [features.md](../domain/features.md#project-invariants) |
-| INV-11 | Endless never changes normal-mode numbers and banks nothing but the lab card and specimen | [features.md](../domain/features.md#project-invariants) |
+| INV-11 | Removed (D-487): Endless mode is deleted; the id stays | D-487 |
 | INV-12 | A slot's seed and run number reproduce its city; time of day and weather don't repeat unless fixed | [features.md](../domain/features.md#project-invariants) |
 | INV-13 | The lab card shows once per death | [features.md](../domain/features.md#project-invariants) |
 
@@ -96,7 +96,7 @@ Deviations with intent evidence:
 | INV-5 | OP-082 | Unreadable, Not in this version | Ruling by the director, 2026-12-03: the save gates are enforced on the title only, and every in-game check is input hardening ([user-model.md](../domain/user-model.md), Gotcha 1; [security.md](./security.md), Gotchas 1 and 4) |
 | INV-5 | OP-085 | player | as above: the rack hides titans that aren't selectable; `GameFlow.OnSpeciesChosen` makes a save from any species id it is given |
 | INV-5 | OP-086, OP-087 | player | as above: the globe won't pick a LOCKED continent; LAUNCH and `GameFlow.StartRampage` take whatever is selected |
-| INV-5 | OP-093, OP-094 | player | as above: ENDLESS MODE and the demo end screen are shown only with `demo_done`; `GameFlow.StartRampage(null, true)` doesn't check it |
+| INV-5 | OP-094 | player | as above: the demo end screen is shown only by the buy that sets `demo_done` |
 
 INV-3 has no cell to break: there is no second account, and the separation between OS users is their file permissions on `Application.persistentDataPath`, outside the game ([security.md](./security.md)). INV-6 was rechecked for every row below against the transitions in [user-model.md](../domain/user-model.md#transitions) and [features.md](../domain/features.md#state-machines): each route reaches only transitions whose actor list names its caller.
 
@@ -195,11 +195,11 @@ Rows: 96 operations from the [inventory](../architecture/api-reference.md#operat
 | OP-087 | allow (gate: continent open, globe pick only; conquered once, handler) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (6) | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `conquered`, `bonuses`, `threat`, `titans_unlocked` on WIN; nothing changes on LOSE | n/a |
 | OP-088 | allow (gate: lab card owed, handler) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `lab_card` | n/a |
 | OP-089 | allow (during a rampage) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (7) | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | none directly | n/a |
-| OP-090 | allow (raised by the run) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (7) | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `specimen`, `lab_card` on a death; `rubble`, `runs`, `city_seconds`, `best`, `totals` outside Endless | n/a |
+| OP-090 | allow (raised by the run) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (7) | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `specimen`, `lab_card` on a death; `rubble`, `runs`, `city_seconds`, `best`, `totals` | n/a |
 | OP-091 | allow (after a real city's run) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | as OP-087 | n/a |
 | OP-092 | allow (gate: can buy, handler) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `levels`, `rubble`; `demo_done` once, in a demo build | n/a |
-| OP-093 | allow (gate: demo done, tree button only) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | as OP-086 | n/a |
-| OP-094 | allow (gate: demo done, screen reached only after it is set) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | as OP-086, or none | n/a |
+| OP-093 | n/a (8) [n: n/a, removed (D-487): Endless mode is deleted] | n/a (8) [n: n/a, removed (D-487): Endless mode is deleted] | n/a (8) [n: n/a, removed (D-487): Endless mode is deleted] | none | n/a |
+| OP-094 | allow (gate: demo done, screen reached only after it is set) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | none | n/a |
 | OP-095 | allow (the game itself, on any slot check) [t] | n/a (5) [n: n/a, adoption writes only the first Empty slot] | n/a (5) [n: n/a, adoption writes only the first Empty slot] | a whole slot from `save.json`; renames it `save.json.pre_slots` | n/a |
 | OP-096 | allow (the game itself) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | `first_load_done` (installation, not a slot) | n/a |
 
@@ -212,6 +212,7 @@ Row notes:
 5. Adoption writes only to the first Empty slot (`unity/Assets/Scripts/GameLogic/SaveFile.Legacy.cs::Kaiju.Game.SaveFile.AdoptLegacy`); it never overwrites a slot in a blocking state.
 6. Only LOCKED continents are refused, so a CONQUERED one can be picked and launched again. Its WIN is asked again, and `Campaign.Conquer` then changes nothing (INV-10 holds).
 7. A rampage ended by END RAMPAGE banks through OP-090. Closing the game mid-rampage banks the run as it stands: `GameFlow.WantsToQuit` calls `BankUnfinished`, which banks through the same path once (D-486).
+8. OP-093 (the tree's ENDLESS MODE) was removed with Endless mode (D-487); its id stays and no column applies.
 
 Protected fields no operation should accept from outside the rules: `demo` is written only by OP-085, `demo_done` only by OP-092, `titans_unlocked` only by OP-085 (carry) and OP-087 or OP-091 (conquest). The writer search behind this is in [user-model.md](../domain/user-model.md#transitions); no other route writes them.
 
@@ -222,7 +223,7 @@ Protected fields no operation should accept from outside the rules: `demo` is wr
 |---|---|---|
 | detail (load into play) | OP-082, OP-083 | yes: one owner per OS user; no other principal exists |
 | list (the title's plates) | OP-082, OP-083, OP-084 | yes: every plate is the same owner's |
-| write | OP-085, OP-086, OP-087, OP-088, OP-090, OP-091, OP-092, OP-093, OP-094 | yes |
+| write | OP-085, OP-086, OP-087, OP-088, OP-090, OP-091, OP-092 | yes |
 | delete | OP-084 | yes |
 | background job | OP-095 | yes |
 | developer flags | OP-032, OP-033 | yes: their own folder, never the player's slots |

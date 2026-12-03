@@ -8,11 +8,11 @@ namespace Kaiju.Game
 {
     public static class RunStart
     {
-        // The run for `save`: its kaiju and upgrades, in `continentRow`'s real city (null: a plain rampage, which is
-        // Endless only), on the slot's own seed and run number. The time of day (D-145) and the weather (D-155) are
+        // The run for `save`: its kaiju and upgrades, in `continentRow`'s real city (null: a plain rampage), on the
+        // slot's own seed and run number. The time of day (D-145) and the weather (D-155) are
         // seeded picks, never the last run's, unless the options fix one (`timeSetting`, `weatherSetting`; "" = none);
         // the save remembers both, even if the rampage is quit before it ends.
-        public static RunRequest Prepare(GDict save, GDict continentRow, string timeSetting = "", string weatherSetting = "", bool endless = false, int slot = -1)
+        public static RunRequest Prepare(GDict save, GDict continentRow, string timeSetting = "", string weatherSetting = "", int slot = -1)
         {
             var request = new RunRequest();
             string saved = Gd.Str(save.Get("species", ""));
@@ -33,7 +33,6 @@ namespace Kaiju.Game
             long runs = Num.I(save.Get("runs", 0));
             request.runIndex = (int)runs;
             request.seed = Num.I(save.Get("seed", 0));
-            request.endless = endless;
             request.slot = slot;
             // RunStart.prepare.
             request.citySeconds = Num.F(save.Get("city_seconds", 0.0));

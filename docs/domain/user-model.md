@@ -39,7 +39,7 @@ Everything runs in one local process, so no split below is enforced by a server;
 | Slot plate | `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SlotInfo` from `SaveFile.Info` (Godot `scenes/main.gd::_slots`) | the title's slot list | `Taken`, `Readable`, `Continues`, specimen name, species, `Runs`, `Rubble`, a summary line | the tree, campaign, records and demo fields |
 | Tree view | `Kaiju.Sim.UpgradeTree` from `TreeText.TreeOf` (Godot `scenes/main.gd::_build_tree`) | the tree screen, the run's stats | `levels`, `species`, `bonuses` | everything else |
 | Mission outcome | `unity/Assets/Scripts/GameLogic/GlobeMissions.cs::Kaiju.Game.MissionOutcome` | the WIN / LOSE screen | a save copy, its threat and `demo_done`, the continent, the bonus kept | n/a |
-| Run request | `unity/Assets/Scripts/GameLogic/RunRequest.cs::Kaiju.Game.RunRequest` from `RunStart.Prepare` | one rampage | species, levels, bonuses, continent, tier, seed, run index, time, weather, slot, endless | the rest of the save |
+| Run request | `unity/Assets/Scripts/GameLogic/RunRequest.cs::Kaiju.Game.RunRequest` from `RunStart.Prepare` | one rampage | species, levels, bonuses, continent, tier, seed, run index, time, weather, slot | the rest of the save |
 | Installation | `settings.json` (Godot `settings.cfg`) and `first_load_done` (Unity only) | settings screens, the loading screen | settings; the build version last loaded | any slot; neither gates a save. See [data-model.md](../architecture/data-model.md) |
 
 ## Identity
@@ -96,7 +96,7 @@ Inside Active the three regions are independent. Starting over puts all three ba
 | Not in this version (blocking) | readable, but `Demo.Continues` is false: the species isn't in `data/species.json`, or isn't in tuning `demo.species` in a demo build, or `demo` is true in a full build | NEW KAIJU (start over) and DELETE only; the plate reads NOT IN THIS VERSION | `Kaiju.Sim.Demo.Continues`, `TitleMenu.LOCKED` |
 | Active: Baby / Adolescent / Adult | `UpgradeTree.Stage()` = 1 + levels of `stage`-kind nodes: 1, 2 (`evolve1` "EVOLVE: Behemoth") or 3 (`evolve2` "EVOLVE: Colossus") | the city size of each run (`size` stat); the growth stages of the `docs/DESIGN.md` Growth line and D-135 | `unity/Assets/Scripts/Sim/Game/UpgradeTree.cs::Kaiju.Sim.UpgradeTree.Stage`, `data/upgrades.json` |
 | Active: Lab card owed | `lab_card` true | the next rampage shows the specimen card first | `SaveFile.NoteEnd`, `SaveFile.TakeLabCard` |
-| Active: Demo done | `demo_done` true | ENDLESS MODE on the tree; set only in a demo build | `TreeText.DemoOver`, `GameFlow.ShowTree` |
+| Active: Demo done | `demo_done` true | the thanks screen has shown and doesn't show again; set only in a demo build | `TreeText.DemoOver`, `GameFlow.ShowTree` |
 
 Campaign progress (`conquered`, `bonuses`, `threat`, `titans_unlocked`) is also slot data. It decides which continents are open (`Campaign.States`) and which titans the creation rack shows, not what the slot itself may do, so it is listed as transitions below rather than as states.
 
@@ -120,8 +120,8 @@ All in-game routes are reached by the local player; "player" in the table means 
 | Baby | Adolescent | EVOLVE: Behemoth bought on the tree | OP-092 | player, with the biomass and the ring open (`UpgradeTree.CanBuy`) | `unity/Assets/Scripts/Game/Screens/TreeScreen.cs::TreeScreen.Bought` (`TreeText.Bank` writes `levels`, `rubble`); Godot `scenes/main.gd::_on_bought` |
 | Adolescent | Adult | EVOLVE: Colossus bought | OP-092 | as above | as above |
 | Active (old version) | Active | a save of version 1 to 5 is loaded | none (migration) | the game itself, on every `LoadGame` | `SaveFile.Migrate`: fills missing keys; below v3 `RefundCutNodes` drops cut nodes from `levels` and refunds them to `rubble`. Written back at the next `SaveGame` |
-| No card owed | Lab card owed | a run ends with reason `defeated`, `time` or `ended` (Endless included) | OP-090, reached from OP-086, OP-093, OP-094; OP-089 ends a run as `ended` | player (by playing), or the sim | `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.NoteEnd` inside `SaveFile.Bank` (`lab_card` true, `specimen` + 1); Godot `scenes/main.gd::_on_rampage_finished`, `scenes/globe_missions.gd::_city_over` |
-| Lab card owed | No card owed | the next rampage starts | OP-088, reached from OP-086, OP-093, OP-094 | player | `SaveFile.TakeLabCard` in `GameFlow.StartRampage` (written before the card shows); Godot `scenes/main.gd::_start_rampage`, `scenes/globe_missions.gd::_start_city` |
+| No card owed | Lab card owed | a run ends with reason `defeated`, `time` or `ended` | OP-090, reached from OP-086; OP-089 ends a run as `ended` | player (by playing), or the sim | `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.NoteEnd` inside `SaveFile.Bank` (`lab_card` true, `specimen` + 1); Godot `scenes/main.gd::_on_rampage_finished`, `scenes/globe_missions.gd::_city_over` |
+| Lab card owed | No card owed | the next rampage starts | OP-088, reached from OP-086 | player | `SaveFile.TakeLabCard` in `GameFlow.StartRampage` (written before the card shows); Godot `scenes/main.gd::_start_rampage`, `scenes/globe_missions.gd::_start_city` |
 | Demo running | Demo done | a tree buy leaves every node owned, in a demo build, for the first time | OP-092 | player | `TreeScreen.Bought` with `TreeText.DemoOver` (`Kaiju.Sim.Demo.Complete`); Godot `scenes/main.gd::_on_bought`. No conquest sets it (F-019) |
 | Demo done | Demo running | start over | OP-083, OP-085 | player | `SaveFile.NewSave` writes `demo_done` false |
 | Active | Active (campaign) | WIN (or a bonus) on a stand-in continent, or after a real city's run | OP-087, OP-091 | player; the player picks the outcome, no rule decides it | `unity/Assets/Scripts/GameLogic/GlobeMissions.cs::Kaiju.Game.GlobeMissions.Win` (`Kaiju.Sim.Campaign.Conquer`: `conquered`, `bonuses`, `threat`, then `titans_unlocked` by tuning `creation.titans` `unlock_conquests`); Godot `scenes/globe_missions.gd::_won` |
@@ -147,8 +147,6 @@ The readiness gate is `Kaiju.Sim.Demo.Continues(save)`: the save is non-empty, i
 - **Enforced:** on the title, by `TitleMenu.PlateOff` (CONTINUE GAME plates) and `SaveFile.LatestSlot` (what CONTINUE GAME resumes). Godot: `scenes/main.gd::_continues`.
 - **Not enforced:** `GameFlow.ContinueSlot`, `GameFlow.Continue`, `GameFlow.StartRampage` and the tree don't re-check it.
 - **On write:** there is no validation. `SaveFile.SaveGame` stamps `version` and writes whatever the dict holds. INJECT is the only gate on creating a save: the creation rack lets the player pick only a titan that is unlocked, has a species, is allowed by `Demo.Allows` and exists (`CreationRack.Titans`, `Selectable`). The tree refuses a buy it can't afford or whose ring isn't open (`UpgradeTree.CanBuy`).
-
-Endless needs `demo_done`, and only a demo build sets it (`Demo.Complete` checks `Demo.Enabled`). With `demo.enabled` false the tree never offers ENDLESS MODE and Endless can't be reached. Whether that is meant is unruled ([Open question 3](../intake-findings.md#open-questions)).
 
 ## Account lifecycle
 

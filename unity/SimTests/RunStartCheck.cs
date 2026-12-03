@@ -66,7 +66,7 @@ static class RunStartCheck
         Check(r.runIndex == 0, $"run index is {r.runIndex}, a new save has 0 runs");
         // run_start.gd prepare: city_seconds from the save (new_save: 0.0).
         Check(r.citySeconds == 0.0, $"city seconds is {r.citySeconds}");
-        Check(!r.endless && r.slot == -1, "endless or a slot set by default");
+        Check(r.slot == -1, "a slot set by default");
         Check(r.levels.Size() == 0 && r.bonuses.Size() == 0, "a new save has levels or bonuses");
         // data/looks.json times.play is ["dusk"] (D-359): TimeOfDay.pick has one time to give.
         Check(r.time == "dusk", $"time is '{r.time}', the only playable time is dusk");
@@ -117,8 +117,8 @@ static class RunStartCheck
         // "night" is in times.order but not times.play: not a setting TimeOfDay.pick takes, so the seeded pick (dusk).
         r = RunStart.Prepare(NewSave("reptilian", SEED), null, "night", "");
         Check(r.time == "dusk", $"time is '{r.time}' with the options set to a time that is not playable");
-        r = RunStart.Prepare(NewSave("reptilian", SEED), null, "", "", true, 2);
-        Check(r.endless && r.slot == 2, "endless and the slot are not carried");
+        r = RunStart.Prepare(NewSave("reptilian", SEED), null, "", "", 2);
+        Check(r.slot == 2, "the slot is not carried");
     }
 
     // The next run: the run index is the save's runs, and the weather is never the last run's (Weather.pick's pool).

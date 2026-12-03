@@ -73,17 +73,6 @@ namespace Kaiju.Sim
             long task = WorkerWait.Add(WorkerThreadPool.AddTask(job, true));
             _jobs[n] = Gd.Arr(task, @out);
         }
-        // Building n changed under its cells (Endless regrows it): waits out and drops what was made.
-
-        public void Forget(long n)
-        {
-            if (_jobs.Has(n))
-            {
-                _Take(n);
-            }
-            grids.Erase(n);
-            ready.Erase(n);
-        }
 
         public BuildingCells _Take(long n)
         {

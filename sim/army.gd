@@ -145,8 +145,6 @@ func _step_squads(dt: float) -> bool:
 ## bearing (D-039: in a city grown past spawn_radius, round the kaiju). False when that way in
 ## is jammed too: it tries again next step.
 func _spawn() -> bool:
-	if Endless.tanks_full(sim):
-		return false
 	var at := Vector2(INF, INF)
 	if _column_left > 0:
 		at = convoy.enter(_next_id, _column, _column_entry)

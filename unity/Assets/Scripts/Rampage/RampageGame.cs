@@ -239,7 +239,7 @@ public sealed partial class RampageGame : MonoBehaviour
         if (request == null)
             Debug.Log($"rampage: stage {loadStage} seed {loadSeed}, body {croc.Stage}, body scale {sim.BodyScale():F2}, kaiju at {sim.kaijuPos.x:F1},{sim.kaijuPos.y:F1}");
         else
-            Debug.Log(FormattableString.Invariant($"rampage: request species={speciesId} tier={request.tier} seed={request.seed} run={request.runIndex} continent={(request.continent != "" ? request.continent : "none")} time={S.Content._timeId} weather={S.Content.WeatherId()} endless={request.endless} full_intro={request.fullIntro} city_seconds={request.citySeconds:F1} buildings={sim.buildings.Size()} run_seconds={sim.timeLeft:F1} body={croc.Stage} body_scale={sim.BodyScale():F2}"));
+            Debug.Log(FormattableString.Invariant($"rampage: request species={speciesId} tier={request.tier} seed={request.seed} run={request.runIndex} continent={(request.continent != "" ? request.continent : "none")} time={S.Content._timeId} weather={S.Content.WeatherId()} full_intro={request.fullIntro} city_seconds={request.citySeconds:F1} buildings={sim.buildings.Size()} run_seconds={sim.timeLeft:F1} body={croc.Stage} body_scale={sim.BodyScale():F2}"));
         // Only the croc is drawn so far: another species plays its own sim under the croc's body.
         if (speciesId != SPECIES) Debug.LogWarning($"rampage: species {speciesId} has no Unity body yet; the croc is drawn");
         MakeLatches();

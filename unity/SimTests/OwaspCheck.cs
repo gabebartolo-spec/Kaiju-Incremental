@@ -21,7 +21,6 @@ static class OwaspCheck
     // A large field value: a megabyte of text in one string.
     const int BigText = 1 << 20;
     // A rampage result far bigger than a real one.
-    const long HugeRubble = 1000000000;
 
     public static int Run(string repoRoot)
     {
@@ -39,7 +38,6 @@ static class OwaspCheck
             A05ReportLines();
             A06TreeBuy();
             A06Campaign();
-            A06Endless();
             A06LabCard();
             A09ReportPersonalData();
             A10FailedWrite();
@@ -230,26 +228,6 @@ static class OwaspCheck
             if (!Campaign._CapitalOpens(conquered) && threat > Campaign.THREAT_CAP) held = false;
         }
         Intake.Check(held, "A06 INV-9 limit: Threat stays at or under the cap until the capital opens, wins repeated");
-    }
-
-    // A06 INV-11, skip a step: an Endless run, however big, adds nothing to the bank, runs, bests or totals.
-    static void A06Endless()
-    {
-        GDict save = SaveFactory.Make(Species, CitySeed, Specimen, Runs, Rubble);
-        save["best"] = new GDict { { "rubble", 10.0 } };
-        string before = Json.Stringify(new GDict
-        {
-            { "rubble", save["rubble"] }, { "runs", save["runs"] }, { "best", save["best"] }, { "totals", save["totals"] },
-            { "city_seconds", save["city_seconds"] },
-        });
-        var result = new GDict { { "reason", "time" }, { "rubble", HugeRubble }, { "destruction", 1.0 }, { "city_seconds", 999.0 } };
-        SaveFile.Bank(save, result, true);
-        string after = Json.Stringify(new GDict
-        {
-            { "rubble", save["rubble"] }, { "runs", save["runs"] }, { "best", save["best"] }, { "totals", save["totals"] },
-            { "city_seconds", save["city_seconds"] },
-        });
-        Intake.Check(before == after, "A06 INV-11: an Endless result changes no normal-mode number");
     }
 
     // A06 INV-13, replay: the lab card is owed once per death, however often it is asked for.

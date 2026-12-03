@@ -5,7 +5,7 @@ extends StreamStandIns
 ## city.stand_in_fade_s with a complementary dither (building share p, box 1 - p), both ways:
 ## the mesh dithers in as it arrives (box out), and dithers out as the kaiju walks away (box
 ## in), so the two window patterns cross instead of flipping. Only the stream swap: a building
-## the rampage touches, or one that regrows, swaps at once (D-326). Presentation only; the
+## the rampage touches swaps at once (D-326). Presentation only; the
 ## clock is the frame delta, never a wall clock.
 
 var _seconds: float
@@ -31,12 +31,11 @@ func dissolve(n: int, view: BuildingView, soft: bool) -> void:
 	_cross(n, 0.0)
 
 
-## Building n's mesh is dropped: it dithers out over its box when `soft` (the kaiju walked
-## away), else it goes now (the building regrew).
-func leave(n: int, view: BuildingView, soft: bool) -> void:
+## Building n's mesh is dropped (the kaiju walked away): it dithers out over its box.
+func leave(n: int, view: BuildingView) -> void:
 	var seen := _seconds - Num.f(_age.get(n, 0.0)) if _age.has(n) else 0.0
 	_end(n)
-	if not soft or _seconds <= 0.0 or _buildings[n].is_span():
+	if _seconds <= 0.0 or _buildings[n].is_span():
 		_drop(view)
 		show(n)
 		return

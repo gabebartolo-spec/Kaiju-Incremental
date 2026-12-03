@@ -24,7 +24,6 @@ sources:
   - sim/campaign.gd
   - sim/death_overload.gd
   - sim/emergence.gd
-  - sim/endless.gd
   - sim/explosives.gd
   - sim/fire_spread.gd
   - sim/rail.gd
@@ -109,7 +108,6 @@ Kaiju Incremental is a single-player, offline incremental game: the player grows
 | Tree map and buying | Evolution tree | `unity/Assets/Scripts/Game/Screens/TreeScreen.cs` |
 | Node panel | Evolution tree | `unity/Assets/Scripts/GameLogic/TreeText.cs` |
 | Evolution reveal | Evolution tree | `unity/Assets/Scripts/Game/Screens/TreeReveal.cs` |
-| Endless mode | Evolution tree | `unity/Assets/Scripts/Sim/Game/Endless.cs` |
 | Demo end | Evolution tree | `unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs` |
 | Settings screen | Settings and accessibility | `unity/Assets/Scripts/Game/Screens/SettingsScreen.cs` |
 | Display | Settings and accessibility | `unity/Assets/Scripts/GameLogic/OptionsRows.cs` |
@@ -161,7 +159,7 @@ Picking a genome and pressing INJECT SPECIAL K plays the injection, takeover and
 Implemented in `unity/Assets/Scripts/Game/Screens/CreationScreen.cs::CreationScreen` (+ `unity/Assets/Scripts/GameLogic/CreationSteps.cs`, `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnSpeciesChosen`, `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.NewSave`); Godot `scenes/kaiju_creation.gd`, `scenes/main.gd::_on_species_chosen`.
 
 ### Lab card after a death
-After a rampage that ended in a death (tuning `death.reasons`: defeated, time, ended), the next launch first shows a card naming the specimen lost and the one released, for 2 s with no input (OP-088, D-260). Each death moves the specimen number up by one, Endless runs included.
+After a rampage that ended in a death (tuning `death.reasons`: defeated, time, ended), the next launch first shows a card naming the specimen lost and the one released, for 2 s with no input (OP-088, D-260). Each death moves the specimen number up by one.
 Implemented in `unity/Assets/Scripts/Game/Screens/CreationLabCard.cs::LabCard` (+ `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.NoteEnd`, `SaveFile.TakeLabCard`, `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.StartRampage`); Godot `scenes/specimen_card.gd`.
 
 ## Globe campaign
@@ -343,7 +341,7 @@ Implemented in `unity/Assets/Scripts/Sim/Game/FinalStrike.cs::Kaiju.Sim.FinalStr
 ## HUD
 
 ### Clock and biomass
-The run clock on top (seconds left; in Endless, the minutes and seconds survived) and the biomass earned bottom right.
+The run clock on top (seconds left) and the biomass earned bottom right.
 Implemented in `unity/Assets/Scripts/Game/Hud/Hud.cs::Hud` (+ `unity/Assets/Scripts/GameLogic/HudText.cs::Kaiju.Game.HudText`); Godot `scenes/rampage_hud.gd`.
 
 ### Threat bar
@@ -381,7 +379,7 @@ Pause (Esc, Start) stops the sim and shows RESUME, SETTINGS, PHOTO MODE, the bug
 Implemented in `unity/Assets/Scripts/Game/Screens/PauseMenu.cs::PauseMenu.Show` (+ `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnPause`, `GameFlow.Resume`); Godot `scenes/pause_menu.gd`.
 
 ### END RAMPAGE
-END RAMPAGE asks "ARE YOU SURE?" with KEEP PLAYING and YES, END IT (D-155). YES ends the sim with reason `ended` (OP-089), which plays the death first. The card always says "you keep your biomass", which is false in Endless (F-020).
+END RAMPAGE asks "ARE YOU SURE?" with KEEP PLAYING and YES, END IT (D-155). YES ends the sim with reason `ended` (OP-089), which plays the death first. The card says "you keep your biomass", which every rampage does (F-020, fixed by D-487).
 Implemented in `unity/Assets/Scripts/Game/Screens/PauseMenu.cs::PauseMenu.Confirm` (+ `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnPause`, tuning `pause`); Godot `scenes/end_confirm.gd`.
 
 ### Photo mode
@@ -399,11 +397,11 @@ When the run is over, the reason slams onto the screen while the city keeps fall
 Implemented in `unity/Assets/Scripts/Game/Screens/EndBeat.cs::EndBeat` (+ `unity/Assets/Scripts/Game/Screens/EndBeatRun.cs::EndBeatRun`, `unity/Assets/Scripts/GameLogic/ResultsRows.cs::Kaiju.Game.ResultsRows.Headline`).
 
 ### Results screen
-The rampage report over the wrecked city: the headline, a verdict against the best before it, rows that count up in turn with NEW RECORD stamps, and the news crawl. The way on reads BACK after a real city or in Endless, and EVOLVE for a rampage with no continent, which the player's flow never starts (`RunStart.Prepare`: a plain rampage is Endless only).
+The rampage report over the wrecked city: the headline, a verdict against the best before it, rows that count up in turn with NEW RECORD stamps, and the news crawl. The way on reads BACK after a real city, and EVOLVE for a rampage with no continent, which no button in the player's flow starts (D-487).
 Implemented in `unity/Assets/Scripts/Game/Screens/ResultsScreen.cs::ResultsScreen` (+ `unity/Assets/Scripts/Game/Screens/ResultsCount.cs::ResultsCount`, `unity/Assets/Scripts/GameLogic/ResultsRows.cs::Kaiju.Game.ResultsRows`, `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished`); Godot `scenes/results_screen.gd`.
 
 ### Banking a rampage
-On every ending (death, city fallen, END RAMPAGE or closing the game mid-run, D-486) a normal-mode run adds its biomass, one run, its city seconds and the demo totals, and merges the best record (D-259, "Keep it all" on defeat). An Endless run banks nothing but the lab card and specimen.
+On every ending (death, city fallen, END RAMPAGE or closing the game mid-run, D-486) a normal-mode run adds its biomass, one run, its city seconds and the demo totals, and merges the best record (D-259, "Keep it all" on defeat).
 Implemented in `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Bank`; Godot `scenes/main.gd::_on_rampage_finished`.
 
 ## Evolution tree
@@ -420,12 +418,8 @@ Implemented in `unity/Assets/Scripts/GameLogic/TreeText.cs::Kaiju.Game.TreeText.
 Buying an evolution shows "EVOLVING...", then the new stage's name and how tall the body now stands. The 3D body, its roar and the flash are not ported yet (D-476).
 Implemented in `unity/Assets/Scripts/Game/Screens/TreeReveal.cs::TreeReveal`; Godot `scenes/evolution_reveal.gd`, `scenes/main.gd::_reveal`.
 
-### Endless mode
-Unlocked when the demo is done (`demo_done`), from the tree's ENDLESS button (OP-093) or the demo end's TRY ENDLESS MODE (OP-094). The city regrows slowly and the military escalates without end; no clock or city fall ends the run, only defeat or END RAMPAGE (D-156). It uses its own tuning rows, never read by normal mode, and banks nothing.
-Implemented in `unity/Assets/Scripts/Sim/Game/Endless.cs::Kaiju.Sim.Endless` (+ `Endless.OverReason`, `Endless.Regrow`, `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree`); Godot `sim/endless.gd`.
-
 ### Demo end
-A buy that leaves every tree node owned (Colossus included) shows the thanks card: the demo lines, the rampage totals, and LEAVE FEEDBACK (opens the itch page in the browser), TRY ENDLESS MODE and KEEP PLAYING (OP-094). `docs/DESIGN.md` names a different trigger (F-019).
+A buy that leaves every tree node owned (Colossus included) shows the thanks card: the demo lines, the rampage totals, and LEAVE FEEDBACK (opens the itch page in the browser) and KEEP PLAYING (OP-094). `docs/DESIGN.md` names a different trigger (F-019).
 Implemented in `unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen` (+ `unity/Assets/Scripts/GameLogic/TreeText.cs::Kaiju.Game.TreeText.DemoOver`, `unity/Assets/Scripts/GameLogic/DemoCard.cs::Kaiju.Game.DemoCard`); Godot `scenes/demo_end.gd`, `scenes/main.gd::_show_demo_end`.
 
 ## Settings and accessibility
@@ -522,8 +516,6 @@ State field(s): `GameFlow.Now`; states: Title, Creation, Globe, Rampage, Results
 | Tree | Globe | RAMPAGE | none | player | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree` |
 | Tree | Title | Back to the title | none | player | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree` |
 | Tree | DemoEnd | A buy that leaves every node owned | OP-092 | player, in a demo save | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree`; Godot `scenes/main.gd::_show_demo_end` |
-| Tree | Rampage | ENDLESS | OP-093 | player, with `demo_done` | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree`, `GameFlow.StartRampage` |
-| DemoEnd | Rampage | TRY ENDLESS MODE | OP-094 | player | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.Enter`, `GameFlow.StartRampage` |
 | DemoEnd | Tree | KEEP PLAYING | OP-094 | player | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.Enter` |
 | Results | Tree | Results entered with no rampage behind it | none | the flow | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.Enter` (default case) |
 
@@ -536,15 +528,15 @@ State field(s): `RampageSim.over`, `RampageSim.endReason`, `Emergence.active`, `
 |------|----|---------|--------|--------------|-----------|
 | (load) | rising | The croc's stage is built | OP-026 | the rampage host | `unity/Assets/Scripts/Rampage/RampageLoad.cs::RampageGame.CrocStage` calls `unity/Assets/Scripts/Sim/Game/Emergence.cs::Kaiju.Sim.Emergence.Start`; Godot `sim/emergence.gd::start` |
 | rising | playing | The kaiju lands on the beach | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/Emergence.cs::Kaiju.Sim.Emergence._Land`; Godot `sim/emergence.gd::_land` |
-| playing | over (`city_fallen`) | Every chunk destroyed, normal mode | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/Endless.cs::Kaiju.Sim.Endless.OverReason`, `unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.End` (not a death reason, so at once) |
-| playing | dying: STRIKE | The clock runs out, normal mode | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/DeathOverload.cs::Kaiju.Sim.DeathOverload.Begin`; Godot `sim/death_overload.gd::begin` |
+| playing | over (`city_fallen`) | Every chunk destroyed | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim._OverReason`, `RampageSim.End` (not a death reason, so at once) |
+| playing | dying: STRIKE | The clock runs out | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/DeathOverload.cs::Kaiju.Sim.DeathOverload.Begin`; Godot `sim/death_overload.gd::begin` |
 | playing | dying: STAGGER | Health reaches 0, or END RAMPAGE | OP-027, OP-089 | the sim step; player via the pause menu | `unity/Assets/Scripts/Sim/Game/DeathOverload.cs::Kaiju.Sim.DeathOverload._Stagger` from `Begin`; Godot `sim/death_overload.gd::_stagger` |
 | STRIKE | STAGGER | The airstrike's run is done | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/DeathOverload.cs::Kaiju.Sim.DeathOverload.Step` |
 | STAGGER | STONE | `death.stagger_s` passed | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/DeathOverload.cs::Kaiju.Sim.DeathOverload.Step`; Godot `sim/death_overload.gd::step` |
 | STONE | SHATTER | `death.stone_s` more passed | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/DeathOverload.cs::Kaiju.Sim.DeathOverload._Shatter`; Godot `sim/death_overload.gd::_shatter` |
 | SHATTER | over (`defeated`, `time`, `ended`) | The shards have landed | OP-028 | the sim step | `unity/Assets/Scripts/Sim/Game/DeathOverload.cs::Kaiju.Sim.DeathOverload._StepShatter` calls `RampageSim.End(reason, true)`; Godot `sim/death_overload.gd::_step_shatter` |
 
-The clock (`RampageSim.timeLeft`) is set by `RampageSim` alone in play; two developer harnesses also write it (Gotcha 1). In Endless, `Endless.OverReason` returns only `defeated`.
+The clock (`RampageSim.timeLeft`) is set by `RampageSim` alone in play; two developer harnesses also write it (Gotcha 1).
 
 ### Continent
 State field(s): the save's `conquered` list (with `threat`, `bonuses`, `titans_unlocked`); states, derived by `Campaign.States`: LOCKED, AVAILABLE, CONQUERED (terminal for that save).
@@ -578,7 +570,7 @@ State field(s): `Explosives.Site.state`; states: IDLE, ARMED, BLOWN (terminal).
 | ARMED | BLOWN | The fuse runs out | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/Explosives.cs::Kaiju.Sim.Explosives._Blow`; Godot `sim/explosives.gd::_blow` |
 
 ### Fire
-State field(s): `FireSpread.state[i]` per building; states: INTACT, HEATING, GLOWING, BURNING, BURNT (terminal until Endless regrows it).
+State field(s): `FireSpread.state[i]` per building; states: INTACT, HEATING, GLOWING, BURNING, BURNT (terminal).
 
 | From | To | Trigger | Routes | Who may call | Mechanism |
 |------|----|---------|--------|--------------|-----------|
@@ -587,7 +579,6 @@ State field(s): `FireSpread.state[i]` per building; states: INTACT, HEATING, GLO
 | HEATING | INTACT | It cools off | OP-027 | the sim step | `FireSpread._Heating` calls `FireSpread._Drop`; Godot `sim/fire_spread.gd::_drop` |
 | GLOWING | BURNING | It catches | OP-027 | the sim step | `unity/Assets/Scripts/Sim/Game/FireSpread.cs::Kaiju.Sim.FireSpread._Burn`; Godot `sim/fire_spread.gd::_burn` |
 | BURNING | BURNT | Burnt out or crumbled | OP-027 | the sim step | `FireSpread.Step` and `FireSpread._Crumble` call `FireSpread._Drop`; Godot `sim/fire_spread.gd::_crumble` |
-| any | INTACT | Endless regrows the building | OP-093, OP-094 | the sim step, Endless only | `unity/Assets/Scripts/Sim/Game/FireSpread.cs::Kaiju.Sim.FireSpread.ResetBuilding` from `unity/Assets/Scripts/Sim/Game/Endless.cs::Kaiju.Sim.Endless.Regrow`; Godot `sim/fire_spread.gd::reset_building` |
 
 ### Train
 State field(s): `Rail.Train.state`; states: run, dwell, stopped, wreck (terminal).
@@ -617,20 +608,20 @@ State field(s): `VipHeli.state`; states: waiting, flying, none (terminal), escap
 | INV-8 | A normal-mode rampage banks what it earned however it ends | D-259 ("on defeat 'Keep it all'"); `unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.End` comment ("earnings are kept"); `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Bank` | OP-089, OP-090 | none |
 | INV-9 | Threat stays at or under 99 until the conquest that opens the capital sets 100 | D-422; `unity/Assets/Scripts/Sim/Game/Campaign.cs::Kaiju.Sim.Campaign.THREAT_CAP` comment | OP-087, OP-091 | none |
 | INV-10 | A continent is conquered once; conquering it again changes nothing | `unity/Assets/Scripts/Sim/Game/Campaign.cs::Kaiju.Sim.Campaign.Conquer` comment | OP-087, OP-091 | none |
-| INV-11 | Endless never changes normal-mode numbers and banks nothing but the lab card and specimen | tuning `demo` note ("never read by normal mode"); `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Bank` comment ("Endless banks nothing"); `scenes/main.gd` | OP-090, OP-093, OP-094 | F-020 (the confirm's text only) |
-| INV-12 | A slot's seed and run number reproduce its city; the time of day and weather never repeat the last run's unless the player fixed one | D-263, D-145, D-155; `unity/Assets/Scripts/GameLogic/RunStart.cs::Kaiju.Game.RunStart.Prepare` comment | OP-086, OP-093 | none |
+| INV-11 | Removed (D-487): Endless mode is deleted; the id stays | D-487 | none | none |
+| INV-12 | A slot's seed and run number reproduce its city; the time of day and weather never repeat the last run's unless the player fixed one | D-263, D-145, D-155; `unity/Assets/Scripts/GameLogic/RunStart.cs::Kaiju.Game.RunStart.Prepare` comment | OP-086 | none |
 | INV-13 | The lab card shows once per death | D-260; `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.TakeLabCard` comment ("True (once)") | OP-088 | none |
 
-These describe the code's current behaviour. Each was checked against every writer in the state machines above; no path breaks one. F-020 is a text that contradicts INV-11's behaviour, not a break of it.
+These describe the code's current behaviour. Each was checked against every writer in the state machines above; no path breaks one.
 
 ## Gotchas for implementers
 
 1. **Two harness writes to the run clock.** In play only `RampageSim` sets `timeLeft`. `-rampage-timeup <n>` (OP-052) sets it to 0 in `RampageGame.Update`, and `-rampage-heli-deaths` (OP-059) sets it in `HeliDeathsCapture`. Both are developer capture runs; neither is reachable from the title.
-2. **END RAMPAGE is a death.** Tuning `death.reasons` includes `ended`, so YES, END IT plays the stagger, stone and shatter, and the next launch shows the lab card. The pause card's "you keep your biomass" is wrong in Endless (F-020).
+2. **END RAMPAGE is a death.** Tuning `death.reasons` includes `ended`, so YES, END IT plays the stagger, stone and shatter, and the next launch shows the lab card.
 3. **The stand-in win rule is a button.** On every continent but the three real cities, WIN or LOSE is the player's choice (`GlobeMissions` header: "Godot's unruled stand-in"). After a real city, the same WIN / LOSE screen follows the results whatever happened in the run.
 4. **Unbuilt full-game scope.** `docs/DESIGN.md` designs the Komodo dragon, the serpent, skins (D-221, D-224, D-226), hatchlings (D-358) and the GODBREAKER boss in Aurelia (D-422). None is built: the Komodo and serpent rows in tuning `creation.titans` have no species, so `CreationRack.Shown` hides them even once unlocked; no skin, hatchling or boss code exists, and Aurelia offers only a stand-in WIN.
 5. **Port gaps with a recorded intent.** The evolution reveal has no 3D body or roar (D-476); Godot's far blur is not ported (D-360); Taskforce units draw as placeholder boxes (D-143); the street lamps' lights and the far street people's slower step (StreetLod) are not ported yet (`StreetDecor`, `StreetPeople` headers). The Godot game remains the reference for each.
-6. **The demo ends on the tree.** The thanks screen and Endless come from owning every node, not from a conquest (F-019; [user-model.md](user-model.md)).
+6. **The demo ends on the tree.** The thanks screen comes from owning every node, not from a conquest (F-019; [user-model.md](user-model.md)).
 7. **Threat noise is missing.** D-422's in-mission noise is not built, so Threat moves only on a conquest. The HUD's threat bar shows the city's own level (`RunNews`, D-437), not the campaign's Threat.
 8. **The sim decides; views follow.** Street people, traffic, police, boats, wildlife and the stadium match are presentation (`Rampage/`), seeded off the run; they never change what the sim counts, except that `RampageGame.ResultNow` adds the civilians killed and fled to the results.
 
@@ -638,7 +629,7 @@ These describe the code's current behaviour. Each was checked against every writ
 
 2026-12-03, against `c361f487` on `intake/2026-12-03`.
 
-- **Features:** every summary row maps to one subsection and back (84 features in 14 areas). Each cited class and method was found with `git grep` in its file; behaviour was read from the method and its header comment (each Unity file's header names its Godot source). Data facts (`creation.titans`, `save.slots`, `death.reasons`, `pause`, `demo`, `taskforce`, `display.graphics`, `data/continents.json`, `data/upgrades.json` node counts) were read with Python.
+- **Features:** every summary row maps to one subsection and back (83 features in 14 areas; Endless mode removed by D-487). Each cited class and method was found with `git grep` in its file; behaviour was read from the method and its header comment (each Unity file's header names its Godot source). Data facts (`creation.titans`, `save.slots`, `death.reasons`, `pause`, `demo`, `taskforce`, `display.graphics`, `data/continents.json`, `data/upgrades.json` node counts) were read with Python.
 - **Writer search:** for each state field, `git grep -n "<field> = "` under `unity/Assets/Scripts` (`Now`, `over`, `endReason`, `timeLeft`, `phase`, `active`, `state` in `Explosives.cs`, `FireSpread.cs`, `Rail.cs`, `VipHeli.cs`), plus `\["conquered"\]`, `\["threat"\]`, `\["bonuses"\]`, `\["levels"\]`, `titans_unlocked`, `.Buy(`, `.Derail(`, `Down(` and `.End(`. Every hit was read in its method and maps to a row or a Gotcha (the two `timeLeft` harness writes, `DerailFirst`). The Godot mirrors were matched by name in `sim/*.gd` and `scenes/main.gd`.
 - **Routes:** every OP id cited exists in [api-reference.md](../architecture/api-reference.md). Tree RAMPAGE, Tree back to the title and Creation's back have no OP row and are marked none.
 - **Invariants:** the evidence for INV-7 to INV-13 was read (comments, tuning notes, D-259, D-260, D-263, D-145, D-155, D-422 in `docs/DECISIONS.md` and `docs/archive/`). No breaking path was found.

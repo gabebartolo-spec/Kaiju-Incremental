@@ -158,9 +158,8 @@ var ability_ready_in := 0.0
 var breath_ready_in := 0.0
 var over := false
 var end_reason := ""
-## Seconds the rampage has run, and the demo's Endless mode (Endless), null in a normal run.
+## Seconds the rampage has run.
 var elapsed := 0.0
-var endless: Endless
 var arena_half: float
 var next_fall_id := 0
 var collapse: Collapse
@@ -267,9 +266,9 @@ func reach_top() -> float:
 	return stand_y + reach_height()
 
 
-## Chunks' worth of army alert: the city's starting level (D-437), the city fallen, and Endless.
+## Chunks' worth of army alert: the city's starting level (D-437) and the city fallen.
 func escalation() -> int:
-	return alert_chunks + chunks_destroyed + Endless.escalation(self)
+	return alert_chunks + chunks_destroyed
 
 
 func destruction() -> float:
@@ -311,12 +310,20 @@ func step(dt: float, move: Vector2, signature_pressed: bool, buttons: int = 0) -
 	_step_ground(dt)
 	_step_sky(dt)
 	rail.step(dt)
-	Endless.step(self, dt)
 	news.step(_events)
-	var why := Endless.over_reason(self)
+	var why := _over_reason()
 	if why != "":
 		end(why)
 	return _events
+
+
+## Why the rampage ends now, or "": the city fallen, the kaiju defeated, or the clock run out.
+func _over_reason() -> String:
+	if chunks_destroyed >= chunks_total:
+		return "city_fallen"
+	if hp <= 0.0:
+		return "defeated"
+	return "time" if time_left <= 0.0 else ""
 
 
 ## Lets go of the rings between the sim and its parts (SimTeardown, D-179) so a dropped sim is

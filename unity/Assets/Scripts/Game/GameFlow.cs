@@ -179,7 +179,7 @@ public sealed partial class GameFlow : MonoBehaviour
             case State.Rampage: StartScene(); break;
             case State.Tree: ShowTree(); break;
             case State.DemoEnd:
-                Shown(state, DemoEndScreen.Show(FlowStills.DemoSave(Save), () => StartRampage(null, true), () => Enter(State.Tree)));
+                Shown(state, DemoEndScreen.Show(FlowStills.DemoSave(Save), () => Enter(State.Tree)));
                 break;
             default:
                 // Results are only shown over the rampage that just ended.
@@ -260,7 +260,7 @@ public sealed partial class GameFlow : MonoBehaviour
     {
         // A stand-in mission ended on the globe (globe_missions.gd returned -> main.gd _on_mission_returned): its
         // save is kept, then the tree.
-        Shown(State.Globe, Globe.Show(Save, def => StartRampage(def, false), done =>
+        Shown(State.Globe, Globe.Show(Save, def => StartRampage(def), done =>
         {
             Save = done.save;
             SaveFile.SaveGame(Save);
@@ -268,8 +268,8 @@ public sealed partial class GameFlow : MonoBehaviour
         }, smoke));
     }
 
-    // main.gd _start_rampage and globe_missions.gd _start_city: `continent` null is the plain rampage (Endless only).
-    void StartRampage(S.GDict continent, bool endless)
+    // main.gd _start_rampage and globe_missions.gd _start_city: `continent` null is the plain rampage.
+    void StartRampage(S.GDict continent)
     {
         if (SaveFile.TakeLabCard(Save))  // it died last time: the lab card, then the new specimen
         {
@@ -278,10 +278,10 @@ public sealed partial class GameFlow : MonoBehaviour
             if (smoke) smokeLabCard = S.Num.I(Save.Get("specimen", 1L));
             if (screen != null) Destroy(screen.gameObject);
             // The card is owed once, so the second call goes straight on to the rampage.
-            screen = LabCard.Show(Save, () => StartRampage(continent, endless));
+            screen = LabCard.Show(Save, () => StartRampage(continent));
             return;
         }
-        Pending = RunStart.Prepare(Save, continent, Opt.TimeOfDay, Opt.Weather, endless, SaveFile.Slot);
+        Pending = RunStart.Prepare(Save, continent, Opt.TimeOfDay, Opt.Weather, SaveFile.Slot);
         SaveFile.SaveGame(Save);
         RunStart.Intro(Save, Pending);  // saved with the run's result
         if (smoke) Pending.fullIntro = false;  // the short cut, as the -rampage-auto runs the time-up path is proven on
@@ -303,7 +303,7 @@ public sealed partial class GameFlow : MonoBehaviour
         RampageGame.Request = Pending;
         RampageGame.HostAuto = smoke;
         RampageGame.HostTimeUp = smoke ? SMOKE_TIMEUP : 0;
-        Debug.Log($"flow: rampage starting, run {Pending.runIndex}, continent {(Pending.continent != "" ? Pending.continent : "none")}, tier {Pending.tier}, endless {Pending.endless}, biomass {Biomass()}");
+        Debug.Log($"flow: rampage starting, run {Pending.runIndex}, continent {(Pending.continent != "" ? Pending.continent : "none")}, tier {Pending.tier}, biomass {Biomass()}");
         game = new GameObject("rampage").AddComponent<RampageGame>();
         banked = false;
         RampageGame.Request = null;
@@ -319,13 +319,12 @@ public sealed partial class GameFlow : MonoBehaviour
         if (pause != null) Destroy(pause.gameObject);
         pause = null;
         banked = true;
-        bool endless = Pending != null && Pending.endless;
-        S.GDict previous = SaveFile.Bank(Save, result, endless);
+        S.GDict previous = SaveFile.Bank(Save, result);
         SaveFile.SaveGame(Save);
         Mark(State.Results);
         MissionOutcome owed = GlobeMissions.AfterRun(Save, Pending, result);
         // globe_missions.gd _city_over shows "BACK  >" for a city, main.gd "EVOLVE  >" for a plain rampage.
-        string label = endless || owed.pending ? "BACK  >" : "EVOLVE  >";
+        string label = owed.pending ? "BACK  >" : "EVOLVE  >";
         screen = ResultsScreen.Show(result, previous, label, () =>
         {
             if (!owed.pending) { Go(State.Tree); return; }
@@ -383,10 +382,9 @@ public sealed partial class GameFlow : MonoBehaviour
     void ShowTree()
     {
         Pending = null;
-        Action endless = Save.Get("demo_done", false) == true ? () => StartRampage(null, true) : (Action)null;
         // The tree's RAMPAGE goes back to the globe: the globe is the loop (D-463).
         // The tree saves each buy itself; a buy that leaves every node owned ends the demo.
-        Shown(State.Tree, TreeScreen.Show(Save, () => Enter(State.Globe), endless, () => Enter(State.Title), () => Enter(State.DemoEnd)));
+        Shown(State.Tree, TreeScreen.Show(Save, () => Enter(State.Globe), () => Enter(State.Title), () => Enter(State.DemoEnd)));
     }
 
     void Update()
@@ -559,7 +557,7 @@ public sealed partial class GameFlow : MonoBehaviour
         }
     }
 
-    // The thanks card: focus on TRY ENDLESS MODE, LEAVE FEEDBACK opens the data's link (opener swapped, so no browser
+    // The thanks card: LEAVE FEEDBACK opens the data's link (opener swapped, so no browser
     // opens), then KEEP PLAYING back to the tree.
     void SmokeDemoEnd()
     {
@@ -568,7 +566,6 @@ public sealed partial class GameFlow : MonoBehaviour
             case 0:
             {
                 Step();
-                Expect(UiFocus.Current != null && UiFocus.Current.name == DemoCard.ENDLESS, "the demo end did not open on Try Endless mode");
                 string opened = null;
                 Action<string> opener = DemoEndScreen.Opener;
                 DemoEndScreen.Opener = url => opened = url;

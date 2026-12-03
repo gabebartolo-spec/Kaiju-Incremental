@@ -28,7 +28,7 @@ public sealed partial class GameFlow
         if (banked || game == null || !game.Loaded || Pending == null) return;
         banked = true;
         S.GDict result = game.Result ?? game.ResultNow();
-        SaveFile.Bank(Save, result, Pending.endless);
+        SaveFile.Bank(Save, result);
         SaveFile.SaveGame(Save);
         Debug.Log($"flow: quit mid-rampage banked {S.Num.I(result.Get("rubble", 0L))} biomass, biomass {Biomass()}, runs {Runs()}");
     }

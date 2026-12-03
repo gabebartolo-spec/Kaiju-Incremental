@@ -217,9 +217,8 @@ namespace Kaiju.Sim
         public double breathReadyIn = 0.0;
         public bool over = false;
         public string endReason = "";
-        // Seconds the rampage has run, and the demo's Endless mode (Endless), null in a normal run.
+        // Seconds the rampage has run.
         public double elapsed = 0.0;
-        public Endless endless;
         public double arenaHalf;
         public long nextFallId = 0;
         public Collapse collapse;
@@ -354,11 +353,11 @@ namespace Kaiju.Sim
         {
             return standY + ReachHeight();
         }
-        // Chunks' worth of army alert: the city's starting level (D-437), the city fallen, and Endless.
+        // Chunks' worth of army alert: the city's starting level (D-437) and the city fallen.
 
         public long Escalation()
         {
-            return alertChunks + chunksDestroyed + Endless.Escalation(this);
+            return alertChunks + chunksDestroyed;
         }
 
         public double Destruction()
@@ -411,14 +410,27 @@ namespace Kaiju.Sim
             _StepGround(dt);
             _StepSky(dt);
             rail.Step(dt);
-            Endless.Step(this, dt);
             news.Step(_events);
-            var why = Endless.OverReason(this);
+            var why = _OverReason();
             if (why != "")
             {
                 End(why);
             }
             return _events;
+        }
+        // Why the rampage ends now, or "": the city fallen, the kaiju defeated, or the clock run out.
+
+        public string _OverReason()
+        {
+            if (chunksDestroyed >= chunksTotal)
+            {
+                return "city_fallen";
+            }
+            if (hp <= 0.0)
+            {
+                return "defeated";
+            }
+            return (timeLeft <= 0.0 ? "time" : "");
         }
         // Lets go of the rings between the sim and its parts (SimTeardown, D-179) so a dropped sim is
         // freed: Godot never frees objects that count each other (a rampage kept 240 MB, tools/pacing.gd).

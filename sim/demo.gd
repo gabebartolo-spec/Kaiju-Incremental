@@ -2,7 +2,7 @@ class_name Demo
 extends RefCounted
 ## The demo slice (D-050, D-145). data/tuning.json "demo" limits play to its species. Buying the
 ## final upgrade (every node of the tree owned) shows the thanks screen (rampage totals, a feedback
-## link) and unlocks Endless mode (Endless, D-156); normal mode stays replayable. With
+## link, D-487); normal mode stays replayable. With
 ## "enabled": false (or no section) the full game plays. Pure: reads Content.
 
 

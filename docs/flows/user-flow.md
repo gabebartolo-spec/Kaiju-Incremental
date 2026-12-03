@@ -55,10 +55,8 @@ flowchart TD
   Results -->|"Go: scene reload"| Tree
   Tree -->|"RAMPAGE"| Globe
   Tree -->|"MENU"| Title
-  Tree -->|"ENDLESS MODE: Go"| Rampage
   Tree -->|"buy leaves every node owned"| DemoEnd["DemoEnd"]
   DemoEnd -->|"KEEP PLAYING"| Tree
-  DemoEnd -->|"TRY ENDLESS MODE: Go"| Rampage
   Rampage -->|"load failed, then cancel: Go"| Title
 ```
 
@@ -76,8 +74,7 @@ The guards that can send a flow somewhere else:
 | The rampage scene has no request | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.StartScene` | Warning, back to the title |
 | The rampage failed to load | `GameFlow.Update` | The error stays on screen; cancel goes to the title |
 | The run is over, or the kaiju is dying | `unity/Assets/Scripts/Rampage/RampageGame.cs::RampageGame.Update` | Pause is refused |
-| A real city's run, not Endless | `GlobeMissions.AfterRun` | The WIN / LOSE choice follows the results |
-| The save's `demo_done` is true | `GameFlow.ShowTree` | The tree shows ENDLESS MODE |
+| A real city's run | `GlobeMissions.AfterRun` | The WIN / LOSE choice follows the results |
 | A buy leaves every node owned | `unity/Assets/Scripts/GameLogic/TreeText.cs::Kaiju.Game.TreeText.DemoOver` | The demo end screen follows the buy |
 
 **Godot differs:** Godot has no scene reload. `scenes/main.gd::_swap` frees the screen on show and adds the next one as a child, and a city's rampage is added beside the globe (`scenes/globe_missions.gd::_start_city`). Godot has no `State` enum either: the flow is the chain of signal handlers in `scenes/main.gd`.
@@ -248,8 +245,8 @@ Closing the window mid-run banks the run as it stands (`GameFlow.BankUnfinished`
 
 From the end beat to the tree.
 
-1. `GameFlow.OnFinished` closes any pause menu, banks the run (`SaveFile.Bank`), writes the slot (OP-090) and marks `Results`. It asks `GlobeMissions.AfterRun` whether a city's WIN / LOSE is still owed: it is for a run with a continent that is not Endless.
-2. `unity/Assets/Scripts/Game/Screens/ResultsScreen.cs::ResultsScreen.Show` opens over the wrecked city. The button reads BACK when the run was Endless or a city's outcome is owed, and EVOLVE otherwise.
+1. `GameFlow.OnFinished` closes any pause menu, banks the run (`SaveFile.Bank`), writes the slot (OP-090) and marks `Results`. It asks `GlobeMissions.AfterRun` whether a city's WIN / LOSE is still owed: it is for a run with a continent.
+2. `unity/Assets/Scripts/Game/Screens/ResultsScreen.cs::ResultsScreen.Show` opens over the wrecked city. The button reads BACK when a city's outcome is owed, and EVOLVE otherwise.
 3. The first press while the rows count skips the count. The next calls back (`ResultsCount.Press`).
 4. With no outcome owed, `GameFlow.Go(Tree)` reloads the scene into the tree.
 5. With an outcome owed, the results go and `MissionResult.Show` opens as its own screen with "The rampage is over" (`GlobeMissions.OVER_LINE`). WIN, a bonus or LOSE works as in journey 3; the player decides the city's outcome. The callback writes the save (OP-091) and calls `GameFlow.Go(Tree)`.
@@ -259,7 +256,7 @@ flowchart TD
   Fin["GameFlow.OnFinished: bank, slot written"] --> Res["ResultsScreen over the city"]
   Res -->|"Go while counting"| Res
   Res -->|"Go, count done"| Owed{"GlobeMissions.AfterRun pending?"}
-  Owed -->|"no: Endless, or no continent"| Tree["GameFlow.Go(Tree): scene reload"]
+  Owed -->|"no: no continent"| Tree["GameFlow.Go(Tree): scene reload"]
   Owed -->|"yes: a real city"| Mission["MissionResult: The rampage is over"]
   Mission -->|"WIN, capital"| Write["Save written"]
   Mission -->|"WIN, then a bonus"| Write
@@ -273,11 +270,11 @@ flowchart TD
 
 Between rampages. It is entered after every mission and from KEEP PLAYING on the demo end.
 
-1. `GameFlow.ShowTree` clears `GameFlow.Pending` and shows `unity/Assets/Scripts/Game/Screens/TreeScreen.cs::TreeScreen.Show`, with ENDLESS MODE only when the save's `demo_done` is true.
+1. `GameFlow.ShowTree` clears `GameFlow.Pending` and shows `unity/Assets/Scripts/Game/Screens/TreeScreen.cs::TreeScreen.Show`.
 2. Pressing a node tries to buy it (`TreeScreen.Press`). A refused buy plays a deny sound and changes nothing. A buy banks and writes the slot (`TreeScreen.Bought`, OP-092).
 3. A node that grows the kaiju plays the evolution reveal over the tree (`TreeReveal.Show`). After it, focus returns to the node, or the demo end follows when the buy was the last.
 4. A buy that leaves every node owned for the first time sets `demo_done`, writes again and enters `DemoEnd` (journey 7).
-5. RAMPAGE enters `Globe` (journey 3). MENU enters `Title` (journey 1). ENDLESS MODE calls `GameFlow.StartRampage(null, true)` (journey 7, OP-093). Cancel does nothing on the tree.
+5. RAMPAGE enters `Globe` (journey 3). MENU enters `Title` (journey 1). Cancel does nothing on the tree.
 
 ```mermaid
 flowchart TD
@@ -292,20 +289,17 @@ flowchart TD
   Last -->|"yes"| DemoEnd["DemoEnd (journey 7)"]
   Tree -->|"RAMPAGE"| Globe["Globe (journey 3)"]
   Tree -->|"MENU"| Title["Title (journey 1)"]
-  Tree -->|"ENDLESS MODE, demo_done only"| Endless["StartRampage(null, true)"]
 ```
 
 **Godot differs:** the buy's save happens in `scenes/main.gd::_on_bought`, not in the tree screen, and the reveal is `scenes/main.gd::_reveal`. The moves are the same, including START going back to the globe (D-463).
 
-## 7. The demo end and Endless
+## 7. The demo end
 
-The demo's thanks card and the Endless rampage it unlocks.
+The demo's thanks card (Endless mode is deleted, D-487).
 
-1. `GameFlow.Enter(DemoEnd)` shows `unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen.Show` with TRY ENDLESS MODE in focus, LEAVE FEEDBACK and KEEP PLAYING.
+1. `GameFlow.Enter(DemoEnd)` shows `unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen.Show` with LEAVE FEEDBACK and KEEP PLAYING, with KEEP PLAYING in focus (D-487).
 2. LEAVE FEEDBACK opens the feedback link in the browser (`DemoEndScreen.Opener`) and stays on the card.
 3. KEEP PLAYING enters `Tree`.
-4. TRY ENDLESS MODE, or ENDLESS MODE on the tree, calls `GameFlow.StartRampage(null, true)` (OP-094): the lab card if a death is owed, then the loading screen and the reload as in journey 3.
-5. The Endless run plays as journey 4. Its results read BACK, no outcome is owed, and the reload goes to the tree.
 
 ```mermaid
 flowchart TD
@@ -313,18 +307,7 @@ flowchart TD
   Card -->|"LEAVE FEEDBACK"| Url["Feedback link opened"]
   Url --> Card
   Card -->|"KEEP PLAYING"| Tree["Tree (journey 6)"]
-  Card -->|"TRY ENDLESS MODE"| Start["StartRampage(null, true)"]
-  TreeE["Tree: ENDLESS MODE"] --> Start
-  Start --> Lab{"Death owed?"}
-  Lab -->|"yes"| LabCard["LabCard"]
-  LabCard --> Start
-  Lab -->|"no"| Load["Loading, then Go(Rampage)"]
-  Load --> Run["Endless rampage (journey 4)"]
-  Run --> Results["Results: BACK"]
-  Results -->|"Go(Tree)"| Tree
 ```
-
-In a full build `demo_done` is never set, so Endless can't be reached; that is Open question 3 in [intake-findings.md](../intake-findings.md).
 
 **Godot differs:** `scenes/main.gd::_show_demo_end` is a plain swap, with no `DemoEnd` state. The moves are the same.
 

@@ -66,18 +66,16 @@ namespace Kaiju.Game
             return (long)Math.Ceiling(Math.Max(0.0, timeLeft));
         }
 
-        // The clock's text: whole seconds left, or the minutes and seconds survived in Endless.
-        public static string Clock(double timeLeft, double elapsed, bool endless)
+        // The clock's text: whole seconds left.
+        public static string Clock(double timeLeft)
         {
-            if (!endless) return Second(timeLeft).ToString(CultureInfo.InvariantCulture);
-            long s = (long)elapsed;
-            return (s / 60).ToString(CultureInfo.InvariantCulture) + ":" + (s % 60).ToString("00", CultureInfo.InvariantCulture);
+            return Second(timeLeft).ToString(CultureInfo.InvariantCulture);
         }
 
-        // The clock turns urgent under `hurrySeconds` left; never in Endless.
-        public static bool Hurry(double timeLeft, bool endless, double hurrySeconds)
+        // The clock turns urgent under `hurrySeconds` left.
+        public static bool Hurry(double timeLeft, double hurrySeconds)
         {
-            return timeLeft < hurrySeconds && !endless;
+            return timeLeft < hurrySeconds;
         }
 
         // The clock thumps once on each new second of the last ten.

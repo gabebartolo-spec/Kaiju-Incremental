@@ -141,7 +141,6 @@ public sealed partial class RampageGame
         if (request != null)
         {
             sim.armyUnits.taskforce.carried = request.citySeconds;  // rampage time in this city so far (D-160)
-            if (request.endless) sim.endless = new S.Endless();  // the demo's Endless mode (D-156)
         }
         sim.body.UseSpecies(speciesId);
         // Rises from the bay, D-270 (scenes/rampage.gd); before the city, which it prepares a way through.

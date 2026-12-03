@@ -16,7 +16,7 @@ public static class TreeScreen
     const float MARGIN = 32f, COLUMN_GAP = 16f, ROW_GAP = 24f, SIDE_GAP = 12f;
     const int TITLE_SIZE = 48;
     const float NOW_WIDTH = 64f, STAT_GAP = 2f, VALUE_GAP = 10f;
-    const float GO_HEIGHT = 80f, ENDLESS_HEIGHT = 64f;
+    const float GO_HEIGHT = 80f;
 
     // One open tree screen: what a press, a hover or a buy needs.
     sealed class Open
@@ -29,13 +29,13 @@ public static class TreeScreen
         public TreePlate plate;
         public Text biomass, specimen, title, role, body, status;
         public RectTransform stats;
-        public KitButton go, endless, menu;
+        public KitButton go, menu;
         public Action onDemoEnd;
     }
 
-    // Buttons: "Rampage", "Endless" (only when `onEndless` is given: the demo is done), "Menu"; one
-    // TreeNodeButton per node, named "Node_<id>". `onDemoEnd` runs once, when a buy leaves every node owned.
-    public static RectTransform Show(S.GDict save, Action onRampage, Action onEndless, Action onMenu, Action onDemoEnd)
+    // Buttons: "Rampage", "Menu"; one TreeNodeButton per node, named "Node_<id>". `onDemoEnd` runs once, when a
+    // buy leaves every node owned.
+    public static RectTransform Show(S.GDict save, Action onRampage, Action onMenu, Action onDemoEnd)
     {
         var o = new Open { save = save, onDemoEnd = onDemoEnd };
         o.tree = TreeText.TreeOf(save);
@@ -68,7 +68,7 @@ public static class TreeScreen
         UiKit.FullRect(plateRect);
         o.plate = plateRect.gameObject.AddComponent<TreePlate>();
         o.plate.raycastTarget = true;
-        BuildSide(o, bodyRow, onRampage, onEndless);
+        BuildSide(o, bodyRow, onRampage);
 
         o.plate.Setup(o.tree, id =>
         {
@@ -119,8 +119,8 @@ public static class TreeScreen
         e.flexibleHeight = height;
     }
 
-    // The side column: the node readout panel, the RAMPAGE button and, when `onEndless` is set, ENDLESS MODE.
-    static void BuildSide(Open o, RectTransform bodyRow, Action onRampage, Action onEndless)
+    // The side column: the node readout panel and the RAMPAGE button.
+    static void BuildSide(Open o, RectTransform bodyRow, Action onRampage)
     {
         RectTransform side = UiKit.Column(bodyRow, SIDE_GAP, "Side");
         UiKit.Size(side, (float)S.Num.F(UiKit.Ui()["tooltip_width"]), 0f);
@@ -145,14 +145,7 @@ public static class TreeScreen
         o.go = UiKit.Button(side, "RAMPAGE  >", onRampage, UiKit.SIZE_HEAD);
         o.go.name = "Rampage";
         UiKit.Size(o.go, 0f, GO_HEIGHT);
-        // The final upgrade unlocks Endless mode (D-156): its button sits under RAMPAGE.
-        if (onEndless != null)
-        {
-            o.endless = UiKit.Button(side, "ENDLESS MODE", onEndless, UiKit.SIZE_BODY, UiKit.PANEL_EDGE);
-            o.endless.name = "Endless";
-            UiKit.Size(o.endless, 0f, ENDLESS_HEIGHT);
-        }
-        UiFocus.Column(o.menu, o.go, o.endless);
+        UiFocus.Column(o.menu, o.go);
     }
 
     // upgrade_screen.gd _on_node_pressed: the buy, its sounds, then main.gd's _on_bought.
@@ -302,6 +295,5 @@ public static class TreeScreen
         if (back == null) return;
         UiFocus.Link(o.go, MoveDirection.Left, o.plate.buttons[back]);
         UiFocus.Link(o.menu, MoveDirection.Left, o.plate.buttons[back]);
-        if (o.endless != null) UiFocus.Link(o.endless, MoveDirection.Left, o.plate.buttons[back]);
     }
 }

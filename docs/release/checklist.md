@@ -6,7 +6,7 @@ English only (D-406), Windows exe on Itch, about 2 h. Tick each box in the relea
 ## Content gate
 - [ ] Only the croc is selectable; Komodo and serpent hidden on the rack (D-454).
 - [ ] Globe offers Ostia Minor, then Carthago / Thule; the second conquest shows the DEMO COMPLETE thanks screen with
-      stats and the feedback link, and unlocks endless mode (DESIGN "Demo").
+      stats and the feedback link (DESIGN "Demo"; no Endless mode, D-487).
 - [ ] Dusk only; no other time-of-day option reachable.
 - [ ] English only; no language picker showing untranslated strings.
 - [ ] Open M3 rows done or explicitly cut by the director (Taskforce, textures, helicopter deaths, overworld loop).

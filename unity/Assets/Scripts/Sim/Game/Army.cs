@@ -186,10 +186,6 @@ namespace Kaiju.Sim
 
         public bool _Spawn()
         {
-            if (Endless.TanksFull(sim))
-            {
-                return false;
-            }
             var at = new Vector2(Gd.INF, Gd.INF);
             if (_columnLeft > 0)
             {

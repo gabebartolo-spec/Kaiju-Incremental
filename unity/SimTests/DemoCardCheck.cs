@@ -1,6 +1,6 @@
 // The demo's thanks card as plain C# (GameLogic/DemoCard.cs) against scenes/demo_end.gd and tests/lib/flow_demo.gd
 // _thanks_card / _feedback_inputs: the data's title and line, the six totals in Demo.rows order and format, the
-// reptilian adult it stages, the three buttons in order with the focus on Try Endless mode, the one feedback link,
+// reptilian adult it stages, the two buttons in order (no Try Endless mode, D-487), the one feedback link,
 // and the labels in the player's language.
 using System;
 using System.IO;
@@ -79,10 +79,11 @@ public static class DemoCardCheck
         Check(m.speciesId == "reptilian" && m.size == Num.I(demo["thanks_size"]) && m.stage == "adult",
             "it stages the reptilian adult: " + m.speciesId + " " + m.stage + " (size " + m.size + ")");
 
-        // The buttons, left to right, and the focus.
+        // The buttons, left to right: no Try Endless mode (D-487).
         string buttons = string.Join(",", m.buttons.ConvertAll(b => b.id + ":" + b.label));
-        Check(buttons == "Feedback:LEAVE FEEDBACK,Endless:TRY ENDLESS MODE,Keep:KEEP PLAYING", "buttons in Godot's order: " + buttons);
-        Check(m.focus == DemoCard.ENDLESS, "focus starts on Try Endless mode: " + m.focus);
+        Check(buttons == "Feedback:LEAVE FEEDBACK,Keep:KEEP PLAYING", "buttons in Godot's order: " + buttons);
+        // It opens on KEEP PLAYING, so the pad's A keeps playing (the director 2026-12-03, D-487).
+        Check(m.focus == DemoCard.KEEP, "the card opens on Keep playing: " + m.focus);
 
         // The feedback link is the one data string.
         Check(m.feedbackUrl == Gd.Str(demo["feedback_url"]) && m.feedbackUrl.StartsWith("https://"),

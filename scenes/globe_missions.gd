@@ -154,7 +154,7 @@ func _after_card(def: Dictionary) -> void:
 ## the globe comes back and the mission resolves on WIN / LOSE as the stand-in did, until a rule
 ## says what wins a city.
 func _city_over(result: Dictionary, def: Dictionary) -> void:
-	var previous := SaveFile.bank(_save, result, false)
+	var previous := SaveFile.bank(_save, result)
 	_write()
 	PlayerSettings.in_play = false
 	results = ResultsScreen.new(result, previous)

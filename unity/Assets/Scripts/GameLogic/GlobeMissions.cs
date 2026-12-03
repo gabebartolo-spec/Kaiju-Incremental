@@ -201,10 +201,10 @@ namespace Kaiju.Game
         // After a rampage's results are read (globe_missions.gd _city_over then _back_to_globe; the save is
         // already banked): a continent's city owes its WIN / LOSE choice, "The rampage is over" under its name.
         // Godot has no rule yet for what wins a city, so nothing in `result` decides it: the player does
-        // (Win / Lose below). A rampage with no continent, or Endless, owes nothing.
+        // (Win / Lose below). A rampage with no continent owes nothing.
         public static MissionOutcome AfterRun(GDict save, RunRequest request, GDict result)
         {
-            if (request == null || request.continent == "" || request.endless) return Settled(new MissionOutcome(), save);
+            if (request == null || request.continent == "") return Settled(new MissionOutcome(), save);
             GDict def = Content.Continent(request.continent);
             if (def.IsEmpty()) return Settled(new MissionOutcome(), save);
             return Pending(save, def, OVER_LINE);

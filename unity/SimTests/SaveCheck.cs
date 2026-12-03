@@ -484,7 +484,7 @@ static class SaveCheck
             { "civilians", 30L }, { "tanks", 2L }, { "helis", 1L }, { "rooftops", 3L }, { "buildings", 12L }, { "fled", 40L },
             { "seconds", 95.7 }, { "ignored", 5L },
         };
-        GDict previous = SaveFile.Bank(save, first, false);
+        GDict previous = SaveFile.Bank(save, first);
         Check(previous.IsEmpty(), "a first rampage has no record before it");
         Check(Num.I(save["rubble"]) == 1500 && Num.I(save["runs"]) == 1 && Num.F(save["city_seconds"]) == 42.5,
             "it banks its biomass, one run and the Taskforce's clock");
@@ -495,7 +495,7 @@ static class SaveCheck
         Check(Same(save["totals"], wantTotals), "the demo totals add it up: " + Json.Stringify(save["totals"], ""));
 
         GDict second = new GDict { { "reason", "city_fallen" }, { "rubble", 800L }, { "destruction", 0.5 }, { "toppled", 11L }, { "tanks", 1L }, { "seconds", 10.2 } };
-        previous = SaveFile.Bank(save, second, false);
+        previous = SaveFile.Bank(save, second);
         Check(Same(previous, wantBest), "the second rampage is compared with the first's record: " + Json.Stringify(previous, ""));
         Check(Num.I(save["rubble"]) == 2300 && Num.I(save["runs"]) == 2 && Num.F(save["city_seconds"]) == 42.5 && Num.I(save["specimen"]) == 2,
             "it adds to the bank; no clock in the result keeps the clock; a fallen city is no death");
@@ -504,15 +504,10 @@ static class SaveCheck
         Check(Num.I(save["totals"]["biomass"]) == 2300 && Num.I(save["totals"]["seconds"]) == 105 && Num.I(save["totals"]["military"]) == 7 && Num.I(save["totals"]["buildings"]) == 12,
             "the totals grow: " + Json.Stringify(save["totals"], ""));
 
-        GDict bestNow = ((GDict)save["best"]).Duplicate(true);
         GDict totalsNow = ((GDict)save["totals"]).Duplicate(true);
-        previous = SaveFile.Bank(save, new GDict { { "reason", "defeated" }, { "rubble", 999L }, { "toppled", 500L } }, true);
-        Check(Same(previous, bestNow) && Num.I(save["rubble"]) == 2300 && Num.I(save["runs"]) == 2 && Same(save["best"], bestNow) && Same(save["totals"], totalsNow),
-            "Endless banks nothing");
-        Check(Num.I(save["specimen"]) == 3 && save["lab_card"] == true, "but a death in Endless still makes the next specimen");
 
         Content.Section("demo")["enabled"] = false;
-        SaveFile.Bank(save, first, false);
+        SaveFile.Bank(save, first);
         Check(Same(save["totals"], totalsNow) && Num.I(save["runs"]) == 3 && Num.I(save["rubble"]) == 3800, "outside the demo no totals are kept (on vs off)");
         Content.Section("demo")["enabled"] = true;
 
@@ -534,7 +529,7 @@ static class SaveCheck
         Check(!text.Contains("E+") && !text.Contains("e+") && !text.Contains(".0"), "no exponent form, no .0");
         Check(Num.I(SaveFile.LoadGame(1)["rubble"]) == BigBank + Refund, "and it reads back exactly");
         GDict save = SaveFile.LoadGame(1);
-        SaveFile.Bank(save, new GDict { { "reason", "time" }, { "rubble", 444500.0 } }, false);
+        SaveFile.Bank(save, new GDict { { "reason", "time" }, { "rubble", 444500.0 } });
         SaveFile.SaveGame(save, 1);
         text = UserDir.ReadText(SaveFile.PathOf(1));
         Check(text.Contains("\"rubble\": 9000000889000,") && Num.I(SaveFile.LoadGame(1)["rubble"]) == BigBank + 2 * Refund,

@@ -253,7 +253,7 @@ static class IntakeFlowCheck
             f.Launch(Content.Continent(Real));
             Check(f.LabCardShown && f.Pending == null && f.Now == "Globe", "with a death owed LAUNCH shows the lab card and starts no run");
             Check(SaveFile.LoadGame(2).Get("lab_card", true) == false, "the cleared flag is written before the card shows (OP-088)");
-            f.StartRampage(Content.Continent(Real), false);
+            f.StartRampage(Content.Continent(Real));
             Check(!f.LabCardShown && f.Pending != null && f.Now == "Rampage", "the card's time up starts the run; the card is not shown again");
             Check(Raw(3) == raw3, "slot 3 is left byte for byte");
         }
@@ -343,28 +343,12 @@ static class IntakeFlowCheck
             Check(f.Now == "Tree" && Conquered(won, Real) && Gd.Str(((GDict)won["bonuses"]).Get(Real, "")) == bonus, "WIN conquers Ostia Minor with its bonus, written, then the tree");
             Check(Num.F(won["threat"]) == Num.F(Content.Continent(Real)["threat"]) && L(won, "rubble") == RubbleOf(2) + earned, "Threat rises by the city's share; the bank is kept");
             Check(Raw(3) == raw3, "slot 3 is left byte for byte");
-
-            // Negative variant: an Endless run owes no WIN / LOSE and banks only the specimen and the card (INV-11).
-            GDict endlessSave = Active(3);
-            endlessSave["demo_done"] = true;
-            Put(endlessSave, 3);
-            f.ContinueSlot(3);
-            f.StartRampage(null, true);
-            GDict startedDisk = SaveFile.LoadGame(3);
-            GDict endless = Play(f.Pending, 3.0);
-            Check(endless != null && Gd.Str(endless["reason"]) == "ended", "the Endless run is ended from the pause menu");
-            if (endless == null) return;
-            string endlessLabel = f.OnFinished(endless);
-            Check(!f.Owed.pending && endlessLabel == "BACK", "an Endless run owes nothing and its button reads BACK");
-            Check(Diff(startedDisk, SaveFile.LoadGame(3)) == Keys("intro_size", "lab_card", "specimen"), "Endless banks only the specimen and the card (intro_size rides along): " + Diff(startedDisk, SaveFile.LoadGame(3)));
-            f.ResultsGo();
-            Check(f.Now == "Tree", "BACK goes straight to the tree");
         }
         finally
         {
             Done(s);
         }
-        Intake.Block($"flows J5 results: {Smoke}. The smoke skips the count, presses Go, LOSEs the first city and WINs with Bonus0 the next; the Endless results are never reached");
+        Intake.Block($"flows J5 results: {Smoke}. The smoke skips the count, presses Go, LOSEs the first city and WINs with Bonus0 the next");
     }
 
     // ---- J6: the evolution tree ----
@@ -387,7 +371,7 @@ static class IntakeFlowCheck
             f.OnFinished(result);
             f.ResultsGo();
             f.RunMissionDone(GlobeMissions.Lose(f.Owed));
-            Check(f.Now == "Tree" && !f.ShowTree(), "LOSE reaches the tree, with no ENDLESS MODE before demo_done");
+            Check(f.Now == "Tree", "LOSE reaches the tree");
             long bank = L(f.Save, "rubble");
 
             // Negative variant and parity, hidden: a node the bank can't cover is refused and nothing is written.
@@ -419,7 +403,7 @@ static class IntakeFlowCheck
         Intake.Block($"flows J6 tree: {Smoke}. The smoke presses RAMPAGE, buys the cheapest node and reopens the tree from the save; it never presses MENU or a refused node, and no evolution reveal is waited on");
     }
 
-    // ---- J7: the demo end and Endless ----
+    // ---- J7: the demo end ----
 
     // Every node at its top level but `last`, one below, and a bank that covers it.
     static GDict AllButOne(int slot, string last)
@@ -451,33 +435,15 @@ static class IntakeFlowCheck
             GDict disk = SaveFile.LoadGame(2);
             Check(price > 0 && f.Now == "DemoEnd" && disk.Get("demo_done", false) == true, "the buy that owns every node ends the demo, and demo_done is written");
             string raw = Raw(2);
-            Check(f.ShowTree() && Raw(2) == raw, "KEEP PLAYING returns to the tree, now with ENDLESS MODE, and writes nothing");
-
-            // TRY ENDLESS MODE.
-            f.StartRampage(null, true);
-            Check(!f.LabCardShown && f.Pending != null && f.Pending.endless && f.Pending.continent == "", "TRY ENDLESS MODE starts a plain Endless rampage (OP-093)");
-            GDict started = SaveFile.LoadGame(2);
-            GDict result = Play(f.Pending, 3.0);
-            if (result != null)
-            {
-                f.OnFinished(result);
-                f.ResultsGo();
-                Check(f.Now == "Tree" && Diff(started, SaveFile.LoadGame(2)) == Keys("intro_size", "lab_card", "specimen"), "the Endless run banks only the specimen and the card, then the tree");
-                // An Endless death owes the card too: the next Endless start shows it first.
-                f.StartRampage(null, true);
-                Check(f.LabCardShown && f.Pending == null, "after the Endless death the next start shows the lab card first");
-            }
-            else Check(false, "the Endless run ends from the pause menu");
-            // Parity, hidden: ENDLESS MODE is shown only with demo_done; StartRampage(null, true) doesn't check it
-            // (OP-093, INV-5 deviation with intent, cited).
+            f.ShowTree();
+            Check(f.Now == "Tree" && Raw(2) == raw, "KEEP PLAYING returns to the tree and writes nothing");
         }
         finally
         {
             Done(s);
         }
 
-        // Negative variant: a full build has no demo end, so nothing sets demo_done and Endless is never offered
-        // (Open question 3, cited).
+        // Negative variant: a full build has no demo end, so nothing sets demo_done.
         s = Fresh(false);
         try
         {
@@ -486,13 +452,13 @@ static class IntakeFlowCheck
             f.ContinueSlot(2);
             f.ShowTree();
             long price = f.Buy(Last);
-            Check(price > 0 && f.Now == "Tree" && SaveFile.LoadGame(2).Get("demo_done", false) != true && !f.ShowTree(), "full build: owning every node shows no demo end and no ENDLESS MODE");
+            Check(price > 0 && f.Now == "Tree" && SaveFile.LoadGame(2).Get("demo_done", false) != true, "full build: owning every node shows no demo end");
         }
         finally
         {
             Done(s);
         }
-        Intake.Block($"flows J7 demo end: {Smoke}. The smoke visits the thanks card, presses LEAVE FEEDBACK (opener swapped) and KEEP PLAYING; it never presses TRY ENDLESS MODE or plays an Endless run");
+        Intake.Block($"flows J7 demo end: {Smoke}. The smoke visits the thanks card, presses LEAVE FEEDBACK (opener swapped) and KEEP PLAYING");
     }
 
     // ---- the handler pin: the replays above against the handlers' source ----

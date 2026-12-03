@@ -88,12 +88,10 @@ static class HudCheck
     static void Clock(S.GDict hud)
     {
         double hurry = F(hud, "hurry_seconds");
-        Check(HudText.Clock(59.01, 0, false) == "60" && HudText.Clock(59.0, 0, false) == "59", "the clock shows whole seconds left, rounded up");
-        Check(HudText.Clock(0.0, 0, false) == "0" && HudText.Clock(-3.0, 0, false) == "0", "the clock stops at 0");
-        Check(HudText.Clock(5.0, 0.0, true) == "0:00" && HudText.Clock(5.0, 59.9, true) == "0:59" && HudText.Clock(5.0, 125.4, true) == "2:05", "Endless shows minutes and seconds survived");
+        Check(HudText.Clock(59.01) == "60" && HudText.Clock(59.0) == "59", "the clock shows whole seconds left, rounded up");
+        Check(HudText.Clock(0.0) == "0" && HudText.Clock(-3.0) == "0", "the clock stops at 0");
         Check(hurry == 10.0, "the hurry starts at tuning's 10 s");
-        Check(!HudText.Hurry(hurry, false, hurry) && HudText.Hurry(hurry - 0.01, false, hurry), "the clock hurries under 10 s, not at it");
-        Check(!HudText.Hurry(1.0, true, hurry), "Endless never hurries");
+        Check(!HudText.Hurry(hurry, hurry) && HudText.Hurry(hurry - 0.01, hurry), "the clock hurries under 10 s, not at it");
         Check(HudText.HurryPulse(true, 9, 10, false), "a new second of the hurry thumps");
         Check(!HudText.HurryPulse(true, 9, 9, false) && !HudText.HurryPulse(true, 9, -1, false) && !HudText.HurryPulse(true, 9, 10, true) && !HudText.HurryPulse(false, 9, 10, false), "no thump inside a second, on the first frame, after the end or out of the hurry");
         Check(S.Num.I(hud["clock_size"]) == 44 && F(hud, "hurry_pulse_scale") == 1.15 && F(hud, "hurry_pulse_s") == 0.3, "the clock's size and thump are tuning's");

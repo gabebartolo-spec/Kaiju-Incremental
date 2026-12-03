@@ -1,6 +1,6 @@
-// The demo's thanks card (scenes/demo_end.gd, D-050, D-145, D-152, D-156), shown after the final upgrade: the
-// demo lines, the rampage totals (Demo.Rows, counted by the sim) and three buttons. LEAVE FEEDBACK opens the
-// data's Itch page (D-148, D-395), TRY ENDLESS MODE starts Endless mode, KEEP PLAYING returns to the tree. What
+// The demo's thanks card (scenes/demo_end.gd, D-050, D-145, D-152, D-156, D-487), shown after the final upgrade:
+// the demo lines, the rampage totals (Demo.Rows, counted by the sim) and two buttons. LEAVE FEEDBACK opens the
+// data's Itch page (D-148, D-395), KEEP PLAYING returns to the tree. What
 // it says is built in plain C# (GameLogic/DemoCard.cs); this only draws it. The save is untouched.
 // Above the words, in the reveal's hazard frame (EvolutionReveal.frame_view / frame_around): the adult on the
 // reveal's set beside the tallest tower it topples (RevealStageView), roaring its clip on arrival and every
@@ -36,8 +36,8 @@ public static class DemoEndScreen
     // Opens a URL (demo_end.gd opener: the smoke run swaps it so no browser opens).
     public static Action<string> Opener = Application.OpenURL;
 
-    // save: the save in play (its species and demo totals). Buttons: Endless and Keep; Feedback opens the link.
-    public static RectTransform Show(S.GDict save, Action onEndless, Action onKeep)
+    // save: the save in play (its species and demo totals). Buttons: Keep; Feedback opens the link.
+    public static RectTransform Show(S.GDict save, Action onKeep)
     {
         DemoCardModel m = DemoCard.Build(save);
         RectTransform screen = UiKit.Screen("DemoEnd");
@@ -55,15 +55,15 @@ public static class DemoEndScreen
         line.text = m.line;
         line.alignment = TextAnchor.MiddleCenter;
         StatsGrid(col, m);
-        Buttons(col, m, onEndless, onKeep);
+        Buttons(col, m, onKeep);
         string rows = string.Join(", ", m.rows.ConvertAll(r => r.key + " " + r.value));
         Debug.Log($"flow: demo end shown, species {m.speciesId}, stage {m.stage}, title '{m.title}', line '{m.line}', "
             + $"rows {m.rows.Count} ({rows}), view {View.Stage}, buttons {string.Join("/", m.buttons.ConvertAll(b => b.id))}, focus {m.focus}, feedback {m.feedbackUrl}");
         return screen;
     }
 
-    // LEAVE FEEDBACK, TRY ENDLESS MODE (focused) and KEEP PLAYING, centred in a row.
-    static void Buttons(Transform col, DemoCardModel m, Action onEndless, Action onKeep)
+    // LEAVE FEEDBACK and KEEP PLAYING (focused), centred in a row.
+    static void Buttons(Transform col, DemoCardModel m, Action onKeep)
     {
         RectTransform row = UiKit.Row(col, BUTTON_GAP, "Buttons");
         row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
@@ -76,10 +76,8 @@ public static class DemoEndScreen
         for (int i = 0; i < m.buttons.Count; i++)
         {
             DemoCardButton def = m.buttons[i];
-            Action press = def.id == DemoCard.FEEDBACK ? () => Opener(m.feedbackUrl)
-                : def.id == DemoCard.ENDLESS ? onEndless : onKeep;
-            Color fill = def.id == DemoCard.ENDLESS ? UiKit.ACCENT : UiKit.PANEL_EDGE;
-            KitButton b = UiKit.Button(row, def.label, press, UiKit.SIZE_HEAD, fill);
+            Action press = def.id == DemoCard.FEEDBACK ? () => Opener(m.feedbackUrl) : onKeep;
+            KitButton b = UiKit.Button(row, def.label, press, UiKit.SIZE_HEAD, UiKit.PANEL_EDGE);
             b.name = def.id;
             UiKit.Size(b, BUTTON_WIDTH, 0f);
             buttons[i] = b;

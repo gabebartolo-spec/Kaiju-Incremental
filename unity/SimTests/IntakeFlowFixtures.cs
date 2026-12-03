@@ -3,7 +3,7 @@
 // handler's order, on the real save files of a scratch player folder (ScratchUser). Sequences lists that order per
 // handler; IntakeFlowCheck.HandlerPin reads the handlers' source and fails when it no longer matches, so a replay
 // can't drift from the game unnoticed. A rampage is the sim RampageLoad builds from the run request (its stats,
-// city, army seed and Endless switch), stepped at 60 Hz with no input: no view, no clock, no random seed.
+// city and army seed), stepped at 60 Hz with no input: no view, no clock, no random seed.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,7 +27,7 @@ sealed class FlowReplay
         { "GameFlow.StartScene", new[] { "Enter Title" } },
         { "GameFlow.OnFinished", new[] { "SaveFile.Bank", "SaveFile.SaveGame", "GlobeMissions.AfterRun", "Go Tree", "SaveFile.SaveGame", "Go Tree" } },
         { "GameFlow.OnPause", new[] { "End ended" } },
-        { "GameFlow.ShowTree", new[] { "StartRampage", "Enter Globe", "Enter Title", "Enter DemoEnd" } },
+        { "GameFlow.ShowTree", new[] { "Enter Globe", "Enter Title", "Enter DemoEnd" } },
         { "TreeScreen.Press", new[] { "TreeText.RingsOpen", "Buy", "TreeText.BoughtSounds" } },
         { "TreeScreen.Bought", new[] { "TreeText.Bank", "SaveFile.SaveGame", "TreeText.DemoOver", "SaveFile.SaveGame", "TreeText.Evolves", "TreeText.RevealOf" } },
         { "Quit.Now", new[] { "Opt.Save" } },
@@ -97,7 +97,7 @@ sealed class FlowReplay
     // Globe.Show's LAUNCH: a real city starts a rampage, any other continent the stand-in mission over the globe.
     public void Launch(GDict def)
     {
-        if (GlobeMissions.StartsCity(def)) StartRampage(def, false);
+        if (GlobeMissions.StartsCity(def)) StartRampage(def);
         else Owed = GlobeMissions.StandIn(Save, def);
     }
 
@@ -112,7 +112,7 @@ sealed class FlowReplay
 
     // GameFlow.StartRampage: the lab card when a death is owed (no request yet), else the request, the save, the
     // intro and the reload into Rampage.
-    public void StartRampage(GDict continent, bool endless)
+    public void StartRampage(GDict continent)
     {
         LabCardShown = false;
         if (SaveFile.TakeLabCard(Save))
@@ -121,7 +121,7 @@ sealed class FlowReplay
             LabCardShown = true;
             return;
         }
-        Pending = RunStart.Prepare(Save, continent, PlayerSettings.TimeOfDay, PlayerSettings.Weather, endless, SaveFile.Slot);
+        Pending = RunStart.Prepare(Save, continent, PlayerSettings.TimeOfDay, PlayerSettings.Weather, SaveFile.Slot);
         SaveFile.SaveGame(Save);
         RunStart.Intro(Save, Pending);
         Now = "Rampage";
@@ -130,19 +130,18 @@ sealed class FlowReplay
     // GameFlow.OnFinished: banked, written, Results; returns the WIN / LOSE owed (pending or not) and the button.
     public string OnFinished(GDict result)
     {
-        bool endless = Pending != null && Pending.endless;
-        SaveFile.Bank(Save, result, endless);
+        SaveFile.Bank(Save, result);
         SaveFile.SaveGame(Save);
         Now = "Results";
         Owed = GlobeMissions.AfterRun(Save, Pending, result);
-        return endless || Owed.pending ? "BACK" : "EVOLVE";
+        return Owed.pending ? "BACK" : "EVOLVE";
     }
 
     // GameFlow.BankUnfinished: the window closed mid-run banks the run as it stands (Open question 5, ruled
     // 2026-12-03: quitting is an end).
     public void BankUnfinished(GDict result)
     {
-        SaveFile.Bank(Save, result, Pending != null && Pending.endless);
+        SaveFile.Bank(Save, result);
         SaveFile.SaveGame(Save);
     }
 
@@ -161,12 +160,11 @@ sealed class FlowReplay
         ShowTree();
     }
 
-    // GameFlow.ShowTree: Pending cleared; true when ENDLESS MODE is offered (the save's demo_done).
-    public bool ShowTree()
+    // GameFlow.ShowTree: Pending cleared.
+    public void ShowTree()
     {
         Pending = null;
         Now = "Tree";
-        return Save.Get("demo_done", false) == true;
     }
 
     // TreeScreen.Press then Bought: the price paid (0 when refused, nothing written). Ends in DemoEnd when the buy
@@ -210,7 +208,6 @@ sealed class FlowReplay
             GDict ability = Content.SpeciesDef(speciesId)["ability"];
             sim.abilityType = Gd.Str(ability["type"]);
             sim.armyUnits.taskforce.carried = request.citySeconds;
-            if (request.endless) sim.endless = new Endless();
             sim.body.UseSpecies(speciesId);
             // The rise's keyed clip length is the view's; with none the sim's own rise plays.
             sim.emerge.Start(sim);

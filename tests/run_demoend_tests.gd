@@ -1,6 +1,6 @@
 extends "res://tests/lib/sim_suite.gd"
 ## Demo-end suite (D-145, D-152, D-153): which rampage ends the demo, the thanks screen's totals
-## against the sim's counters, the endless free play and the demo save marker, all headless and
+## against the sim's counters and the demo save marker, all headless and
 ## seeded (tests/lib/sim_demo_end.gd). The screens' real-input checks are in the flow suite.
 ##   godot --headless --path . --script tests/run_demoend_tests.gd
 
