@@ -40,7 +40,7 @@ until triaged.
 | F-028 | The first-load note is keyed on `Application.version`, which is the committed `bundleVersion` 1.0 for every build, so a new build never brings the note back | Low | build config | open | intake:document-config |
 | F-029 | `unity/Assets/StreamingAssets/tuning.json` (84 keys) is read by the shipped game but sits outside `data/` with no schema; six C# field defaults disagree with it and `settle_per_tick` is never read | Low | build config | open | intake:document-config |
 | F-030 | No script or workflow runs the Unity player or its view code: CI runs only SimTests, `-flow-smoke` is never run, and the type check is local | Low | testing | open | intake:testing-setup |
-| F-031 | `SaveCheck` and `FarBeastCheck` used fixed temp folders, so two SimTests runs at once could delete each other's files, and `FarBeastCheck` left its folder behind | Low | testing | fixed (intake:testing-setup commit) | intake:testing-setup |
+| F-031 | `SaveCheck` and `FarBeastCheck` used fixed temp folders, so two SimTests runs at once could delete each other's files, and `FarBeastCheck` left its folder behind | Low | testing | fixed (eabcfbb7) | intake:testing-setup |
 
 ## Open questions
 
@@ -359,7 +359,7 @@ until triaged.
 
 ### F-031 Two SimTests checks shared fixed temp folders
 - **Severity:** Low (testing). Row: Low, inconsistency in test code, nothing stored by the game; no adjustment
-- **Status:** fixed (intake:testing-setup commit)
+- **Status:** fixed (eabcfbb7)
 - **Location:** `unity/SimTests/SaveCheck.cs::SaveCheck.Run`, `unity/SimTests/FarBeastCheck.cs::FarBeastCheck.Run`
 - **What:** Every other check made a per-run folder (`Guid.NewGuid`) under the temp folder and deleted it in `finally`. `SaveCheck` used `%TEMP%\kaiju_save_check` and deleted it at the start, so a second SimTests run at the same time (parallel worktrees on one PC) could delete the first one's save files mid-check. `FarBeastCheck` used `%TEMP%\kaiju_far_beast_check` and never removed it; the folder was still in `%TEMP%` when this item started.
 - **Impact:** A flaky SimTests failure when two runs overlap, and a leftover folder per machine. The game itself is not affected.
