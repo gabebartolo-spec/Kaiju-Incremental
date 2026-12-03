@@ -70,7 +70,9 @@ bug fixes only, D-470/D-472). Run goes through Phase 3, attended.
 
 ## Phase 3: Test
 
-- [ ] `intake:testing-features`
+- [x] `intake:testing-features`
+  - 2026-12-03: four SimTests files, 111 checks per mode (campaign 33, tree 24, run 42, parity 12): `IntakeFeatureCampaignCheck.cs`, `IntakeFeatureTreeCheck.cs`, `IntakeFeatureRunCheck.cs`, `IntakeFeatureParityCheck.cs`, run from their own `// intake:testing-features` block in `Program.cs`. Characterization tests pin today's behaviour for F-014, F-019, F-020, F-021, F-023, F-028 and F-029; six strict expected-fail twins hold the intended behaviour (F-019 has none until the owner rules which demo end holds). F-020's twin goes through the tuning pause rows, since `PauseMenu.Confirm` is in `Game/` and not built by SimTests (F-030). Written in parallel with testing-authorization and testing-owasp. Checks: the agent's own run, native off, exit 0, `intake: 831 passed, 0 failed, 6 xfail, 75 blocked` with all three items' checks present; the batch suite rerun by this session is in the testing-owasp note. Findings: none new. Re-rated: none. Skills: fullstack-dev-skills:test-master, fullstack-dev-skills:csharp-developer, fullstack-dev-skills:game-developer.
+  - Checkpoint: scope shown to the director with the batch on 2026-12-03, no correction (characterization plus expected-fail twins for the open findings; F-006..F-010 Tests lines out of scope).
 - [ ] `intake:testing-authorization`
 - [ ] `intake:testing-owasp`
 - [ ] `intake:testing-user-flows`

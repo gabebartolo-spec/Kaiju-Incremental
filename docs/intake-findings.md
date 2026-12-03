@@ -195,7 +195,7 @@ until triaged.
 - **Impact:** Every slot file carries a field that never changes. A reader of the comments expects a per-mission log that doesn't exist.
 - **Recommendation:** The owner either builds the writer when the noise rules land, or drops the key and the comment until then. Not applied: the director asked for it to be recorded only.
 - **Surfaced in:** [architecture/data-model.md](architecture/data-model.md)
-- **Tests:** none yet; intake:testing-features can pin that a won mission (`GlobeMissions.Win`) leaves `noise_log` empty
+- **Tests:** characterization `unity/SimTests/IntakeFeatureCampaignCheck.cs::IntakeFeatureCampaignCheck.NoiseLog` (a won mission leaves `noise_log` empty); intended-behavior expected-fail in the same method (a won mission adds one entry)
 
 ### F-015 com.unity.pipeline is declared but unused
 - **Severity:** Low (build config). Row: Low, dead code, drift; no adjustment
@@ -245,7 +245,7 @@ until triaged.
 - **Impact:** A demo player who conquers the two continents D-425 names doesn't get the thanks screen or Endless; they have to own every node, Colossus included, which D-425 leaves out of the demo.
 - **Recommendation:** Record only, as the director ruled on 2026-12-03; no code change. The owner decides which is right and corrects the other.
 - **Surfaced in:** [domain/user-model.md](domain/user-model.md)
-- **Tests:** none yet; evidence: `git grep -n "demo_done" -- unity/Assets/Scripts scenes sim`
+- **Tests:** characterization `unity/SimTests/IntakeFeatureCampaignCheck.cs::IntakeFeatureCampaignCheck.DemoNotEndedByConquest` (all 7 continents won sets no `demo_done`; `Demo.Complete` is false on an empty tree); no intended-behavior test until the owner rules which demo end holds
 
 ### F-020 The END RAMPAGE confirm promises biomass an Endless run never banks
 - **Severity:** Low (ui text). Row: Low, wrong behavior that stores nothing; no adjustment
@@ -255,7 +255,7 @@ until triaged.
 - **Impact:** A player who ends an Endless run on that card's word expects biomass that never reaches the tree. Nothing is lost that Endless would have banked; the text is wrong, the save is not.
 - **Recommendation:** Record only, as the director ruled on 2026-12-03; no code change. If the owner changes it later, the confirm can show a separate Endless line.
 - **Surfaced in:** [domain/features.md](domain/features.md)
-- **Tests:** none yet; evidence: `git grep -n "end_line\|banks nothing" -- unity/Assets/Scripts scenes data/tuning.json`
+- **Tests:** characterization `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.EndlessBanking` (an Endless bank adds no biomass while `pause.end_line` says "keep your biomass"); intended-behavior expected-fail in the same method, through the tuning pause rows (`PauseMenu.Confirm` itself is not reachable from SimTests)
 
 ### F-021 The Gorge node grants a stat nothing reads
 - **Severity:** Low (data / sim). Row: Low, inconsistency; no adjustment
@@ -265,7 +265,7 @@ until triaged.
 - **Impact:** A player pays 2,544 biomass for healing that never happens, in their own save only.
 - **Recommendation:** The owner either builds eating heals (a sim reader of `eat_heal`) or drops or relabels the node. Not applied: intake records only.
 - **Surfaced in:** [domain/glossary.md](domain/glossary.md)
-- **Tests:** none yet; evidence: `git grep -n "eat_heal" -- unity sim scenes autoload data`
+- **Tests:** characterization `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.StatReaders` (of 29 granted stats, only `eat_heal` has no reader in `unity/Assets/Scripts`); intended-behavior expected-fail in the same method
 
 ### F-022 Code comments call the Thunder Beam "Atomic Beam"
 - **Severity:** Low (code comments). Row: Low, drift; no adjustment
@@ -285,7 +285,7 @@ until triaged.
 - **Impact:** A player who buys these nodes expecting a stronger or faster Tail Lash gets a stronger, longer or faster breath instead. Nothing is lost; the text names the wrong attack.
 - **Recommendation:** The owner either rewords the four nodes and the `stat_text` lines to name the breath for the croc (for example with `species_desc`), or points the stats at the lash. Not applied: intake records only.
 - **Surfaced in:** [domain/glossary.md](domain/glossary.md)
-- **Tests:** none yet; evidence: `git grep -n "ability_damage\|ability_cooldown\|ability_range\|lash_cooldown" -- unity/Assets/Scripts/Sim/Game data/upgrades.json`
+- **Tests:** characterization `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.SignatureNodes` (`sig_power` at 5 raises `ability_damage`, the Tail Lash's damage is unchanged); intended-behavior expected-fail in the same method
 
 ### F-024 The Unity release ships an unchecked local kaiju_core.dll
 - **Severity:** Low (build config). Row: Low, a hardening gap with no exploit path shown; no adjustment
@@ -335,7 +335,7 @@ until triaged.
 - **Impact:** A player who installs a new build gets the slow first load (the comment measures about 29 s cold against 15 s warm) with no note saying nothing is frozen. Nothing else reads `first_load_done`.
 - **Recommendation:** Key the mark on the release version (`FeedbackReport.BuildVersion`, which reads `res/version.txt`), or have `SliceBuild` set `PlayerSettings.bundleVersion` from `-kaijuVersion`. Not applied: intake records only.
 - **Surfaced in:** [operations/configuration.md](operations/configuration.md), [domain/features.md](domain/features.md), [architecture/data-model.md](architecture/data-model.md)
-- **Tests:** none yet: the unit check passes the version in, so the defect is in what the built player passes; it needs a built player or a test of the value `Loading` passes; evidence: `git grep -n "Application.version\|bundleVersion" -- unity/Assets unity/ProjectSettings`
+- **Tests:** characterization `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.FirstLoadKey` (source scan: `Loading` keys the mark on `Application.version`, `bundleVersion` is committed as 1.0, `SliceBuild.cs` never sets it); intended-behavior expected-fail in the same method (a new build's key differs from the last)
 
 ### F-029 The rampage's Unity-only tuning file has no schema, and its C# defaults disagree with it
 - **Severity:** Low (build config). Row: Low, drift and inconsistency; the file is what the player reads, so no wrong value reaches the game today; no adjustment
@@ -345,7 +345,7 @@ until triaged.
 - **Impact:** A typo or a deleted key in the file isn't caught by any lint and falls back to a different number than the file intended. Players see only the file's values today.
 - **Recommendation:** Move the file under `data/` with a schema, or add it to the schema lint, and make the initializers match the file (or drop them). Remove `settle_per_tick` if it stays unread. Not applied: intake records only.
 - **Surfaced in:** [operations/configuration.md](operations/configuration.md)
-- **Tests:** none: a configuration file with no schema; evidence: `python tools/lint/data_schemas.py` lists only `data/*.json`, and the defaults comparison of `SliceData.cs` against the file (see the configuration doc's audit)
+- **Tests:** characterization `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.RampageTuning` (84 keys; six defaults disagree with the file: `debris_burst`, `debris_keep_every`, `debris_scatter`, `debris_size`, `debris_tint_mix`, `debris_up`; `settle_per_tick` is missing from the file and read nowhere); intended-behavior expected-fail in the same method
 
 ### F-030 No automated run covers the Unity player or its view code
 - **Severity:** Low (testing). Row: Low, a hardening gap with no harm shown; no adjustment
@@ -371,4 +371,11 @@ until triaged.
 
 | ID | Characterization test | Intended-behavior test |
 |----|-----------------------|------------------------|
+| F-014 | `unity/SimTests/IntakeFeatureCampaignCheck.cs::IntakeFeatureCampaignCheck.NoiseLog` | `unity/SimTests/IntakeFeatureCampaignCheck.cs::IntakeFeatureCampaignCheck.NoiseLog` (expected-fail) |
+| F-019 | `unity/SimTests/IntakeFeatureCampaignCheck.cs::IntakeFeatureCampaignCheck.DemoNotEndedByConquest` | none: the owner has not ruled which demo end holds |
+| F-020 | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.EndlessBanking` | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.EndlessBanking` (expected-fail), through the tuning pause rows |
+| F-021 | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.StatReaders` | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.StatReaders` (expected-fail) |
+| F-023 | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.SignatureNodes` | `unity/SimTests/IntakeFeatureRunCheck.cs::IntakeFeatureRunCheck.SignatureNodes` (expected-fail) |
+| F-028 | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.FirstLoadKey` | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.FirstLoadKey` (expected-fail) |
+| F-029 | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.RampageTuning` | `unity/SimTests/IntakeFeatureParityCheck.cs::IntakeFeatureParityCheck.RampageTuning` (expected-fail) |
 | F-031 | `unity/SimTests/SaveCheck.cs::SaveCheck.Run`, `unity/SimTests/FarBeastCheck.cs::FarBeastCheck.Run` (per-run folders) | none: fixed in test code |

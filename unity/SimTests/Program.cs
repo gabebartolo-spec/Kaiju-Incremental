@@ -130,6 +130,11 @@ static class Program
         failures += LeapCheck.Run(RepoRoot());
         failures += SlowmoCheck.Run(RepoRoot());
         failures += WindowLightsCheck.Run(RepoRoot());
+        // intake:testing-features
+        failures += IntakeFeatureCampaignCheck.Run(RepoRoot());
+        failures += IntakeFeatureTreeCheck.Run(RepoRoot());
+        failures += IntakeFeatureRunCheck.Run(RepoRoot());
+        failures += IntakeFeatureParityCheck.Run(RepoRoot());
         // Every check put the player folder back: the guard holds at the end too.
         failures += IntakeGuard.Report(repo, "end").Count;
         IntakeGuard.End(sessionUser);
