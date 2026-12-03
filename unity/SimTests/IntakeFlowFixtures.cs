@@ -31,6 +31,7 @@ sealed class FlowReplay
         { "TreeScreen.Press", new[] { "TreeText.RingsOpen", "Buy", "TreeText.BoughtSounds" } },
         { "TreeScreen.Bought", new[] { "TreeText.Bank", "SaveFile.SaveGame", "TreeText.DemoOver", "SaveFile.SaveGame", "TreeText.Evolves", "TreeText.RevealOf" } },
         { "Quit.Now", new[] { "Opt.Save" } },
+        { "GameFlow.BankUnfinished", new[] { "SaveFile.Bank", "SaveFile.SaveGame" } },
     };
 
     // GameFlow's static state: the save in play, its slot and the run being started or played.
@@ -135,6 +136,14 @@ sealed class FlowReplay
         Now = "Results";
         Owed = GlobeMissions.AfterRun(Save, Pending, result);
         return endless || Owed.pending ? "BACK" : "EVOLVE";
+    }
+
+    // GameFlow.BankUnfinished: the window closed mid-run banks the run as it stands (Open question 5, ruled
+    // 2026-12-03: quitting is an end).
+    public void BankUnfinished(GDict result)
+    {
+        SaveFile.Bank(Save, result, Pending != null && Pending.endless);
+        SaveFile.SaveGame(Save);
     }
 
     // The results' button once the count is done: the tree, or the owed mission as its own screen.

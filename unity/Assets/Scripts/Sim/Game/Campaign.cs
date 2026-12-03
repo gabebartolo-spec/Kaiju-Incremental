@@ -89,10 +89,15 @@ namespace Kaiju.Sim
             }
             save[key] = opened;
         }
-        // D-466: unlocks are meta progression; a New Kaiju keeps the titans the slot already opened.
+        // D-466: unlocks are meta progression; a New Kaiju keeps the titans the slot already opened. A demo
+        // save's unlocks never reach the full game (D-145, director 2026-12-03, intake Open question 4).
 
         public static GDict CarryUnlocks(GDict old, GDict fresh)
         {
+            if (!Demo.Enabled() && old.Get("demo", false) == true)
+            {
+                return fresh;
+            }
             var key = Gd.Str(Content.Section("creation")["save_key"]);
             GArray<Variant> opened = old.Get(key, Gd.Arr());
             if (!opened.IsEmpty())

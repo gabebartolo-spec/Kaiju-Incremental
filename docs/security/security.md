@@ -112,7 +112,7 @@ Godot's `autoload/player_settings.gd::load_saved` applies the same rules to `set
 
 **Feedback text.** The report's text box is capped at tuning `feedback.max_chars` (4000) characters (`FeedbackPanel.TextBox` sets `characterLimit`). The text goes into `report.txt` as typed.
 
-**Command-line flags.** Flags are read where they are used, with no registry ([Open question 2](../intake-findings.md#open-questions)) and no gating to development builds: no `Debug.isDebugBuild` or `DEVELOPMENT_BUILD` check exists under `unity/Assets/Scripts`, so the shipped player honours every flag. `-rampage-clip`, `-rampage-stats` and `-rampage-scout` take a path and write there. A bad numeric value throws (F-018). The full list is in [api-reference.md](../architecture/api-reference.md).
+**Command-line flags.** Flags are read where they are used, with no registry, by design (D-486, [Open question 2](../intake-findings.md#open-questions)) and no gating to development builds: no `Debug.isDebugBuild` or `DEVELOPMENT_BUILD` check exists under `unity/Assets/Scripts`, so the shipped player honours every flag. `-rampage-clip`, `-rampage-stats` and `-rampage-scout` take a path and write there. A bad numeric value throws (F-018). The full list is in [api-reference.md](../architecture/api-reference.md).
 
 ## Rate limiting and quota
 

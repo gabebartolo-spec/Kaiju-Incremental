@@ -139,7 +139,7 @@ Loads the slot and goes to the globe (OP-082). A slot's plate shows its kaiju an
 Implemented in `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ContinueSlot` (+ `GameFlow.Continue`, `unity/Assets/Scripts/GameLogic/TitleMenu.cs::Kaiju.Game.TitleMenu.PlateText`); Godot `scenes/main.gd::_continue_slot`.
 
 ### New Kaiju on a slot
-Opens Kaiju Creation for the slot (OP-083). A taken slot asks YES, START OVER first. Nothing is saved until the kaiju is made; the titans the slot already unlocked carry over (D-466).
+Opens Kaiju Creation for the slot (OP-083). A taken slot asks YES, START OVER first. Nothing is saved until the kaiju is made; the titans the slot already unlocked carry over (D-466), except a demo save's in a full build (D-486).
 Implemented in `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.NewGame` (+ `unity/Assets/Scripts/GameLogic/TitleMenu.cs::Kaiju.Game.TitleMenu.NeedsConfirm`, `unity/Assets/Scripts/Sim/Game/Campaign.cs::Kaiju.Sim.Campaign.CarryUnlocks`); Godot `scenes/main.gd::_new_game`.
 
 ### Delete a slot
@@ -403,7 +403,7 @@ The rampage report over the wrecked city: the headline, a verdict against the be
 Implemented in `unity/Assets/Scripts/Game/Screens/ResultsScreen.cs::ResultsScreen` (+ `unity/Assets/Scripts/Game/Screens/ResultsCount.cs::ResultsCount`, `unity/Assets/Scripts/GameLogic/ResultsRows.cs::Kaiju.Game.ResultsRows`, `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished`); Godot `scenes/results_screen.gd`.
 
 ### Banking a rampage
-On every ending (death, city fallen or END RAMPAGE) a normal-mode run adds its biomass, one run, its city seconds and the demo totals, and merges the best record (D-259, "Keep it all" on defeat). An Endless run banks nothing but the lab card and specimen.
+On every ending (death, city fallen, END RAMPAGE or closing the game mid-run, D-486) a normal-mode run adds its biomass, one run, its city seconds and the demo totals, and merges the best record (D-259, "Keep it all" on defeat). An Endless run banks nothing but the lab card and specimen.
 Implemented in `unity/Assets/Scripts/GameLogic/SaveFile.cs::Kaiju.Game.SaveFile.Bank`; Godot `scenes/main.gd::_on_rampage_finished`.
 
 ## Evolution tree

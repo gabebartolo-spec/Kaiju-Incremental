@@ -109,7 +109,7 @@ All in-game routes are reached by the local player; "player" in the table means 
 | Empty | Active | NEW KAIJU, then INJECT SPECIAL K on a titan | OP-083, OP-085 | player | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnSpeciesChosen` (`SaveFile.NewSave`, `Campaign.CarryUnlocks`, sets `demo`, `SaveFile.SaveGame`); Godot `scenes/main.gd::_on_species_chosen` |
 | Active | Active (new kaiju) | NEW KAIJU on a taken slot, YES, START OVER, then INJECT | OP-083, OP-085 | player, after the title's confirm (`TitleMenu.NeedsConfirm`) | `GameFlow.OnSpeciesChosen`: a fresh save that keeps only `titans_unlocked` (D-466) |
 | Unreadable | Active | as above | OP-083, OP-085 | player, after the confirm | `GameFlow.OnSpeciesChosen`; `LoadGame` gave `{}`, so nothing carries over |
-| Not in this version | Active | as above | OP-083, OP-085 | player, after the confirm | `GameFlow.OnSpeciesChosen`; the old save's `titans_unlocked` carries over ([Open question 4](../intake-findings.md#open-questions)) |
+| Not in this version | Active | as above | OP-083, OP-085 | player, after the confirm | `GameFlow.OnSpeciesChosen`; the old save's `titans_unlocked` carries over, except a demo save's into a full build (D-486) |
 | Active, Unreadable, Not in this version | Empty | DELETE, then YES, DELETE | OP-084 | player, after the title's confirm | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.DeleteSlot` (`SaveFile.DeleteSave`); Godot `scenes/main.gd::_delete_slot` |
 | Legacy | Active (or Not in this version, by the same gate) | any `SaveFile.HasSave` call (the title builds its plates) | none (JOB, OP-095) | the game itself | `unity/Assets/Scripts/GameLogic/SaveFile.Legacy.cs::Kaiju.Game.SaveFile.AdoptLegacy`; Godot `autoload/save_file.gd::adopt_legacy` |
 | Active | Unreadable | the file is damaged, or a newer build wrote a higher `version` | none (off-game) | anything outside the game that writes the file | `SaveFile.Migrate` refuses the version; `Json.ParseDict` fails on bad JSON |
@@ -138,7 +138,7 @@ Writers searched per state field (Unity, under `unity/Assets/Scripts`; Godot mir
 ### Not in this version
 - **Operations still allowed:** as Unreadable: start over (OP-083, OP-085) and delete (OP-084), each after a confirm; CONTINUE refused by `TitleMenu.PlateOff` and skipped by `SaveFile.LatestSlot`.
 - **Ways out:** start over and delete, by the player; off-game, a build where `Demo.Continues` is true for it. Intent: the comment on `GameFlow.OnSpeciesChosen` ("a demo save never continues in the full game (D-145)").
-- **Credentials that survive entry:** none exist. Slot data that survives a start over: `titans_unlocked` (`Campaign.CarryUnlocks`, D-466), including from a demo save; D-145 says demo saves don't carry over ([Open question 4](../intake-findings.md#open-questions)).
+- **Credentials that survive entry:** none exist. Slot data that survives a start over: `titans_unlocked` (`Campaign.CarryUnlocks`, D-466), except a demo save's in a full build (D-145, D-486).
 
 ## Completeness and validation rules
 

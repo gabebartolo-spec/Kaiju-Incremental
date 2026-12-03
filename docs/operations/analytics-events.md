@@ -20,7 +20,7 @@ Kaiju Incremental has no product analytics. Neither the Unity port (the system) 
 - `unity/ProjectSettings/UnityConnectSettings.asset`: every Unity cloud service is off.
 - Emit wrapper, event definition, identify call site: none exist.
 
-> Crash and error telemetry: none. Unity cloud crash reporting is off, and the only setting that may still reach Unity is `submitAnalytics` (F-016, see [external-integrations.md](../architecture/external-integrations.md)). Local logs are listed under "Related in-process events and local logs" below. They are out of scope for this catalog.
+> Crash and error telemetry: none. Unity cloud crash reporting is off, and `submitAnalytics` is off since D-486 (F-016 fixed, see [external-integrations.md](../architecture/external-integrations.md)). Local logs are listed under "Related in-process events and local logs" below. They are out of scope for this catalog.
 
 ## Setup and enablement
 
@@ -28,7 +28,7 @@ None. There is nothing to load, initialise or gate:
 
 - **No SDK.** The Unity manifest and lock name no `com.unity.analytics`, `com.unity.services.*` or third-party analytics or crash package. The full package list is in [external-integrations.md](../architecture/external-integrations.md).
 - **Unity services off.** `UnityConnectSettings.asset` has `m_Enabled: 0` for Unity Connect, `UnityAnalyticsSettings`, `InsightsSettings`, `PerformanceReportingSettings`, Ads and Purchasing, and `m_EnableCloudDiagnosticsReporting: 0` for crash reporting. `ProjectSettings.asset` has empty `cloudProjectId` and `organizationId`, `cloudEnabled: 0` and `enableCrashReportAPI: 0`.
-- **One open setting.** `ProjectSettings.asset` has `submitAnalytics: 1`. The repo can't show what a built player sends because of it. That is F-016 and [Open question 1](../intake-findings.md#open-questions); [configuration.md](configuration.md) lists the setting.
+- **No open setting.** `ProjectSettings.asset` has `submitAnalytics: 0` since D-486 (F-016 fixed, [Open question 1](../intake-findings.md#open-questions) ruled); [configuration.md](configuration.md) lists the setting.
 - **No code.** No script under `unity/Assets`, `autoload/`, `scenes/`, `sim/`, `native/` or `unity/native/` calls an analytics, telemetry or crash-report API. The game's only outbound hand-offs are the two shell openers in [external-integrations.md](../architecture/external-integrations.md).
 - **Godot reference.** No analytics code or setting in `project.godot`, `export_presets.cfg` or the scripts.
 
@@ -64,7 +64,7 @@ These look like telemetry at first glance. None of them leaves the player's mach
 
 ## Gotchas for implementers
 
-1. **`submitAnalytics: 1` is the one unconfirmed path.** Until a built exe is checked (F-016, Open question 1), don't write "the game never goes online" anywhere.
+1. **`submitAnalytics` is off** (D-486, F-016 fixed). A built exe hasn't been checked, so still don't write "the game never goes online" anywhere.
 2. **Don't hang analytics on the sim event stream or `EventBus`.** OP-031 feeds the views every step, and the `EventBus` signals have no listener (F-017). Neither is a ready-made telemetry hook, and hard rule 3 keeps `sim/` free of Node, Scene and UI dependencies.
 3. **Adding telemetry changes what the game is.** The game is offline and single-player, so an analytics SDK would be its first network dependency. That is the director's call, recorded in `docs/DECISIONS.md`.
 4. **Diagnostic flags work in the shipped player.** `-rampage-stats` and `-audio-log` are not limited to development builds ([security.md](../security/security.md)). They only write local files.

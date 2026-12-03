@@ -150,13 +150,6 @@ public sealed partial class GameFlow : MonoBehaviour
         SettingsApply.Boot();
     }
 
-    // The window's own close (Alt+F4, the X) leaves as the QUIT buttons do (main.gd _notification).
-    static bool WantsToQuit()
-    {
-        if (!Quit.Quitting && !smokeOver) Quit.Now();
-        return true;
-    }
-
     void Mark(State state)
     {
         Now = state;
@@ -312,6 +305,7 @@ public sealed partial class GameFlow : MonoBehaviour
         RampageGame.HostTimeUp = smoke ? SMOKE_TIMEUP : 0;
         Debug.Log($"flow: rampage starting, run {Pending.runIndex}, continent {(Pending.continent != "" ? Pending.continent : "none")}, tier {Pending.tier}, endless {Pending.endless}, biomass {Biomass()}");
         game = new GameObject("rampage").AddComponent<RampageGame>();
+        banked = false;
         RampageGame.Request = null;
         game.Finished += OnFinished;
         game.PauseRequested += OnPause;
@@ -324,6 +318,7 @@ public sealed partial class GameFlow : MonoBehaviour
     {
         if (pause != null) Destroy(pause.gameObject);
         pause = null;
+        banked = true;
         bool endless = Pending != null && Pending.endless;
         S.GDict previous = SaveFile.Bank(Save, result, endless);
         SaveFile.SaveGame(Save);

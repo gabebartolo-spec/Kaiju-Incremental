@@ -69,7 +69,7 @@ There are no scripting define symbols (`scriptingDefineSymbols: {}` in `ProjectS
 
 The Godot game makes the same editor-or-export split with `OS.has_feature("template")` (`autoload/settings.gd`), reads data from `res://`, and writes to `user://` under `Godot/app_userdata/Kaiju Incremental` (`config/custom_user_dir_name` in `project.godot`).
 
-> Undetermined: what Unity resolves `Application.persistentDataPath` to on a player's PC is the engine's, from the company and product names (see [data-model.md](../architecture/data-model.md)). Whether a built player contacts Unity because of `submitAnalytics: 1` is unconfirmed (F-016, Open question 1). No secret is supplied to the game.
+> Undetermined: what Unity resolves `Application.persistentDataPath` to on a player's PC is the engine's, from the company and product names (see [data-model.md](../architecture/data-model.md)). `submitAnalytics` is off since D-486 (F-016 fixed, Open question 1 ruled). No secret is supplied to the game.
 
 ## Settings
 
@@ -216,7 +216,7 @@ Config sources that disagree:
 | Splash screen | off |
 | Input handler | `activeInputHandler` 0, the old Input Manager |
 
-`SetupRendering` creates or reuses `Assets/Settings/SliceHdrp.asset` as the default and quality pipeline and registers the AgX and post-fx passes. The committed `ProjectSettings.asset` already holds the same values. Settings no build step touches: `bundleVersion` 1.0, `useDeterministicCompilation` 1, `allowUnsafeCode` 0, `submitAnalytics` 1 (F-016). The editor version is `6000.3.23f1` (`ProjectVersion.txt`). Packages are pinned in `unity/Packages/manifest.json` and `packages-lock.json` and listed in [external-integrations.md](../architecture/external-integrations.md).
+`SetupRendering` creates or reuses `Assets/Settings/SliceHdrp.asset` as the default and quality pipeline and registers the AgX and post-fx passes. The committed `ProjectSettings.asset` already holds the same values. Settings no build step touches: `bundleVersion` 1.0, `useDeterministicCompilation` 1, `allowUnsafeCode` 0, `submitAnalytics` 0 (D-486, F-016 fixed). The editor version is `6000.3.23f1` (`ProjectVersion.txt`). Packages are pinned in `unity/Packages/manifest.json` and `packages-lock.json` and listed in [external-integrations.md](../architecture/external-integrations.md).
 
 ### Godot reference
 
@@ -273,7 +273,7 @@ Test settings: `unity/SimTests/Program.cs` (dotnet, no Unity) with `SaveCheck` a
 | Version passed to the first-load mark | `"1.0"` then `"1.1"` in `LoadingCheck.FirstLoads` | `Application.version`, always `1.0` | yes | The check passes while the shipped note never returns (F-028) |
 | Launch flags honoured | yes | yes | no | A player can start any developer mode ([security.md](../security/security.md)) |
 | Development build | n/a (no Unity in SimTests) | no (`BuildOptions.None`) | n/a | none |
-| Unity analytics | n/a | `submitAnalytics: 1`, effect unconfirmed | n/a | Open question 1 (F-016) |
+| Unity analytics | n/a | `submitAnalytics: 0` (off) | n/a | D-486 (F-016 fixed) |
 
 ## Scripts
 

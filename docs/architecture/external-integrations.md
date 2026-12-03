@@ -59,7 +59,7 @@ The project's hard rule is no runtime AI. The director also asked whether the sh
   - `unity/Assets/Scripts/Game/Audio/AudioClips.cs::AudioClips.Load` uses `UnityWebRequestMultimedia.GetAudioClip`, but only on a `file://` URI built from a local path by `AudioClips.PathOf`. It reads `.ogg` files from disk.
   - `Application.OpenURL` is called in two places, and both hand the target to Windows. `DemoEndScreen.Opener` opens the Itch page in the player's browser when they press LEAVE FEEDBACK. `FeedbackKeys.Opener` opens the local report folder as a `file:` URI.
   - In `UnityConnectSettings.asset`, Unity Connect, Analytics, Ads, Purchasing, cloud crash reporting and performance reporting are all off (`m_Enabled: 0`). `cloudProjectId` and `organizationId` are empty.
-  - `ProjectSettings.asset` has `submitAnalytics: 1`. This is likely the Player Settings "Hardware Statistics" option, which a Unity Personal licence may not be able to switch off. The repo can't show whether a built player contacts Unity at startup (F-016).
+  - `ProjectSettings.asset` has `submitAnalytics: 0`: switched off on the director's ruling of 2026-12-03 (D-486, F-016 fixed). It was 1, likely the Player Settings "Hardware Statistics" option.
 - **Godot reference.** No `HTTPRequest`, `HTTPClient`, socket or `OS.execute` call in `scenes/`, `autoload/` or `sim/`. `scenes/demo_end.gd` and `scenes/feedback_panel.gd` each keep an `opener` that calls `OS.shell_open` for the same two targets.
 - **No runtime AI.** Neither engine ships an LLM, a diffusion model or a network model. AI-made assets (Tripo models, ElevenLabs sounds, Suno music) are baked files made by hand outside the repo; nothing in the repo calls those services.
 
@@ -76,7 +76,7 @@ flowchart TB
     OS["Windows shell: browser, file manager"]
   end
   subgraph Unity["Unity Technologies"]
-    Stats["hardware statistics endpoint (unconfirmed, F-016)"]
+    Stats["hardware statistics endpoint (off since D-486, F-016 fixed)"]
   end
   Itch["itch.io page"]
 
@@ -86,7 +86,7 @@ flowchart TB
   Game -->|"file:// reads, save writes"| Files
   Game -->|"Application.OpenURL"| OS
   OS -.->|"player opens the link"| Itch
-  Game -.->|"submitAnalytics: 1, not shown by the repo"| Stats
+  Game -.->|"submitAnalytics: 0 since D-486"| Stats
 ```
 
 Solid edges are direct calls from the game. Dotted edges are a hand-off the player starts and an unconfirmed engine call. Build, CI and developer tooling are left out of this diagram; they are listed below.
@@ -151,7 +151,7 @@ Solid edges are direct calls from the game. Dotted edges are a hand-off the play
 **Where it is initialized / configured.** `unity/Packages/manifest.json`. `unity/Packages/packages-lock.json` resolves the registry packages from `https://packages.unity.com`, which the editor reaches when it resolves packages, not the player.
 
 - `com.unity.pipeline` 0.10.0-exp.1 is declared but no assembly definition, script or editor file references it. It brings in `com.unity.test-framework`, `com.unity.nuget.mono-cecil` and `com.unity.nuget.newtonsoft-json` (F-015).
-- Unity Connect services: all off in `UnityConnectSettings.asset`, with no cloud project. `ProjectSettings.asset` sets `submitAnalytics: 1`, `enableCrashReportAPI: 0`, `cloudEnabled: 0` and `m_ShowUnitySplashScreen: 0` (F-016).
+- Unity Connect services: all off in `UnityConnectSettings.asset`, with no cloud project. `ProjectSettings.asset` sets `submitAnalytics: 0` (D-486), `enableCrashReportAPI: 0`, `cloudEnabled: 0` and `m_ShowUnitySplashScreen: 0` (F-016).
 
 **Credentials / setup.** A Unity licence on the PC that opens or builds the project; nothing in the repo. CI never opens Unity ([file-tree.md](file-tree.md), Gotchas).
 
@@ -253,7 +253,7 @@ Meshy, Mixamo and Steam appear in docs only: no code, tool or CI file references
 ## Gotchas for implementers
 
 1. **`UnityWebRequest` is not a network call here.** `AudioClips.Load` is the only user, on `file://` URIs. A new use with an `http` URL would be the game's first network call.
-2. **`submitAnalytics: 1` is unconfirmed.** The repo can't show what a built player sends. Check a built exe before claiming the game never goes online (F-016).
+2. **`submitAnalytics` is off** (D-486, F-016 fixed). Unity's own engine may still behave differently on a Personal licence; check a built exe before claiming the game never goes online.
 3. **`com.unity.pipeline` is unused but cleared.** Removing it is a manifest change outside intake (F-015).
 4. **Both openers are swappable statics.** Smoke runs and tests replace `DemoEndScreen.Opener` and `FeedbackKeys.Opener`; production code must keep calling them, not `Application.OpenURL` directly, or a smoke run opens a browser.
 5. **Godot downloads in CI have no checksum.** Only gitleaks is hash-checked.

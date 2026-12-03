@@ -514,7 +514,9 @@ static class AuthorizationMatrixCheck
                 string raw3 = Raw(3);
                 GDict back = StartOver(2, Croc);
                 Ok(L(back, "specimen") == 1 && L(back, "runs") == 0 && Gd.Str(back.Get("species", "")) == Croc, $"{kind}: the slot holds a fresh croc K-01");
-                Ok(HasUnlock(back, "komodo"), $"{kind}: the old save's titans_unlocked survives the start over (Open question 4)");
+                // D-145 wins over D-466 for a demo save in a full build (director 2026-12-03, Open question 4).
+                bool keeps = kind != "demo save in full build";
+                Ok(HasUnlock(back, "komodo") == keeps, $"{kind}: the old save's titans_unlocked {(keeps ? "survives" : "is dropped at")} the start over");
                 Ok(SaveFile.Info(2).Continues, $"{kind}: the slot is Active again");
                 Ok(Raw(3) == raw3, $"{kind}: slot 3 is left byte for byte");
             }

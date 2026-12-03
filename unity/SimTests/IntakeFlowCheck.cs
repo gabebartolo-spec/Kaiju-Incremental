@@ -180,7 +180,7 @@ static class IntakeFlowCheck
             f.SpeciesChosen(steps.Species);
             GDict back = SaveFile.LoadGame(2);
             Check(L(back, "specimen") == 1 && L(back, "runs") == 0 && L(back, "rubble") == 0 && L(back, "seed") == PIN, "slot 2 holds a fresh K-01 on the pinned seed (OP-085)");
-            Check(back.Get(UnlockKey(), Gd.Arr()).Obj is GArray<Variant> u && u.Has("komodo"), "the titans slot 2 had opened carry over (Open question 4, cited)");
+            Check(back.Get(UnlockKey(), Gd.Arr()).Obj is GArray<Variant> u && u.Has("komodo"), "the titans slot 2 had opened carry over within the demo (Open question 4, ruled 2026-12-03)");
             Check(back.Get("demo", false) == true && SaveFile.Info(2).Continues && f.Now == "Globe", "the save is marked demo and continues; the globe follows");
             Check(Raw(3) == raw3, "slot 3 is left byte for byte");
         }
@@ -290,11 +290,18 @@ static class IntakeFlowCheck
             Check(ended != null && Gd.Str(ended["reason"]) == "ended", "END RAMPAGE ends the run with reason ended (OP-089)");
             Check(Raw(2) == started, "the rampage writes nothing to the slot while it plays");
 
-            // Negative variant: closing the window mid-run (Quit.Now) banks nothing; only the start is on disk
-            // (Open question 5, ruled noted, no finding).
-            GDict disk = SaveFile.LoadGame(2);
-            Check(L(disk, "runs") == RunsOf(2) && L(disk, "rubble") == RubbleOf(2) && Gd.Str(disk["last_time"]) == req.time,
-                "a run left without its end keeps the slot's runs and biomass; its time and weather are already written");
+            // Closing the window mid-run banks the run as it stands (GameFlow.BankUnfinished; Open question 5, ruled
+            // 2026-12-03: quitting is an end). The run stopped at 3 s stands in for the sim's result at the close.
+            GDict before = SaveFile.LoadGame(2);
+            Check(L(before, "runs") == RunsOf(2) && L(before, "rubble") == RubbleOf(2) && Gd.Str(before["last_time"]) == req.time,
+                "before the close the slot holds only the run's start: its time and weather");
+            if (ended != null)
+            {
+                f.BankUnfinished(ended);
+                GDict disk = SaveFile.LoadGame(2);
+                Check(L(disk, "runs") == RunsOf(2) + 1 && L(disk, "rubble") == RubbleOf(2) + L(ended, "rubble"),
+                    $"a run closed mid-play banks one run and its {L(ended, "rubble")} biomass to the slot on disk");
+            }
         }
         finally
         {
@@ -539,7 +546,11 @@ static class IntakeFlowCheck
         foreach (var pair in Sequences)
         {
             string[] parts = pair.Key.Split('.');
-            string source = File.ReadAllText(files[parts[0]]);
+            // GameFlow is a partial class: read every GameFlow*.cs, as the compiler does.
+            string source = parts[0] == "GameFlow"
+                ? string.Concat(Directory.GetFiles(Path.GetDirectoryName(files["GameFlow"]), "GameFlow*.cs")
+                    .OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText))
+                : File.ReadAllText(files[parts[0]]);
             if (parts[0] == "Quit") source = source.Substring(source.IndexOf("class Quit", StringComparison.Ordinal));
             string body = Body(source, parts[1]);
             string got = body == null ? "(no such method)" : string.Join(", ", Calls(body));
