@@ -39,6 +39,8 @@ until triaged.
 | F-027 | The `-graphics` flag's comment says the forced level is never saved unless the player changes it; quitting saves it to the settings file | Low | settings | open | intake:document-authorization |
 | F-028 | The first-load note is keyed on `Application.version`, which is the committed `bundleVersion` 1.0 for every build, so a new build never brings the note back | Low | build config | open | intake:document-config |
 | F-029 | `unity/Assets/StreamingAssets/tuning.json` (84 keys) is read by the shipped game but sits outside `data/` with no schema; six C# field defaults disagree with it and `settle_per_tick` is never read | Low | build config | open | intake:document-config |
+| F-030 | No script or workflow runs the Unity player or its view code: CI runs only SimTests, `-flow-smoke` is never run, and the type check is local | Low | testing | open | intake:testing-setup |
+| F-031 | `SaveCheck` and `FarBeastCheck` used fixed temp folders, so two SimTests runs at once could delete each other's files, and `FarBeastCheck` left its folder behind | Low | testing | fixed (intake:testing-setup commit) | intake:testing-setup |
 
 ## Open questions
 
@@ -345,7 +347,28 @@ until triaged.
 - **Surfaced in:** [operations/configuration.md](operations/configuration.md)
 - **Tests:** none: a configuration file with no schema; evidence: `python tools/lint/data_schemas.py` lists only `data/*.json`, and the defaults comparison of `SliceData.cs` against the file (see the configuration doc's audit)
 
+### F-030 No automated run covers the Unity player or its view code
+- **Severity:** Low (testing). Row: Low, a hardening gap with no harm shown; no adjustment
+- **Status:** open
+- **Location:** `.github/workflows/unity.yml`, `unity/Assets/Scripts/Game/GameFlow.Paths.cs::GameFlow.SmokeBoot`, `tools/unity/typecheck.sh`
+- **What:** The `unity.yml` job `sim-csharp` builds and runs only `unity/SimTests`, which compiles `Sim/`, `GameLogic/` and the 37 `Rampage/` files the project names. The rest of the Unity code (`Game/`, the screens, the other `Rampage/` files) is compiled only by `tools/unity/typecheck.sh` on a PC with a Unity install, through the local push gate. The player's own end-to-end check, `-flow-smoke` (OP-032), which plays the whole loop with its own checks, is started by no script or workflow. The project has no Unity Test Framework package. On this machine the type check and the player are blocked (no `unity/Library`, no build, and the smoke opens a window).
+- **Impact:** A regression in the screens, the boot or the view code passes CI. It shows only when someone opens the editor or plays a build.
+- **Recommendation:** Run `-flow-smoke` on a built player in a scheduled or main-only job (or on the PC through `bash C:/kt/gpu_slot.sh`), and add the type check where an editor is installed. Not applied: intake records only.
+- **Surfaced in:** [operations/configuration.md](operations/configuration.md) (the Scripts row for `tools/intake/test.sh`)
+- **Tests:** none: a missing CI run, nothing to execute here; evidence: `bash tools/intake/test.sh e2e` reports `BLOCKED unity_flow_smoke`, and `grep -rln -- "-flow-smoke" --include=*.sh --include=*.py --include=*.yml .` finds no runner
+
+### F-031 Two SimTests checks shared fixed temp folders
+- **Severity:** Low (testing). Row: Low, inconsistency in test code, nothing stored by the game; no adjustment
+- **Status:** fixed (intake:testing-setup commit)
+- **Location:** `unity/SimTests/SaveCheck.cs::SaveCheck.Run`, `unity/SimTests/FarBeastCheck.cs::FarBeastCheck.Run`
+- **What:** Every other check made a per-run folder (`Guid.NewGuid`) under the temp folder and deleted it in `finally`. `SaveCheck` used `%TEMP%\kaiju_save_check` and deleted it at the start, so a second SimTests run at the same time (parallel worktrees on one PC) could delete the first one's save files mid-check. `FarBeastCheck` used `%TEMP%\kaiju_far_beast_check` and never removed it; the folder was still in `%TEMP%` when this item started.
+- **Impact:** A flaky SimTests failure when two runs overlap, and a leftover folder per machine. The game itself is not affected.
+- **Recommendation:** Per-run folders deleted in `finally`, as the other checks do. Applied in test code on the director's ruling of 2026-12-03.
+- **Surfaced in:** [architecture/file-tree.md](architecture/file-tree.md) (SimTests)
+- **Tests:** `unity/SimTests/SaveCheck.cs::SaveCheck.Run` and `unity/SimTests/FarBeastCheck.cs::FarBeastCheck.Run`, now on per-run folders; evidence: `SIM_NATIVE=on` and `SIM_NATIVE=off` `dotnet run --project unity/SimTests -c Release` ("save: 127 checks, 0 failed", "far beast: ok (9 checks)", exit 0), and afterwards no `kaiju_save_check_*` or `kaiju_far_beast_check_*` folder in `%TEMP%`
+
 ## Test coverage
 
 | ID | Characterization test | Intended-behavior test |
 |----|-----------------------|------------------------|
+| F-031 | `unity/SimTests/SaveCheck.cs::SaveCheck.Run`, `unity/SimTests/FarBeastCheck.cs::FarBeastCheck.Run` (per-run folders) | none: fixed in test code |

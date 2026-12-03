@@ -63,8 +63,9 @@ unity/                              The Unity port (D-470). Unity 6000.3.23f1, H
 │   ├── Settings/, HDRPDefaultResources/   HDRP pipeline assets
 │   └── Slice.unity                 The slice scene (SliceGame alone). Game.unity is made by the build, git-ignored
 ├── SimTests/                       net10.0 console app: the C# sim and GameLogic checked against Godot, no Unity
-│   ├── Program.cs                  Runs every *Check.Run, the golden RNG/hash values, then the log replay
-│   ├── *Check.cs                   54 checks, one per feature
+│   ├── Program.cs                  The intake guard first, then every *Check.Run, the golden RNG/hash values, the log replay
+│   ├── *Check.cs                   57 checks: 54 per feature, 3 intake smoke checks (Intake*Check.cs)
+│   ├── IntakeGuard.cs, IntakeFixtures.cs   Intake safety guard; tally, expected-fail, BLOCKED, scratch user folder, saves
 │   └── golden/                     Godot's own outputs (rng.json, log.json, *.txt) from tools/unity/dump_*.gd
 ├── native/                         kaiju_core.cpp + kaiju_sim.cpp -> one kaiju_core.dll (build.bat, MSVC, x64)
 ├── Packages/                       manifest.json and its lock
@@ -90,8 +91,9 @@ scenes/                             Godot presentation: 316 .gd, 52 .gdshader, m
 autoload/                           Godot singletons (project.godot [autoload]) and the save/settings scripts
 native/                             Godot GDExtension C++ (src/, SConstruct, godot-cpp submodule)
 tests/                              Godot suites: 93 run_*.gd, lib/ (362 files), fixtures/
-tools/                              Everything else (602 files):
+tools/                              Everything else (603 files):
 ├── lint/                           Lints and the hook scripts; check_cs.sh holds the C# lints
+├── intake/test.sh                  Intake test layers: unit, integration, e2e, all, over the runners above
 ├── run_tests.sh, run_touched.py    Godot suites; run_touched.py also runs SimTests when the Unity sim changes
 ├── capture/                        Stills and clips of the Godot game (README read, scripts not audited)
 ├── blender/, cascadeur/, kaiju_skin/, landmarks/, boats/, street_props/, port/   Model and motion pipelines
@@ -209,3 +211,5 @@ Also flagged while mapping: a comment in `unity/Assets/Scripts/Rampage/RampageLo
 - **Back-link:** [intake-existing-docs.md](../intake-existing-docs.md) now lists this doc in `related:`.
 - **Findings raised:** F-012, F-013.
 - **docs-check:** `guard docs-check` reports "docs consistent" after the last edit.
+
+2026-12-03, `intake:testing-setup`: added the test trees that item made: `unity/SimTests/IntakeGuard.cs`, `IntakeFixtures.cs` and three `Intake*Check.cs` files, and `tools/intake/test.sh`. The SimTests count is now 57 `*Check.cs` files and 56 `Check.Run` calls in `Program.cs`; the first audit's "54 `Check.Run` calls" was 53, since `TitleCityCheck` is reached through `TitleCheck`, not called from `Program.cs`. `tools/` count recounted with `git ls-files` plus the new script. `SaveCheck` and `FarBeastCheck` now use per-run temp folders (F-031).

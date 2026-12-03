@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using Kaiju.Game;
 using Kaiju.Sim;
 
 // The SimTests runner (CI job sim-csharp, twice: SIM_NATIVE on and off). Each *Check.Run returns its failure count.
@@ -18,13 +19,29 @@ static class Program
     // so far. Returns 0 only when nothing failed and no tick differs; 1 at once when SIM_NATIVE=on finds no DLL.
     static int Main()
     {
+        // The intake safety guard first (IntakeGuard.cs): no check runs unless every target is local and scratch.
+        string repo = RepoRoot();
+        bool local = IntakeGuard.Begin(repo).Count == 0;
+        string sessionUser = UserDir.Root;
+        if (!local)
+        {
+            IntakeGuard.End(sessionUser);
+            return 1;
+        }
+        failures += IntakeGuardCheck.Run(repo);
+        failures += IntakeSmokeCheck.Run();
         // SIM_NATIVE: off replays on the C# passes alone; on fails without the DLL, which CI needs,
         // since a replay that quietly fell back would pass without testing the DLL at all.
         string mode = Environment.GetEnvironmentVariable("SIM_NATIVE");
         ClassDB.UseNative = mode != "off";
         bool native = ClassDB.ClassExists("KaijuSettle");
         Console.WriteLine("native DLL: " + (native ? "on" : "off"));
-        if (mode == "on" && !native) return 1;
+        if (mode == "on" && !native)
+        {
+            IntakeGuard.End(sessionUser);
+            return 1;
+        }
+        failures += IntakeIntegrationSmokeCheck.Run(native);
         if (native) failures += BeamCheck.Run();
         if (native) failures += WaterCheck.Run();
         failures += RubbleCheck.Run();
@@ -113,6 +130,10 @@ static class Program
         failures += LeapCheck.Run(RepoRoot());
         failures += SlowmoCheck.Run(RepoRoot());
         failures += WindowLightsCheck.Run(RepoRoot());
+        // Every check put the player folder back: the guard holds at the end too.
+        failures += IntakeGuard.Report(repo, "end").Count;
+        IntakeGuard.End(sessionUser);
+        Console.WriteLine(Intake.Summary());
         return failures == 0 && differ == 0 ? 0 : 1;
     }
 

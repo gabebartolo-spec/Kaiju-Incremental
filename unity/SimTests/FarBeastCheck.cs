@@ -20,12 +20,21 @@ static class FarBeastCheck
         failed = 0;
         checks = 0;
         Kaiju.Sim.FileAccess.Root = repoRoot;
-        string dir = Path.Combine(Path.GetTempPath(), "kaiju_far_beast_check");
+        // Per run, removed after (F-031): two runs at once never share the bake, and none is left in temp.
+        string dir = Path.Combine(Path.GetTempPath(), "kaiju_far_beast_check_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
-        string why = CrocBake.ExportBeast(dir, repoRoot);
+        string why, json = "";
+        try
+        {
+            why = CrocBake.ExportBeast(dir, repoRoot);
+            if (why == "") json = File.ReadAllText(Path.Combine(dir, "far_beast.rig.json"));
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
         Check(why == "", "the far beast bakes from the repo's insectoid: " + why);
         if (why != "") return Report();
-        string json = File.ReadAllText(Path.Combine(dir, "far_beast.rig.json"));
         GDict cfg = Content.Section("skyline_rampage");
         var plan = new SkylineRampagePlan(cfg, new List<SkylineRampagePlan.Box>(), SHORE,
             Seeds.Derive(Seeds.Make("fx", 0), (long)SALT), SkylineRampage_PUFF);

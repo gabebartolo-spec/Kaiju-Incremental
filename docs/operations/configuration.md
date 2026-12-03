@@ -75,7 +75,7 @@ The Godot game makes the same editor-or-export split with `OS.has_feature("templ
 
 ### Environment variables
 
-The shipped game, in both engines, reads none: the only `Environment.GetEnvironmentVariable` calls in `unity/` are in `unity/SimTests/Program.cs`, and Godot's `OS.get_environment` appears only in `tests/` and `tools/unity/dump_sim_log.gd`. Everything below belongs to tooling: **52 distinct names**, in five groups (3 Unity build, 4 Godot build, 20 test, 16 developer gate, 9 CI). A name read by several scripts is counted once, in its first group.
+The shipped game, in both engines, reads none: the only `Environment.GetEnvironmentVariable` calls in `unity/` are in `unity/SimTests/Program.cs` and `unity/SimTests/IntakeGuard.cs`, and Godot's `OS.get_environment` appears only in `tests/` and `tools/unity/dump_sim_log.gd`. Everything below belongs to tooling: **54 distinct names**, in five groups (3 Unity build, 4 Godot build, 22 test, 16 developer gate, 9 CI). A name read by several scripts is counted once, in its first group.
 
 Out of scope: the art-authoring scripts under `tools/blender/`, `tools/cascadeur/` and `tools/kaiju_skin/` read their own variables (`MT_RES`, `KAIJU_FIT_DATA`, `TOEFLAT` and others). They make assets and neither build nor run the game, so they are not listed.
 
@@ -96,12 +96,12 @@ Out of scope: the art-authoring scripts under `tools/blender/`, `tools/cascadeur
 | `APPDATA` | Base for the `TEMPLATES` default; the scripts that start Godot overwrite it with a scratch folder for the child process | env | the OS's | No | `tools/export_windows.sh`, `tools/run_tests.sh`, `tools/unity/regen_sim.sh`, `tools/lint/log_smoke.sh` |
 | `BUTLER_API_KEY` | The itch.io upload credential | env (secret) | none | Only for `--push` | `tools/build_release.py::push` |
 
-**Test runs (20)**
+**Test runs (22)**
 
 | Setting | Controls | Source | Default | Required | Read in |
 |---|---|---|---|---|---|
 | `SIM_NATIVE` | `on`: fail if `kaiju_core.dll` is missing; `off`: C# passes only; unset: the DLL when present | env | unset | No (CI sets both) | `unity/SimTests/Program.cs::Program.Main`; set by `tools/run_touched.py::main` and `unity.yml` |
-| `SIM_LOG_TEXT` | Folder for text logs of a failed golden replay | env | unset (none written) | No | `unity/SimTests/Program.cs::Program.Main`, `tools/unity/dump_sim_log.gd` |
+| `SIM_LOG_TEXT` | Folder for text logs of a failed golden replay | env | unset (none written) | No | `unity/SimTests/Program.cs::Program.Main`, `unity/SimTests/IntakeGuard.cs::IntakeGuard.Report` (must exist and hold no tracked file), `tools/unity/dump_sim_log.gd` |
 | `KAIJU_NATIVE_REQUIRED` | `1`: a Godot native suite fails instead of skipping without the DLL | env | unset | No (CI sets `1`) | `tests/run_native_tests.gd` and four other `tests/run_*_tests.gd` |
 | `EXTRAS_ONLY` | Run only the harness self-test | env | `0` | No | `tools/run_tests.sh` |
 | `IMPORT_TIMEOUT` | Seconds for the project import | env | `600` | No | `tools/run_tests.sh` |
@@ -120,6 +120,8 @@ Out of scope: the art-authoring scripts under `tools/blender/`, `tools/cascadeur
 | `ONLY` | One log-smoke kind (`demo`, `rampage`, `street`, `audio`) | env | all | No | `tools/lint/log_smoke.sh` |
 | `AUDIO_ARGS` | Extra arguments for the audio runs | env | "" | No | `tools/lint/log_smoke.sh` |
 | `BEFORE_ENGINE` | A command that must succeed before each engine start | env | none | No | `tools/lint/log_smoke.sh` |
+| `INTAKE_LOGS` | Folder for the intake layer logs | env | a new temp dir | No | `tools/intake/test.sh` |
+| `GODOT_SUITE` | The Godot suite the intake unit layer runs | env | `campaign` | No | `tools/intake/test.sh` |
 
 **Developer gates (16)**
 
@@ -133,7 +135,7 @@ Out of scope: the art-authoring scripts under `tools/blender/`, `tools/cascadeur
 | `NEW_REF` | The newer end of the range | env (set by `prepush.sh`) | none | No | `tools/lint/prepush_picks.py` |
 | `BASE_REF` | The older end of the range | env (set by `prepush.sh`) | `origin/main` | No | `tools/lint/prepush_picks.py` |
 | `SPEED_GATE` | Script that blocks while a speed run holds the PC | env | `C:/kt/wait_window.sh`; no file means no gate | No | `tools/speed_gate.sh` |
-| `MIN_FREE_MB` | RAM floor before Godot starts | env | `6144` | No | `tools/speed_gate.sh` |
+| `MIN_FREE_MB` | RAM floor before Godot starts | env | `6144`; `tools/intake/test.sh` passes `2048` when unset | No | `tools/speed_gate.sh` |
 | `RAM_POLL_SECS` | Seconds between RAM reads | env | `5` | No | `tools/speed_gate.sh` |
 | `FREE_RAM_CMD` | Command printing free RAM in MB | env | Windows free physical memory through PowerShell | No | `tools/speed_gate.sh` |
 | `GPU_SLOT` | Wrapper for windowed Godot runs | env | `C:/kt/gpu_slot.sh` | No | `tools/wt_setup.sh` |
@@ -285,6 +287,7 @@ Test settings: `unity/SimTests/Program.cs` (dotnet, no Unity) with `SaveCheck` a
 | Regenerate the C# sim | `bash tools/unity/regen_sim.sh` | `gd2cs.py` output and golden logs from `sim/` |
 | Type check | `bash tools/unity/typecheck.sh` | Compiles `Assets/Scripts` against the editor's assemblies; needs `unity/Library` |
 | Touched tests | `python tools/run_touched.py [--list] [--engine]` | The suites nearest a change, SimTests included (CLAUDE.md, D-403) |
+| Intake test layers | `bash tools/intake/test.sh <unit\|integration\|e2e\|all>` | SimTests off and on, the tool tests, the native build, slice bake and core digests, one Godot suite and the Godot demo smoke; the Unity `-flow-smoke` is reported BLOCKED, and no workflow runs it (F-030) |
 | Godot suites | `tools/run_tests.sh [suites]` | Every Godot check CI runs |
 | Pre-push | `tools/prepush.sh`, `tools/lint/push_gate.sh` | Lints, picked suites and the Unity type check before a push |
 | Data schemas | `python tools/lint/data_schemas.py` | Checks `data/*.json` against `data/schemas/` |
@@ -326,3 +329,5 @@ For the Godot reference, set `GODOT`, and for an export the templates (`TEMPLATE
 - **No secret value** appears in this doc; the two credentials are named with their storage only.
 - **Human-voice pass:** by hand.
 - **Findings raised:** F-028, F-029. Cited: F-013, F-016, F-024, F-027.
+
+2026-12-03, `intake:testing-setup`: `tools/intake/test.sh` added two test variables (`INTAKE_LOGS`, `GODOT_SUITE`; 52 names became 54) and a `MIN_FREE_MB` default of 2048, and a row in Scripts. `unity/SimTests/Program.cs` now reads `SIM_LOG_TEXT` in the intake guard too (`unity/SimTests/IntakeGuard.cs::IntakeGuard.Report`), which stops the run when the folder is missing or holds tracked files.
