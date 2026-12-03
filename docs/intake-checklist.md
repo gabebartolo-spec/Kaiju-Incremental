@@ -88,6 +88,8 @@ bug fixes only, D-470/D-472). Run goes through Phase 3, attended.
 
 ## Phase 4: Gate
 
-- [ ] Wire the PR gate: unit and cheap integration layers on every PR, heavy layers on a schedule
+- [x] Wire the PR gate: unit and cheap integration layers on every PR, heavy layers on a schedule
+  - 2026-12-03: already wired before intake; no workflow change. Every PR runs `unity / sim-csharp` (SimTests native on and off: the intake feature, access matrix, ratchet, OWASP and flow checks; the slice bake; the C++ core digests), `lint / gitleaks` (PR range), `lint / project-lints` (the Python tool tests, `test_owasp_ci.py` included) and `tests / test` (Godot sim suites). The director made `project-lints` a required check on main on 2026-12-03 (`gh api .../branches/main/protection/required_status_checks` now lists test, doc-caps, gitleaks, sim-csharp, project-lints). Heavy layers (Godot engine suites, harness self-test, engine log smoke, slow suites) run on every push to main, not on a cron: the director ruled on 2026-12-03 to keep push-to-main as the heavy layer. No dependency audit is wired: there is no lockfile (F-026, #682). Seen running on CI on PR #658 (project-lints pass 40s, gitleaks pass 11s).
+  - Checkpoint: director ruled on 2026-12-03: make project-lints required; keep push-to-main for heavy layers, no nightly schedule.
 - [ ] Note the gate's environment needs and scope around known pre-existing failures
 - [ ] Close out the findings tracker: every finding ticketed, accepted as a risk, fixed or invalid
