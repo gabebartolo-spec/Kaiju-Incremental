@@ -106,102 +106,102 @@ Rows: 96 operations from the [inventory](../architecture/api-reference.md#operat
 
 | Op | player | Unreadable | Not in this version | Fields written | List scope |
 |----|--------|------------|---------------------|----------------|------------|
-| OP-001 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-002 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-003 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-004 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-005 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-006 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-007 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-008 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-009 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-010 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-011 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-012 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-013 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-014 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-015 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-016 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-017 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-018 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-019 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-020 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-021 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-022 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-023 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-024 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-025 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-026 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-027 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-028 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-029 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-030 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-031 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-032 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | slots in its own folder under `Application.temporaryCachePath` (`GameFlow.SMOKE_DIR`) | n/a |
-| OP-033 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | as OP-032, keeping the folder | n/a |
-| OP-034 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | PNG stills in the named folder | n/a |
-| OP-035 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-036 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-037 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-038 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-039 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-040 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-041 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-042 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-043 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | files in the named folder | n/a |
-| OP-044 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-045 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | a file at the named path | n/a |
-| OP-046 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-047 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-048 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-049 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-050 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | a file at the named path | n/a |
-| OP-051 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-052 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-053 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-054 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-055 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-056 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-057 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-058 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-059 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-060 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-061 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-062 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-063 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-064 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-065 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-066 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-067 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-068 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-069 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-070 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-071 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-072 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-073 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-074 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-075 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-076 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-077 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-078 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-079 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-080 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-081 | allow (process owner) [x] | n/a (1) [x] | n/a (1) [x] | none (no slot) | n/a |
-| OP-082 | allow (gate: save continues, title) [x] | deny (title: plate off) [x] (2) | deny (title: plate off) [x] (2) | `seed`, only when the save had none (`GameFlow.Continue`) | every slot 1..`save.slots` of this OS user (3) |
-| OP-083 | allow (gate: confirm when taken) [x] | allow (after confirm) [x] | allow (after confirm) [x] | none | as OP-082 (3) |
-| OP-084 | allow (after confirm) [x] | allow (after confirm) [x] | allow (after confirm) [x] | the slot file is removed | as OP-082 (3) |
-| OP-085 | allow (gate: titan selectable, rack only) [x] | allow (start over) [x] | allow (start over) [x] | the whole slot (`SaveFile.NewSave`), `titans_unlocked` carried over, `demo` | n/a |
-| OP-086 | allow (gate: continent open, globe pick only) [x] (6) | n/a (4) [x] | n/a (4) [x] | `lab_card` (OP-088 first), `last_time`, `last_weather`, `intro_size` | n/a |
-| OP-087 | allow (gate: continent open, globe pick only; conquered once, handler) [x] (6) | n/a (4) [x] | n/a (4) [x] | `conquered`, `bonuses`, `threat`, `titans_unlocked` on WIN; nothing changes on LOSE | n/a |
-| OP-088 | allow (gate: lab card owed, handler) [x] | n/a (4) [x] | n/a (4) [x] | `lab_card` | n/a |
-| OP-089 | allow (during a rampage) [x] (7) | n/a (4) [x] | n/a (4) [x] | none directly | n/a |
-| OP-090 | allow (raised by the run) [x] (7) | n/a (4) [x] | n/a (4) [x] | `specimen`, `lab_card` on a death; `rubble`, `runs`, `city_seconds`, `best`, `totals` outside Endless | n/a |
-| OP-091 | allow (after a real city's run) [x] | n/a (4) [x] | n/a (4) [x] | as OP-087 | n/a |
-| OP-092 | allow (gate: can buy, handler) [x] | n/a (4) [x] | n/a (4) [x] | `levels`, `rubble`; `demo_done` once, in a demo build | n/a |
-| OP-093 | allow (gate: demo done, tree button only) [x] | n/a (4) [x] | n/a (4) [x] | as OP-086 | n/a |
-| OP-094 | allow (gate: demo done, screen reached only after it is set) [x] | n/a (4) [x] | n/a (4) [x] | as OP-086, or none | n/a |
-| OP-095 | allow (the game itself, on any slot check) [x] | n/a (5) [x] | n/a (5) [x] | a whole slot from `save.json`; renames it `save.json.pre_slots` | n/a |
-| OP-096 | allow (the game itself) [x] | n/a (1) [x] | n/a (1) [x] | `first_load_done` (installation, not a slot) | n/a |
+| OP-001 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-002 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-003 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-004 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-005 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-006 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-007 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-008 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-009 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-010 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-011 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-012 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-013 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-014 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-015 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-016 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-017 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-018 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-019 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-020 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-021 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-022 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-023 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-024 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-025 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-026 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-027 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-028 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-029 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-030 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-031 | allow (process owner) [t] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-032 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | slots in its own folder under `Application.temporaryCachePath` (`GameFlow.SMOKE_DIR`) | n/a |
+| OP-033 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | as OP-032, keeping the folder | n/a |
+| OP-034 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | PNG stills in the named folder | n/a |
+| OP-035 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-036 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-037 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-038 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-039 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-040 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-041 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-042 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-043 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | files in the named folder | n/a |
+| OP-044 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-045 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | a file at the named path | n/a |
+| OP-046 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-047 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-048 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-049 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-050 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | a file at the named path | n/a |
+| OP-051 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-052 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-053 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-054 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-055 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-056 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-057 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-058 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-059 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-060 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-061 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-062 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-063 | allow (process owner) [n: needs a Unity player run with the flag; CI runs no player (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-064 | allow (process owner) [n: needs a Unity editor run; CI runs no editor (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-065 | allow (process owner) [n: needs a Unity editor run; CI runs no editor (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-066 | allow (process owner) [n: needs a Unity editor run; CI runs no editor (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-067 | allow (process owner) [n: needs a Unity editor run; CI runs no editor (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-068 | allow (process owner) [n: needs a Unity editor run; CI runs no editor (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-069 | allow (process owner) [n: needs a Unity editor run; CI runs no editor (F-030)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-070 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-071 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-072 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-073 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-074 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-075 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-076 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-077 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-078 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-079 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-080 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-081 | allow (process owner) [n: Godot reference, not the system under test (director ruling 2026-12-03)] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | none (no slot) | n/a |
+| OP-082 | allow (gate: save continues, title) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | deny (title: plate off) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (2) | deny (title: plate off) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (2) | `seed`, only when the save had none (`GameFlow.Continue`) | every slot 1..`save.slots` of this OS user (3) |
+| OP-083 | allow (gate: confirm when taken) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | allow (after confirm) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | allow (after confirm) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | none | as OP-082 (3) |
+| OP-084 | allow (after confirm) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | allow (after confirm) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | allow (after confirm) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | the slot file is removed | as OP-082 (3) |
+| OP-085 | allow (gate: titan selectable, rack only) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | allow (start over) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | allow (start over) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | the whole slot (`SaveFile.NewSave`), `titans_unlocked` carried over, `demo` | n/a |
+| OP-086 | allow (gate: continent open, globe pick only) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (6) | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `lab_card` (OP-088 first), `last_time`, `last_weather`, `intro_size` | n/a |
+| OP-087 | allow (gate: continent open, globe pick only; conquered once, handler) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (6) | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `conquered`, `bonuses`, `threat`, `titans_unlocked` on WIN; nothing changes on LOSE | n/a |
+| OP-088 | allow (gate: lab card owed, handler) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `lab_card` | n/a |
+| OP-089 | allow (during a rampage) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (7) | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | none directly | n/a |
+| OP-090 | allow (raised by the run) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] (7) | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `specimen`, `lab_card` on a death; `rubble`, `runs`, `city_seconds`, `best`, `totals` outside Endless | n/a |
+| OP-091 | allow (after a real city's run) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | as OP-087 | n/a |
+| OP-092 | allow (gate: can buy, handler) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | `levels`, `rubble`; `demo_done` once, in a demo build | n/a |
+| OP-093 | allow (gate: demo done, tree button only) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | as OP-086 | n/a |
+| OP-094 | allow (gate: demo done, screen reached only after it is set) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (4) [n: n/a, a slot in this state can't be in play] | n/a (4) [n: n/a, a slot in this state can't be in play] | as OP-086, or none | n/a |
+| OP-095 | allow (the game itself, on any slot check) [t] | n/a (5) [n: n/a, adoption writes only the first Empty slot] | n/a (5) [n: n/a, adoption writes only the first Empty slot] | a whole slot from `save.json`; renames it `save.json.pre_slots` | n/a |
+| OP-096 | allow (the game itself) [n: handler in Game/, not built by SimTests (F-030); row pins the GameLogic gates it calls] | n/a (1) [n: n/a, touches no save slot] | n/a (1) [n: n/a, touches no save slot] | `first_load_done` (installation, not a slot) | n/a |
 
 Row notes:
 
@@ -272,3 +272,4 @@ No default-deny. Every handler a screen, an event or a flag reaches runs, and an
 - **Second pass:** two blind readers derived every cell from the code at `c41d6f4a` (before the docstring pass): 288 cells compared, 269 agreed, 19 disagreed, 0 corrected. All 19 are the player column for OP-064 to OP-081 and OP-096, which the second reader marked `n/a` because those rows touch no slot. They stay `allow`: the person at the keyboard can run each of them and nothing checks (row note 1). The second reader also said nothing emits the Godot `EventBus` signals (OP-079 to OP-081); `scenes/rampage.gd`, `scenes/rampage_hud.gd` and `scenes/upgrade_screen.gd` do (F-017 stands). The readers reported 14 other defects; each was re-read in the code. Twelve are covered here, by an existing finding or by an Open question, or don't hold in the code. Two hold: the `-graphics` comment that quitting contradicts (F-027, settings, outside this matrix), and quitting mid-rampage under INV-8 ([Open question 5](../intake-findings.md#open-questions), row note 7).
 - **Human-voice pass:** by hand.
 - **Findings raised:** F-027. Open question 5 added.
+- **Tests (2026-12-03, intake:testing-authorization):** every cell has a status, none `[x]`. One named row per cell in `unity/SimTests/AuthorizationMatrixCheck.cs` (fixtures in `unity/SimTests/AuthorizationFixtures.cs`), plus slot-isolation, field and transition rows, and `unity/SimTests/AuthorizationRatchetCheck.cs`, which fails on any slot writer, flag, C export, editor entry point or Godot surface the matrix doesn't name, and on any inventory row without three cells. `[t]` only where the handler itself is built and run: OP-001 to OP-025 (with `SIM_NATIVE=on`; blocked with it off), OP-026 to OP-031 and OP-095. The game-flow handlers are in `Game/`, which SimTests doesn't build (F-030), so OP-082 to OP-094 and OP-096 pin the GameLogic gates and writers each handler calls, in its order. Flags, editor entry points and the Godot reference are one BLOCKED row each. Deny-proof, in a scratch copy: eight guards removed one at a time each turned their rows red, and an unlisted flag and slot writer turned the ratchet red.
