@@ -117,7 +117,7 @@ func _end_by(rampage: Rampage, reason: String) -> ResultsScreen:
 			"time":
 				sim.time_left = 0.0
 			"defeated":
-				sim.hp = -sim.max_hp  # below whatever it regrows in a step
+				sim.hp = -sim.max_hp  # below whatever it regenerates in a step
 			"city_fallen":
 				sim.chunks_destroyed = sim.chunks_total
 		await process_frame

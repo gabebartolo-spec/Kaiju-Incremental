@@ -121,13 +121,6 @@ func _add_layers() -> void:
 	Fire.prewarm(self)
 
 
-## Building `index` regrew in Endless mode (Endless): its ruin view goes, the sim's standing one
-## is built.
-func regrow(index: int) -> void:
-	carve.forget(index)
-	_stream.regrow(index)
-
-
 func building(index: int) -> BuildingView:  # built now if it waits (SlamView shudders it)
 	return _stream.view(index)
 

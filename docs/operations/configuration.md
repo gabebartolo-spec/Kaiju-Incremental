@@ -307,7 +307,7 @@ For the Godot reference, set `GODOT`, and for an export the templates (`TEMPLATE
 ## Gotchas for implementers
 
 1. **Editor and player read different data.** The editor reads `data/` live; a player reads the copy made at build time. A change to `data/` needs a rebuild, and a player missing `StreamingAssets/res/data` falls back to a folder two levels above its `_Data` folder.
-2. **Demo or full game is a data value.** Flip `demo.enabled` in `data/tuning.json` and rebuild; no build option exists (see Open question 3 for Endless).
+2. **Demo or full game is a data value.** Flip `demo.enabled` in `data/tuning.json` and rebuild; no build option exists.
 3. **`Application.version` is not the release version.** It stays `1.0`. Use `FeedbackReport.BuildVersion` for anything that must change per release (F-028).
 4. **The product name places the saves.** Changing `productName` or `companyName` in `SliceBuild.SetupPlayer` moves every player's saves and settings to a new folder.
 5. **The build rewrites settings.** `SliceBuild` overwrites the 14 player settings and the build scene list on every build, so an edit made in the editor's Player Settings window is lost unless it is made in `SetupPlayer`.

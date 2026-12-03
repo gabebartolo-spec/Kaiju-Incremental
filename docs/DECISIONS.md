@@ -4,6 +4,13 @@ Cap: 400 lines; oldest roll to `docs/archive/`. One decision per entry, newest f
 that is not here does not exist. Format: date · id · who decided · the decision · why · what it
 changes. The lead owns the wording; a decision goes in the PR that acts on it (any PR may carry it).
 
+## 2026-12-03 · D-487 · Director · Endless mode deleted
+"just delete endless mode fr". Endless mode is gone from the sim, both games, the tuning, the texts and the tests;
+this supersedes D-156's Endless unlock. When the demo ends, the thanks screen shows with LEAVE FEEDBACK and KEEP
+PLAYING only (no TRY ENDLESS MODE), opening on KEEP PLAYING (director 2026-12-03), and the tree has no ENDLESS
+MODE button. The upgrade node Endless Rage and the save's `demo_done` stay. Resolves intake Open questions 3 and 7.
+Changes: no Endless anywhere; normal mode unchanged.
+
 ## 2026-12-03 · D-486 · Director · Intake questions 1, 2, 4-6: no analytics, no demo unlocks, quitting banks, no flag registry
 Asked the intake's open questions, the director ruled. Q1 (does the game contact Unity at startup?): "no": the
 player setting `submitAnalytics` is switched off (F-016). Q4 (do titan unlocks carry from a demo save?): "no":

@@ -32,7 +32,7 @@ static class IntakeFlowFindingsCheck
     static RunRequest FirstRun()
     {
         GDict save = SaveFactory.Make(Croc, SeedOf(2), SpecimenOf(2), RunsOf(2), RubbleOf(2));
-        return RunStart.Prepare(save, Content.Continent("ostia_minor"), "", "", false, 2);
+        return RunStart.Prepare(save, Content.Continent("ostia_minor"), "", "", 2);
     }
 
     // F-006: the city falls at 100% of its in-arena chunks; 90% (between DESIGN.md's 85% and the code's 100%) is
@@ -47,11 +47,11 @@ static class IntakeFlowFindingsCheck
                 long total = sim.chunksTotal;
                 bool alive = sim.hp > 0.0 && sim.timeLeft > 0.0 && total > 0;
                 sim.chunksDestroyed = (long)Math.Ceiling(total * 0.9);
-                string at90 = Endless.OverReason(sim);
+                string at90 = sim._OverReason();
                 sim.chunksDestroyed = total - 1;
-                string short1 = Endless.OverReason(sim);
+                string short1 = sim._OverReason();
                 sim.chunksDestroyed = total;
-                string atAll = Endless.OverReason(sim);
+                string atAll = sim._OverReason();
                 Intake.Check(alive && at90 == "" && short1 == "",
                     $"F-006: 90% and all but one of the city's {total} in-arena chunks destroyed don't end the run: '{at90}', '{short1}'");
                 Intake.Check(atAll == "city_fallen", "F-006: the city falls only when every in-arena chunk is destroyed: " + atAll);

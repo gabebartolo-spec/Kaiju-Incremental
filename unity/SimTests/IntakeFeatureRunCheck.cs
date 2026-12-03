@@ -1,8 +1,7 @@
 // intake:testing-features: a rampage's rules as the sim plays them today, on seeded city-1 sims built as SimLog's
-// Start builds them (VipCheck.Start): why a run ends (Endless.OverReason), the death sequence and its order
+// Start builds them (VipCheck.Start): why a run ends (RampageSim._OverReason), the death sequence and its order
 // (DeathOverload), the rise from the bay holding input and clock, the time of day and weather picks, the landmark
-// felled share, and three findings: F-020 (END RAMPAGE promises biomass Endless never banks), F-023 (the signature
-// nodes raise the breath, not the Tail Lash). Seeds differ per case; no clock, no file.
+// felled share, and the finding F-023 (the signature nodes raise the breath, not the Tail Lash). Seeds differ per case; no clock, no file.
 using System;
 using System.Collections.Generic;
 using Kaiju.Game;
@@ -24,7 +23,7 @@ static class IntakeFeatureRunCheck
         DeathTime(37);
         Rise(41);
         SignatureNodes(53);
-        EndlessBanking();
+        EndBanking();
         Picks();
         Felled();
         int failed = Intake.Failed - before;
@@ -55,36 +54,25 @@ static class IntakeFeatureRunCheck
         return false;
     }
 
-    // Endless.OverReason: normal mode ends on the city's fall, defeat or the clock; Endless only on defeat.
+    // RampageSim._OverReason: a run ends on the city's fall, defeat or the clock.
     static void OverReasons(long seed)
     {
         RampageSim sim = Start(seed, new GDict(), false);
         double hp = sim.hp, clock = sim.timeLeft;
         Check(sim.chunksTotal > 0 && hp > 0 && clock > 0, $"a fresh run has chunks, health and time: {sim.chunksTotal}, {hp}, {clock}");
-        Check(Endless.OverReason(sim) == "", "a fresh normal run has no reason to end");
+        Check(sim._OverReason() == "", "a fresh normal run has no reason to end");
         sim.chunksDestroyed = sim.chunksTotal;
-        Check(Endless.OverReason(sim) == "city_fallen", "normal mode: every in-arena chunk destroyed ends it as city_fallen");
+        Check(sim._OverReason() == "city_fallen", "normal mode: every in-arena chunk destroyed ends it as city_fallen");
         sim.chunksDestroyed = 0;
         sim.hp = 0.0;
-        Check(Endless.OverReason(sim) == "defeated", "normal mode: health at 0 ends it as defeated");
+        Check(sim._OverReason() == "defeated", "normal mode: health at 0 ends it as defeated");
         sim.hp = hp;
         sim.timeLeft = 0.0;
-        Check(Endless.OverReason(sim) == "time", "normal mode: the clock at 0 ends it as time");
+        Check(sim._OverReason() == "time", "normal mode: the clock at 0 ends it as time");
         sim.chunksDestroyed = sim.chunksTotal;
         sim.hp = 0.0;
-        Check(Endless.OverReason(sim) == "city_fallen", "normal mode: the city's fall is read before defeat and the clock");
-        sim.hp = hp;
-        Check(Endless.Escalation(sim) == 0, "a normal run builds no escalation");
-
-        sim.endless = new Endless();
-        Check(Endless.OverReason(sim) == "", "Endless: neither the city's fall nor the clock ends the run");
-        long expected = (long)Math.Floor(sim.chunksTotal * Num.F(Endless.Cfg()["start_share"]));
-        Check(Endless.Escalation(sim) == expected && expected > 0, $"Endless starts at start_share of the city's chunks: {Endless.Escalation(sim)} of {sim.chunksTotal}");
-        sim.hp = 0.0;
-        Check(Endless.OverReason(sim) == "defeated", "Endless: health at 0 still ends it as defeated");
-
+        Check(sim._OverReason() == "city_fallen", "normal mode: the city's fall is read before defeat and the clock");
         // The city's fall is not a death: End ends it at once, with no death sequence.
-        sim.endless = null;
         sim.hp = hp;
         sim.timeLeft = clock;
         sim.chunksDestroyed = 0;
@@ -200,26 +188,12 @@ static class IntakeFeatureRunCheck
         powered.Dispose();
     }
 
-    // F-020: the END RAMPAGE confirm (tuning pause.end_line) promises biomass; SaveFile.Bank in Endless banks none.
-    static void EndlessBanking()
+    // The END RAMPAGE confirm (tuning pause.end_line) promises biomass, and SaveFile.Bank keeps that promise.
+    static void EndBanking()
     {
-        GDict pause = Content.Section("pause");
-        string line = Gd.Str(pause["end_line"]);
         GDict normal = SaveFactory.Make("reptilian", 515, 4, 2, 100);
-        SaveFile.Bank(normal, new GDict { { "reason", "ended" }, { "rubble", 500L } }, false);
+        SaveFile.Bank(normal, new GDict { { "reason", "ended" }, { "rubble", 500L } });
         Check(Num.I(normal["rubble"]) == 600 && Num.I(normal["runs"]) == 3, "a normal run ended from the pause menu banks its biomass and a run (INV-8)");
-        GDict endless = SaveFactory.Make("reptilian", 515, 4, 2, 100);
-        SaveFile.Bank(endless, new GDict { { "reason", "ended" }, { "rubble", 500L } }, true);
-        bool banksNothing = Num.I(endless["rubble"]) == 100 && Num.I(endless["runs"]) == 2;
-        bool promises = line.Contains("keep your biomass");
-        // F-020 characterization (current): the one confirm line promises biomass, and an Endless run banks none.
-        Check(promises && banksNothing, $"F-020 current: '{line}' while an Endless end banks nothing (rubble {Num.I(endless["rubble"])})");
-        // F-020 intended, read through the tuning pause rows only: the confirm itself is PauseMenu.Confirm, Unity-only
-        // view code SimTests does not compile. Intended: the pause rows give an Endless run a line with no biomass
-        // promise (end_line makes none, or a separate Endless line exists).
-        bool endlessLine = false;
-        foreach (string key in pause) endlessLine |= key.Contains("endless") && !Gd.Str(pause[key]).Contains("biomass");
-        Intake.ExpectFail("F-020", promises && !endlessLine, "F-020 intended: the END RAMPAGE confirm makes an Endless run no biomass promise");
     }
 
     // TimeOfDay.Pick and Weather.Pick (D-145, D-155, D-359): a fixed setting wins; otherwise seeded, never the last.

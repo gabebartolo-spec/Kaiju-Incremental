@@ -75,7 +75,7 @@ There is no route table for an offline game, so each surface was listed with a c
 
 - C ABI: `grep -c '^KC_API' unity/native/kaiju_core.cpp unity/native/kaiju_sim.cpp` lists 13 + 12 = **25** exports. A PE export dump of `unity/Assets/Plugins/x86_64/kaiju_core.dll` (a scratch Python reader of the export table) also lists 25 with the same names. That DLL is a local, git-ignored build from 2026-12-03 02:15; nothing proves it was built from HEAD, so the grep is the count of record.
 - Sim lifecycle: the public constructor and the four public methods of `RampageSim` that the presentation calls (`grep -n "public RampageSim(\|public .* Step(\|public void End(\|public GDict Result(\|public void Dispose(" unity/Assets/Scripts/Sim/Game/RampageSim.cs`): **5**.
-- Event types: `grep -rhoE '"type", "[a-z_]+"' unity/Assets/Scripts/Sim | sort -u` lists **88** types, the same 88 as `sim/*.gd`. They are one EVENT row; the catalogue below lists each type.
+- Event types: `grep -rhoE '"type", "[a-z_]+"' unity/Assets/Scripts/Sim | sort -u` lists **87** types, the same 87 as `sim/*.gd`. They are one EVENT row; the catalogue below lists each type.
 - Player flags: there is no flag registry, by design (D-486, [Open question 2](../intake-findings.md#open-questions)). `git grep -n -o '"-[a-z][a-z-]*"' -- unity/Assets/Scripts`, read by hand, gives **31** flags, plus one row for the engine's own player arguments.
 - Editor entry points: the public static methods of `SliceBuild` and `SliceShot` (`grep -n "public static [a-z]* [A-Z][A-Za-z]*(" unity/Assets/Editor/*.cs`): **6**.
 - Godot reference: `grep -c "ClassDB::bind_method" native/src/*.cpp` gives **33** bound methods on **7** registered classes (one row per class); `OS.get_cmdline_user_args` readers give **2** flags; `autoload/event_bus.gd` declares **3** signals.
@@ -113,7 +113,7 @@ There is no route table for an offline game, so each surface was listed with a c
 | OP-028 | RPC | `RampageSim.End` | app | `unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.End` | none (local process) | process owner (no check) |
 | OP-029 | RPC | `RampageSim.Result` | app | `unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.Result` | none (local process) | process owner (no check) |
 | OP-030 | RPC | `RampageSim.Dispose` | app | `unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.Dispose` | none (local process) | process owner (no check) |
-| OP-031 | EVENT | sim event stream (`GDict` with `"type"`, 88 types) | app | `unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.Step` | none (local process) | process owner (no check) |
+| OP-031 | EVENT | sim event stream (`GDict` with `"type"`, 87 types) | app | `unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.Step` | none (local process) | process owner (no check) |
 | OP-032 | CLI | `-flow-smoke` | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.Boot` | none (local process) | process owner (no check) |
 | OP-033 | CLI | `-flow-continue` | app | `unity/Assets/Scripts/Game/GameFlow.Paths.cs::GameFlow.SmokeBoot` | none (local process) | process owner (no check) |
 | OP-034 | CLI | `-flow-still <dir>` | app | `unity/Assets/Scripts/Game/FlowStills.cs::FlowStills.Boot` | none (local process) | process owner (no check) |
@@ -175,8 +175,8 @@ There is no route table for an offline game, so each surface was listed with a c
 | OP-090 | EVENT | Rampage finished (the end beat is done) | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished`; Godot `scenes/main.gd::_on_rampage_finished`, `scenes/globe_missions.gd::_city_over` | none (local process) | process owner (no check) |
 | OP-091 | UI | Results BACK, then WIN (or a bonus) / LOSE after a real city | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished` (its `MissionResult.Show` callback); Godot `scenes/globe_missions.gd::_back_to_globe`, then `_won` / `_lost` | none (local process) | process owner (no check) |
 | OP-092 | UI | Tree node bought | app | `unity/Assets/Scripts/Game/Screens/TreeScreen.cs::TreeScreen.Bought`; Godot `scenes/main.gd::_on_bought` | none (local process) | process owner (no check) |
-| OP-093 | UI | Tree ENDLESS MODE | app | `unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree`; Godot `scenes/main.gd::_show_tree` | none (local process) | process owner (no check) |
-| OP-094 | UI | Demo end TRY ENDLESS MODE / KEEP PLAYING | app | `unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen.Show`; Godot `scenes/main.gd::_show_demo_end` | none (local process) | process owner (no check) |
+| OP-093 | UI | removed (D-487): was Tree ENDLESS MODE; Endless mode is deleted | app | none | none (local process) | process owner (no check) |
+| OP-094 | UI | Demo end KEEP PLAYING / LEAVE FEEDBACK | app | `unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen.Show`; Godot `scenes/main.gd::_show_demo_end` | none (local process) | process owner (no check) |
 | OP-095 | JOB | Legacy save adoption, on every slot check | app | `unity/Assets/Scripts/GameLogic/SaveFile.Legacy.cs::Kaiju.Game.SaveFile.AdoptLegacy`; Godot `autoload/save_file.gd::adopt_legacy` | none (local process) | process owner (no check) |
 | OP-096 | JOB | First-load mark, when the loading screen hides | app | `unity/Assets/Scripts/Game/Screens/Loading.cs::Loading.HideWhenDrawn`; Godot has none | none (local process) | process owner (no check) |
 
@@ -518,7 +518,7 @@ RPC: `GArray<GDict> Step(double dt, Vector2 move, bool signaturePressed, long bu
 
 - **Triggers when:** every fixed tick of a rampage, from `unity/Assets/Scripts/Rampage/RampageGame.cs::RampageGame.Update` only (`TICK = 1/60`, at most `MAX_STEPS = 4` per frame), and in `SimLog` replays.
 - **Request / event read:** the step length, the stick (`move`, limited to length 1, ignored below 0.05), the signature button and the button bits (`HELD`, `ULTIMATE`, `Dash.BUTTON`, `BREATH`).
-- **Steps:** starts a new event list; steps the water; returns early while the death holds or the emergence runs; otherwise runs the clock and regen, the movement, the powers, the body (with the dash bit), the tail, strikes, stomp, `SignatureStrike.StepButtons`, the powers' step, collapse, explosives, the ground and the sky, the rail, `Endless.Step` and `news.Step`; finally calls `End(why)` when `Endless.OverReason` gives a reason.
+- **Steps:** starts a new event list; steps the water; returns early while the death holds or the emergence runs; otherwise runs the clock and regen, the movement, the powers, the body (with the dash bit), the tail, strikes, stomp, `SignatureStrike.StepButtons`, the powers' step, collapse, explosives, the ground and the sky, the rail and `news.Step`; finally calls `End(why)` when `_OverReason` gives a reason.
 - **Returns:** this step's events (OP-031).
 - **Side effects:** mutates the whole sim. `RampageGame` passes the events to `city.FrameEvents`, then fans each one out to every view.
 - **Errors:** none caught.
@@ -527,7 +527,7 @@ RPC: `GArray<GDict> Step(double dt, Vector2 move, bool signaturePressed, long bu
 ### OP-028 `RampageSim.End`
 RPC: `void End(string reason, bool now = false)` (`unity/Assets/Scripts/Sim/Game/RampageSim.cs::Kaiju.Sim.RampageSim.End`)
 
-- **Triggers when:** the pause menu's End Rampage (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow`, `game.Sim.End("ended")`); inside the sim from `Step` when `Endless.OverReason` returns a reason, and from `DeathOverload` with `now = true`.
+- **Triggers when:** the pause menu's End Rampage (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow`, `game.Sim.End("ended")`); inside the sim from `Step` when `_OverReason` returns a reason, and from `DeathOverload` with `now = true`.
 - **Request / event read:** the reason and the `now` flag.
 - **Steps:** unless `now`, asks `death.Begin(reason)`; if that starts the death overload it returns without ending. Otherwise sets `over` and `endReason`, clamps hp to at least 0 and appends a `run_over` event with the reason.
 - **Returns:** nothing.
@@ -570,7 +570,7 @@ EVENT: each `GDict` in the list `RampageSim.Step` returns, keyed by `"type"` (`u
 
 #### Event catalogue
 
-88 types. The emitter is the generated C# method that appends the event; its Godot source is the same method in `sim/`. The last column lists the Unity presentation files that name the type, found by grep, so it shows who reacts, not a proven call path. "none" means no Unity presentation file names it.
+87 types. The emitter is the generated C# method that appends the event; its Godot source is the same method in `sim/`. The last column lists the Unity presentation files that name the type, found by grep, so it shows who reacts, not a proven call path. "none" means no Unity presentation file names it.
 
 | Type | Emitter | Unity presentation files naming it |
 |------|---------|------------------------------------|
@@ -580,7 +580,6 @@ EVENT: each `GDict` in the list `RampageSim.Step` returns, keyed by `"type"` (`u
 | `airstrike_bomb` | `unity/Assets/Scripts/Sim/Game/FinalStrike.cs::Kaiju.Sim.FinalStrike._Land` | EventFx, RampageAudio, RampageGame |
 | `beam_end` | `unity/Assets/Scripts/Sim/Game/SpeciesPowers.cs::Kaiju.Sim.SpeciesPowers._Beam`, `unity/Assets/Scripts/Sim/Game/TaskforceGas.cs::Kaiju.Sim.TaskforceGas._Lock` | RampageAudio, ThunderView |
 | `beam_start` | `unity/Assets/Scripts/Sim/Game/SpeciesPowers.cs::Kaiju.Sim.SpeciesPowers.StartBeam` | RampageAudio, ThunderView |
-| `building_regrown` | `unity/Assets/Scripts/Sim/Game/Endless.cs::Kaiju.Sim.Endless.Regrow` | RubbleView |
 | `cells_carved` | `unity/Assets/Scripts/Sim/Game/Carving.cs::Kaiju.Sim.Carving._Finish` | CityDraw |
 | `cells_promoted` | `unity/Assets/Scripts/Sim/Game/CarvingPromote.cs::Kaiju.Sim.CarvingPromote._Announce` | CityDraw |
 | `chunks_broken` | `unity/Assets/Scripts/Sim/Game/Carving.cs::Kaiju.Sim.Carving._Finish`, `unity/Assets/Scripts/Sim/Game/SimDamage.cs::Kaiju.Sim.SimDamage.Cells` | CityDraw.BodyBite, EventFx, RubbleView |
@@ -1151,7 +1150,7 @@ UI: END RAMPAGE, then YES, END IT (`unity/Assets/Scripts/Game/GameFlow.cs::GameF
 EVENT: `RampageGame.Finished`, raised when the HUD's end beat is done (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.OnFinished`; Godot `scenes/main.gd::_on_rampage_finished`, `scenes/globe_missions.gd::_city_over`)
 
 - **Request / event read:** the run's result dict.
-- **Steps:** `SaveFile.Bank`: a death (`defeated`, `time`, `ended`) adds 1 to `specimen` and sets `lab_card`; an Endless run stops there; any other run adds its biomass to `rubble`, 1 to `runs`, keeps `city_seconds` and merges `best`, and a demo build adds to `totals`. The slot is written and the results show. A real city's run then owes OP-091; any other run goes on to the tree.
+- **Steps:** `SaveFile.Bank`: a death (`defeated`, `time`, `ended`) adds 1 to `specimen` and sets `lab_card`; every run adds its biomass to `rubble`, 1 to `runs`, keeps `city_seconds` and merges `best`, and a demo build adds to `totals`. The slot is written and the results show. A real city's run then owes OP-091; any other run goes on to the tree.
 - **Side effects:** writes the slot. **Errors:** none raised.
 - **Auth:** none; see Authentication above.
 
@@ -1168,17 +1167,14 @@ UI: a node pressed on the tree that the tree lets the player buy (`unity/Assets/
 - **Side effects:** writes the slot once or twice. **Errors:** a buy the tree refuses plays a deny sound and writes nothing.
 - **Auth:** none; see Authentication above.
 
-### OP-093 Tree ENDLESS MODE
-UI: ENDLESS MODE, shown only when the save's `demo_done` is true (`unity/Assets/Scripts/Game/GameFlow.cs::GameFlow.ShowTree`; Godot `scenes/main.gd::_show_tree`)
-
-- **Steps:** `StartRampage(null, true)`: an Endless rampage with no continent, as OP-086 otherwise.
-- **Side effects:** writes the slot (OP-086's writes). **Auth:** none; see Authentication above.
+### OP-093 Removed
+Removed with Endless mode (D-487). The id stays so the other ids don't move.
 
 ### OP-094 Demo end
-UI: TRY ENDLESS MODE or KEEP PLAYING on the demo end screen (`unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen.Show`, from `GameFlow.Enter`; Godot `scenes/main.gd::_show_demo_end`)
+UI: KEEP PLAYING or LEAVE FEEDBACK on the demo end screen (`unity/Assets/Scripts/Game/Screens/DemoEndScreen.cs::DemoEndScreen.Show`, from `GameFlow.Enter`; Godot `scenes/main.gd::_show_demo_end`)
 
-- **Steps:** TRY ENDLESS MODE starts an Endless rampage as OP-093; KEEP PLAYING returns to the tree. LEAVE FEEDBACK opens the feedback link and writes no save.
-- **Side effects:** as OP-093, or none. **Auth:** none; see Authentication above.
+- **Steps:** KEEP PLAYING returns to the tree. LEAVE FEEDBACK opens the feedback link and writes no save.
+- **Side effects:** none. **Auth:** none; see Authentication above.
 
 ### OP-095 Legacy save adoption
 JOB: runs inside every `SaveFile.HasSave` (`unity/Assets/Scripts/GameLogic/SaveFile.Legacy.cs::Kaiju.Game.SaveFile.AdoptLegacy`; Godot `autoload/save_file.gd::adopt_legacy`)
@@ -1201,7 +1197,7 @@ JOB: when the loading screen hides (`unity/Assets/Scripts/Game/Screens/Loading.c
 3. **The caller sizes every buffer.** The C side trusts the lengths it is given. A wrong size is memory corruption in the player, not an exception.
 4. **`kc_carve_sphere` can return more than it wrote.** The count is the full number removed; only `cap` indices are written.
 5. **Struct changes go on both sides.** `KcVertex`, `KcTip` and `KcParticle` are packed to 1 byte in C++ and C#; adding a field to one side only breaks the layout without an error.
-6. **The presentation writes into the sim in a few places.** At load, `RampageLoad.cs` sets `abilityType`, `armyUnits.taskforce.carried`, `endless` and `emerge.Start`, as Godot's `scenes/rampage.gd` does. Capture and test flags also write: `-rampage-timeup` sets `timeLeft`, `-rampage-derail` calls `rail.Derail`, `-rampage-heli-deaths` spawns and hits helicopters. Everything else reads.
+6. **The presentation writes into the sim in a few places.** At load, `RampageLoad.cs` sets `abilityType`, `armyUnits.taskforce.carried` and `emerge.Start`, as Godot's `scenes/rampage.gd` does. Capture and test flags also write: `-rampage-timeup` sets `timeLeft`, `-rampage-derail` calls `rail.Derail`, `-rampage-heli-deaths` spawns and hits helicopters. Everything else reads.
 7. **`Dispose` does nothing in C#.** `SimTeardown` is a no-op in the port; the garbage collector frees the sim. `RampageGame` doesn't call it.
 8. **A bad numeric flag throws.** `ArgInt` and the `float.Parse` calls have no fallback for a non-number (F-018).
 9. **`SliceBuild.Build` exits the editor on failure** even when run from the menu; `BuildRampage` exits only in batch mode.
@@ -1212,7 +1208,7 @@ JOB: when the loading screen hides (`unity/Assets/Scripts/Game/Screens/Loading.c
 
 - **C ABI:** `grep -c '^KC_API'` on both C++ files gives 13 + 12 = 25, matching OP-001 to OP-025. Each C signature was compared with its `DllImport` in both `Native.cs` files, including the struct packing. Every call site was found with `git grep -n -o "Native\.kc_[a-z_]*" -- unity/Assets tools/unity` and its enclosing method read. The PE export dump of the local DLL also lists 25 names; that DLL is git-ignored and not proven to be built from HEAD, so the count of record is the grep.
 - **Sim lifecycle:** the constructor, `Step`, `End`, `Result` and `Dispose` bodies were read in `RampageSim.cs`; their callers were found with `git grep -n "new S.RampageSim\|sim.Step(\|\.Sim.End(\|\.Result()\|sim?.Dispose\|towerSim?.Dispose"`. `SimTeardown` was read in `Gd.cs`.
-- **Events:** the 88 types were extracted from both the generated C# and `sim/*.gd` and compared (identical sets). The catalogue's last column comes from a grep of `unity/Assets/Scripts` outside `Sim/`, and says so.
+- **Events:** the 87 types were extracted from both the generated C# and `sim/*.gd` and compared (identical sets). The catalogue's last column comes from a grep of `unity/Assets/Scripts` outside `Sim/`, and says so.
 - **Flags:** `git grep -n -o '"-[a-z][a-z-]*"' -- unity/Assets/Scripts`, each hit read in its method; the count is 31 plus the framework row. Defaults and parse calls were read in `RampageGame.Awake`, `RampageGame.Arg`, `RampageGame.ArgInt`, `unity/Assets/Scripts/Rampage/RampageLoad.cs::RampageGame.SimStage` and `SliceGame.Awake`. With no flag registry, the count is hand-built (Open question 2).
 - **Editor:** `grep -n "public static [a-z]* [A-Z][A-Za-z]*(" unity/Assets/Editor/*.cs` gives 6; `SliceShot`'s two methods have no caller (`git grep -n "SliceShot\."`).
 - **Godot:** `grep -c "ClassDB::bind_method" native/src/*.cpp` totals 33 on the 7 classes in `register_types.cpp`; callers found by grepping `scenes/`, `sim/` for each class name. EventBus listeners: `git grep -n "EventBus\|run_started\|run_ended\|upgrade_bought"` shows emits only (F-017).

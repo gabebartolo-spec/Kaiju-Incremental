@@ -26,7 +26,7 @@ static class AuthorizationRatchetCheck
         { "GameFlow.cs::OnSpeciesChosen", "OP-085" },
         { "GameFlow.cs::Continue", "OP-082" },
         { "GameFlow.cs::ShowGlobe", "OP-087" },
-        { "GameFlow.cs::StartRampage", "OP-086 OP-088 OP-093 OP-094" },
+        { "GameFlow.cs::StartRampage", "OP-086 OP-088" },
         { "GameFlow.cs::OnFinished", "OP-090 OP-091" },
         { "GameFlow.Quit.cs::BankUnfinished", "OP-090" },
         { "Loading.cs::HideWhenDrawn", "OP-096" },

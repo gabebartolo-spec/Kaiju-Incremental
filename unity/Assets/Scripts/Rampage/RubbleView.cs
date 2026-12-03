@@ -78,7 +78,7 @@ public sealed class RubbleView
         grey = g;
     }
 
-    // Checks broken and falling buildings for a due heap, lays a landed fall's pile, and forgets a regrown one.
+    // Checks broken and falling buildings for a due heap, and lays a landed fall's pile.
     public void OnEvent(S.GDict e)
     {
         switch (S.Gd.Str(e["type"]))
@@ -90,11 +90,6 @@ public sealed class RubbleView
             case "fall_land":
                 Mark(S.Num.I(e["building"]));
                 Landed(e);
-                break;
-            case "building_regrown":
-                long index = S.Num.I(e["building"]);
-                ruined.Remove(index);
-                due.Remove(index);
                 break;
         }
     }

@@ -11,7 +11,7 @@ namespace Kaiju.Game
         // The save's upgrade levels and the conquest bonuses it kept (continent id -> bonus id).
         public GDict levels = new GDict();
         public GDict bonuses = new GDict();
-        // The continent whose real city this is; "" for a plain rampage (Endless).
+        // The continent whose real city this is; "" for a plain rampage.
         public string continent = "";
         // The city's stage as a size tier (stats "size"): the kaiju's own, or the continent's stage + 1.
         public int tier = 1;
@@ -23,7 +23,6 @@ namespace Kaiju.Game
         public string weather = "";
         // The save slot in play; -1 when there is none.
         public int slot = -1;
-        public bool endless;
         // Rampage seconds in this city so far, from the save (the Taskforce's clock, D-160).
         public double citySeconds;
         // The whole run intro or its short cut (RunStart.Intro).

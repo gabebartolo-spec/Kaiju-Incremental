@@ -251,10 +251,6 @@ func _check_stand_in_fade() -> void:
 		check(
 			boxes.alpha(far) == 0.0, "a building the rampage touches loses its box at once, no fade"
 		)
-		var touched := stream.built(far)
-		stream.regrow(far)  # a destroyed building: no dissolve either way (D-326)
-		check(not is_instance_valid(touched), "a regrown building's mesh goes at once")
-		check(boxes.alpha(far) == 1.0, "a regrown building's box is back at once")
 	stream.queue_free()
 	await process_frame
 

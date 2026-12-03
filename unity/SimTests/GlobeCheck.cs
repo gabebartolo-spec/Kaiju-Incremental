@@ -218,8 +218,6 @@ static class GlobeCheck
         GDict result = new GDict { { "reason", "time" }, { "rubble", 321L } };
         MissionOutcome none = GlobeMissions.AfterRun(save, RunStart.Prepare(save, null), result);
         Check(!none.pending && !none.won && !none.lost && none.id == "", "a rampage with no continent owes no mission");
-        RunRequest endless = RunStart.Prepare(save, ostia, "", "", true);
-        Check(!GlobeMissions.AfterRun(save, endless, result).pending, "Endless owes no mission");
         Check(!GlobeMissions.AfterRun(save, null, result).pending, "no request owes no mission");
 
         RunRequest request = RunStart.Prepare(save, ostia);

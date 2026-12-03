@@ -2,10 +2,10 @@ extends Node
 ## Game flow: title -> Kaiju Creation (new game) -> the globe (D-463; Continue goes there too) ->
 ## a city's rampage (a normal rampage, banked as any: D-463) -> results -> WIN / LOSE -> evolution
 ## tree (evolution reveal on an evolution). The tree's START goes back to the globe: the globe is
-## the loop. A plain rampage with no globe is Endless only.
+## the loop. A plain rampage with no globe (_start_rampage) has no button since Endless mode was
+## deleted (D-487); the tests and the demo smoke still start one.
 ## The demo (D-050, data/tuning.json "demo") offers its species only. Buying its final upgrade (the
-## whole tree) shows the thanks screen and unlocks Endless mode (Endless, D-156), started from the
-## thanks screen or the tree; normal mode stays replayable.
+## whole tree) shows the thanks screen (D-487); normal mode stays replayable.
 ## Owns the save state; screens get what they need through setup() and report back by signal.
 ## Progress comes only from playing: nothing accrues while the game is closed.
 
@@ -14,8 +14,6 @@ const GLOBE_SCENE := "res://scenes/globe_view.tscn"
 var _screen: Node
 var _save: Dictionary = {}
 var _tree: UpgradeTree
-## Whether the rampage on show is Endless mode (it banks nothing: normal mode sets the balance).
-var _endless := false
 
 
 func _ready() -> void:
@@ -175,11 +173,11 @@ func _base_stats() -> Dictionary:
 	return GameData.section("kaiju")
 
 
-func _start_rampage(endless := false) -> void:
+func _start_rampage() -> void:
 	if SaveFile.take_lab_card(_save):  # it died last time: the lab card, then the new specimen
 		SaveSystem.save_game(_save)
 		var card := SpecimenCard.new(Num.i(_save.get("specimen", 1)))
-		card.done.connect(_start_rampage.bind(endless))
+		card.done.connect(_start_rampage)
 		_swap(card)
 		return
 	var stats := UpgradeTree.run_stats(_base_stats(), _species(), _tree)
@@ -188,10 +186,8 @@ func _start_rampage(endless := false) -> void:
 	# The run's city (CitySeed): the slot's own seed and the run index, planned on the rampage's
 	# worker behind its loading screen (Rampage.setup_later).
 	var layout := CitySeed.layout.bind(Content.tuning(), tier, Num.i(_save.get("seed", 0)), runs)
-	_endless = endless
 	var rampage := Rampage.new()
 	rampage.staged = true  # built over several frames behind a loading screen (b2-30)
-	rampage.endless = endless  # the demo's Endless mode (D-156)
 	rampage.setup_later(_species(), stats, layout, runs)
 	RunStart.prepare(_save, rampage)  # the clock so far, time of day and weather (D-145, D-155)
 	SaveSystem.save_game(_save)
@@ -202,14 +198,11 @@ func _start_rampage(endless := false) -> void:
 
 ## Banks the rampage, then shows the results over the wrecked city, against the best before it.
 ## Every death (killed, time's up, End rampage; SaveFile.DEATHS) makes the next rise a new
-## specimen, Endless included.
-## An Endless run banks nothing; a demo rampage adds to the thanks screen's totals (Demo.add).
+## specimen. A demo rampage adds to the thanks screen's totals (Demo.add).
 func _on_rampage_finished(result: Dictionary) -> void:
-	var previous := SaveFile.bank(_save, result, _endless)
+	var previous := SaveFile.bank(_save, result)
 	SaveSystem.save_game(_save)
 	var results := ResultsScreen.new(result, previous)
-	if _endless:
-		results.go_label = tr("BACK  >")
 	results.continued.connect(_show_tree)
 	_screen.add_child(results)
 
@@ -219,8 +212,6 @@ func _show_tree() -> void:
 	screen.setup(_tree, Num.i(_save.get("rubble", 0)), _species(), _base_stats())
 	screen.bought.connect(func(id: String) -> void: _on_bought(screen, id))
 	screen.start_pressed.connect(_show_globe)  # the globe is the loop (D-463)
-	screen.endless_unlocked = _save.get("demo_done", false) == true
-	screen.endless_pressed.connect(_start_rampage.bind(true))
 	screen.menu_pressed.connect(_show_title)
 	_swap(screen)
 
@@ -233,7 +224,7 @@ func _on_bought(screen: UpgradeScreen, id: String) -> void:
 	var effects: Dictionary = def.get("effects", {})
 	# The final upgrade: every node owned, and the thanks not shown before.
 	var last: bool = Demo.complete(_tree) and _save.get("demo_done", false) != true
-	if last:  # the whole tree is owned (D-156): the thanks screen, and Endless mode unlocks
+	if last:  # the whole tree is owned (D-156): the thanks screen (D-487)
 		_save["demo_done"] = true
 		SaveSystem.save_game(_save)
 	if effects.has("size"):
@@ -267,11 +258,9 @@ func _reveal(screen: UpgradeScreen, id: String, then := Callable()) -> void:
 	screen.add_child(reveal)
 
 
-## The demo's thanks screen: rampage totals, a feedback link, Endless mode or back to the tree
-## (D-152, D-156).
+## The demo's thanks screen: rampage totals, a feedback link or back to the tree (D-152, D-487).
 func _show_demo_end() -> void:
 	var card := DemoEnd.new()
 	card.setup(_species(), _base_stats(), _totals())
-	card.endless_pressed.connect(_start_rampage.bind(true))
 	card.keep_pressed.connect(_show_tree)
 	_swap(card)

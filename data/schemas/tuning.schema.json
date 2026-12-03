@@ -755,28 +755,11 @@
         "end_title": {"$ref": "#/$defs/str"},
         "end_line": {"$ref": "#/$defs/str"},
         "feedback_url": {"$ref": "#/$defs/str"},
-        "military_keys": {"type": "array", "items": {"$ref": "#/$defs/str"}},
-        "endless": {
-          "type": "object",
-          "properties": {
-            "start_share": {"$ref": "#/$defs/num"},
-            "share_per_second": {"$ref": "#/$defs/num"},
-            "max_tanks": {"$ref": "#/$defs/num"},
-            "regrow_interval": {"$ref": "#/$defs/num"},
-            "regrow_share_per_minute": {"$ref": "#/$defs/num"},
-            "regrow_clear": {"$ref": "#/$defs/num"}
-          },
-          "required": [
-            "start_share", "share_per_second", "max_tanks", "regrow_interval",
-            "regrow_share_per_minute", "regrow_clear"
-          ],
-          "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
-          "additionalProperties": false
-        }
+        "military_keys": {"type": "array", "items": {"$ref": "#/$defs/str"}}
       },
       "required": [
         "enabled", "species", "thanks_size", "end_title", "end_line", "feedback_url",
-        "military_keys", "endless"
+        "military_keys"
       ],
       "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
       "additionalProperties": false

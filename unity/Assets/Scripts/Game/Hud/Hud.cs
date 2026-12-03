@@ -152,10 +152,9 @@ public sealed class Hud : MonoBehaviour
     // rampage_hud.gd refresh: the sim's numbers onto the widgets.
     void Refresh()
     {
-        bool endless = sim.endless != null;
         long second = HudText.Second((double)sim.timeLeft);
-        time.text = HudText.Clock((double)sim.timeLeft, (double)sim.elapsed, endless);
-        bool hurry = HudText.Hurry((double)sim.timeLeft, endless, S.Num.F(cfg["hurry_seconds"]));
+        time.text = HudText.Clock((double)sim.timeLeft);
+        bool hurry = HudText.Hurry((double)sim.timeLeft, S.Num.F(cfg["hurry_seconds"]));
         time.color = hurry ? UiKit.ALERT : Color.white;
         if (HudText.HurryPulse(hurry, second, lastSecond, sim.over)) pulseT = 0f;
         lastSecond = second;

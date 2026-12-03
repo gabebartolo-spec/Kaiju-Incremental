@@ -179,7 +179,7 @@ The game has no web API. Its callable surface is all in-process or at launch:
 |---|---|---|
 | C ABI | OP-001 to OP-025 | The `kc_*` exports of `kaiju_core.dll`, called through P/Invoke |
 | Sim lifecycle | OP-026 to OP-030 | `new RampageSim`, `Step`, `End`, `Result`, `Dispose` |
-| Sim event stream | OP-031 | The events `RampageSim.Step` returns, 88 types |
+| Sim event stream | OP-031 | The events `RampageSim.Step` returns, 87 types |
 | Launch flags | OP-032 to OP-063 | `-flow-*`, `-rampage-*`, `-slice-*`, display flags and Unity's own arguments; no registry ([Open questions 2 and 6](intake-findings.md#open-questions)) |
 | Editor entry points | OP-064 to OP-069 | `SliceBuild` and `SliceShot` methods run with `-executeMethod` |
 | Godot reference | OP-070 to OP-081 | GDExtension classes, two flags and three `EventBus` signals nothing connects to (F-017) |
@@ -243,7 +243,7 @@ No runtime network service is integrated, and the game ships no AI model.
 - **Inputs:** the 12 intake docs in `related:`, [intake-findings.md](intake-findings.md) (F-001 to F-032, Open questions 1 to 7) and [intake-checklist.md](intake-checklist.md). No completed spec besides `baseline` and no outstanding spec exist, so no component is `planned`.
 - **Components:** each row was checked against the code. The asmdef files for assemblies and `noEngineReferences`; `RampageGame.TICK` (1/60) and the `RampageSim.Step` call in `RampageGame.Update`; `GameFlow.Boot` for the data root and `persistentDataPath`; `SliceBuild.BuildRampage` for what the build copies; `SliceGame` for the slice scene. CI's compile scope and the absence of a Unity player job come from `.github/workflows/unity.yml` and `build.yml`.
 - **Data flow:** `RunStart.Prepare`, `SaveFile.Bank`, `GameFlow.OnFinished`, `GameFlow.WantsToQuit`, `UserDir.WriteText`, `Seeds.Make`, `RunTally.Result` and `FeedbackReport.Write` were read. The report's contents (OS, GPU, resolution, typed text, screenshot) come from `FeedbackReport.FactsOf` and its call in `unity/Assets/Scripts/Game/Screens/FeedbackKeys.cs`.
-- **Security, API, dependencies, operations:** taken from the owner intake docs and not restated in detail; counts (25 C exports, 88 event types, 96 operations, 8 workflows) match those docs. F-032 is cited by id and its committed description only.
+- **Security, API, dependencies, operations:** taken from the owner intake docs and not restated in detail; counts (25 C exports, 87 event types, 96 operations, 8 workflows) match those docs. F-032 is cited by id and its committed description only.
 - **Change management:** `tools/lint/push_gate.sh` (type check when `unity/Assets/` changed), `tools/gh/merge_on_green.sh` header, the `on:` triggers of `unity.yml`, and the hooks in `.claude/settings.json` were read. Branch protection was not checked.
 - **Human-voice pass:** by hand, wording only.
 - **Findings raised:** none.

@@ -1,7 +1,6 @@
 // The access matrix (docs/security/authorization.md), one named row per cell (intake:testing-authorization):
 // 96 operations x 3 principal columns (player, Unreadable, Not in this version) = 288 rows, then object-level
-// (slot isolation), field-level (what each writer may change) and transition rows, the Open question rows the
-// matrix raised, and F-027's characterization.
+// (slot isolation), field-level (what each writer may change) and transition rows, and F-027's characterization.
 //
 // What runs here: the game's own GameLogic and Sim code on the real file system, in a scratch player folder
 // (ScratchUser); the native core through its C exports when the run loaded the DLL. What can't run here is a
@@ -79,6 +78,7 @@ static class AuthorizationMatrixCheck
         { 1, "touches no save slot" },
         { 4, "a slot in this state can't be in play" },
         { 5, "adoption writes only the first Empty slot" },
+        { 8, "removed (D-487): Endless mode is deleted" },
     };
 
     static string Op(int n) => "OP-" + n.ToString("000");
@@ -136,9 +136,15 @@ static class AuthorizationMatrixCheck
         Add(85, Player, Test, "a titan picked", Op085Player);
         Add(85, Unreadable, Test, "a titan picked", Op085Unreadable);
         Add(85, Niv, Test, "a titan picked", Op085Niv);
-        Action[] flow = { Op086, Op087, Op088, Op089, Op090, Op091, Op092, Op093, Op094 };
+        Action[] flow = { Op086, Op087, Op088, Op089, Op090, Op091, Op092, null, Op094 };
         for (int n = 86; n <= 94; n++)
         {
+            if (n == 93)  // OP-093 (Tree ENDLESS MODE) was removed with Endless mode (D-487); its id stays.
+            {
+                Add(n, Player, NotApplicable, $"n/a, {RowNotes[8]} (8)");
+                NotApp(n, 8);
+                continue;
+            }
             Add(n, Player, Test, "game flow", flow[n - 86]);
             NotApp(n, 4);
         }
@@ -174,8 +180,6 @@ static class AuthorizationMatrixCheck
             FieldRows();
             current = "transition";
             TransitionRows();
-            current = "open question";
-            EndlessCarriesIntoNormalRun();
             current = "F-027";
             ForcedGraphicsIsSaved();
         }
@@ -537,17 +541,17 @@ static class AuthorizationMatrixCheck
             Ok(!GlobeMissions.Locked(states, "ostia_minor") && GlobeMissions.Locked(states, "aurelia"), "the first city is open and the capital LOCKED");
             Ok(!GlobeMissions.Open(states).Contains("aurelia"), "the globe's pick list leaves the LOCKED capital out");
             GDict before = save.Duplicate(true);
-            RunRequest request = RunStart.Prepare(save, Continent("ostia_minor"), "", "", false, 2);
+            RunRequest request = RunStart.Prepare(save, Continent("ostia_minor"), "", "", 2);
             SaveFile.SaveGame(save, 2);
             RunStart.Intro(save, request);
-            Ok(request.continent == "ostia_minor" && !request.endless && request.slot == 2, "the run is the open city's, on slot 2");
+            Ok(request.continent == "ostia_minor" && request.slot == 2, "the run is the open city's, on slot 2");
             Ok(request.seed == SeedOf(2) && request.runIndex == RunsOf(2), "the run takes slot 2's own seed and run number");
             Ok(Diff(before, save) == Keys("intro_size", "last_time", "last_weather"), "the start writes only last_time, last_weather, intro_size: " + Diff(before, save));
             GDict back = SaveFile.LoadGame(2);
             Ok(Gd.Str(back["last_time"]) == request.time && Gd.Str(back["last_weather"]) == request.weather, "slot 2 holds the run's time and weather");
             Ok(Raw(3) == raw3, "slot 3 is left byte for byte");
             // LAUNCH and StartRampage don't re-check (INV-5 deviation): the globe's pick is the gate.
-            RunRequest locked = RunStart.Prepare(save.Duplicate(true), Continent("aurelia"), "", "", false, 2);
+            RunRequest locked = RunStart.Prepare(save.Duplicate(true), Continent("aurelia"), "", "", 2);
             Ok(locked.continent == "aurelia", "Prepare doesn't re-check a LOCKED continent; only the globe's pick refuses it");
         }
     }
@@ -624,17 +628,13 @@ static class AuthorizationMatrixCheck
             Active(3);
             string raw3 = Raw(3);
             GDict before = save.Duplicate(true);
-            SaveFile.Bank(save, Result("ended", 500), false);
+            SaveFile.Bank(save, Result("ended", 500));
             Ok(L(save, "rubble") == RubbleOf(2) + 500 && L(save, "runs") == RunsOf(2) + 1, "END RAMPAGE banks its biomass and a run (INV-8)");
             Ok(L(save, "specimen") == SpecimenOf(2) + 1 && save["lab_card"] == true, "an ended run is a death: the next rise is a new specimen with the card owed");
             Ok(Diff(before, save) == Keys("best", "city_seconds", "lab_card", "rubble", "runs", "specimen"), "a normal bank writes only its fields: " + Diff(before, save));
             SaveFile.SaveGame(save, 2);
             Ok(L(SaveFile.LoadGame(2), "rubble") == RubbleOf(2) + 500, "slot 2 holds the banked biomass");
             Ok(Raw(3) == raw3, "slot 3 is left byte for byte");
-            GDict endless = Active(2).Duplicate(true);
-            GDict endlessBefore = endless.Duplicate(true);
-            SaveFile.Bank(endless, Result("defeated", 500), true);
-            Ok(Diff(endlessBefore, endless) == Keys("lab_card", "specimen"), "an Endless death banks only the specimen and card (INV-11): " + Diff(endlessBefore, endless));
         }
     }
 
@@ -644,11 +644,9 @@ static class AuthorizationMatrixCheck
         using (new ScratchUser("authz"))
         {
             GDict save = Active(2);
-            RunRequest city = RunStart.Prepare(save.Duplicate(true), Continent("ostia_minor"), "", "", false, 2);
-            RunRequest endless = RunStart.Prepare(save.Duplicate(true), null, "", "", true, 2);
+            RunRequest city = RunStart.Prepare(save.Duplicate(true), Continent("ostia_minor"), "", "", 2);
             MissionOutcome after = GlobeMissions.AfterRun(save, city, Result("ended", 10));
             Ok(after.pending && after.id == "ostia_minor", "a real city's run owes its WIN / LOSE");
-            Ok(!GlobeMissions.AfterRun(save, endless, Result("ended", 10)).pending, "an Endless run owes nothing");
             Ok(!GlobeMissions.AfterRun(save, null, Result("ended", 10)).pending, "no run request owes nothing");
             MissionOutcome won = GlobeMissions.Win(after, Gd.Str(GlobeMissions.Offered(after)[0]));
             Ok(won.save.Get("conquered", Gd.Arr()).Obj is GArray<Variant> c && c.Has("ostia_minor"), "its WIN conquers the city's continent");
@@ -677,23 +675,7 @@ static class AuthorizationMatrixCheck
         }
     }
 
-    // OP-093: ENDLESS MODE from the tree (gate: demo_done; GameFlow.StartRampage(null, true)).
-    static void Op093()
-    {
-        using (new ScratchUser("authz"))
-        using (new DemoBuild(true))
-        {
-            GDict save = Active(2);
-            save["demo_done"] = true;
-            RunRequest request = RunStart.Prepare(save, null, "", "", true, 2);
-            Ok(request.endless && request.continent == "" && request.slot == 2, "ENDLESS MODE starts a plain rampage on slot 2");
-            GDict undone = Active(3);
-            RunRequest ungated = RunStart.Prepare(undone, null, "", "", true, 3);
-            Ok(ungated.endless, "Prepare doesn't re-check demo_done; only the tree's button is gated (INV-5 deviation)");
-        }
-    }
-
-    // OP-094: the demo end screen (shown once demo_done is set; its Endless start is OP-093's).
+    // OP-094: the demo end screen (shown once demo_done is set).
     static void Op094()
     {
         using (new ScratchUser("authz"))
@@ -850,20 +832,16 @@ static class AuthorizationMatrixCheck
             {
                 save = Active(2);
                 before = save.Duplicate(true);
-                SaveFile.Bank(save, Result("won", 50), false);
+                SaveFile.Bank(save, Result("won", 50));
                 Writes("Bank, normal run, demo build", Keys("best", "city_seconds", "rubble", "runs", "totals"), before, save);
             }
             using (new DemoBuild(false))
             {
                 save = Active(2);
                 before = save.Duplicate(true);
-                SaveFile.Bank(save, Result("won", 50), false);
+                SaveFile.Bank(save, Result("won", 50));
                 Writes("Bank, normal run, full build", Keys("best", "city_seconds", "rubble", "runs"), before, save);
             }
-            save = Active(2);
-            before = save.Duplicate(true);
-            SaveFile.Bank(save, Result("won", 50), true);
-            Writes("Bank, Endless run with no death", "", before, save);
             save = Active(2);
             before = save.Duplicate(true);
             SaveFile.NoteEnd(save, Result("time", 0));
@@ -873,7 +851,7 @@ static class AuthorizationMatrixCheck
             Writes("TakeLabCard", Keys("lab_card"), before, save);
             save = Active(2);
             before = save.Duplicate(true);
-            RunRequest request = RunStart.Prepare(save, Continent("carthago"), "", "", false, 2);
+            RunRequest request = RunStart.Prepare(save, Continent("carthago"), "", "", 2);
             Writes("RunStart.Prepare", Keys("last_time", "last_weather"), before, save);
             before = save.Duplicate(true);
             RunStart.Intro(save, request);
@@ -1005,33 +983,6 @@ static class AuthorizationMatrixCheck
         using (new ScratchUser("authz"))
         {
             Ok(FirstLoad.Pending("b") && FirstLoad.Done("b") && !FirstLoad.Pending("b"), "the mark moves from pending to done once");
-        }
-    }
-
-    // ---- Open question (new): an Endless start writes last_time, last_weather and intro_size, and the next
-    // normal run reads them. Characterization only: whether INV-11 covers these fields is unruled. ----
-
-    static void EndlessCarriesIntoNormalRun()
-    {
-        current = "OQ Endless start fields read by the next normal run";
-        using (new DemoBuild(true))
-        {
-            GDict control = SaveFile.NewSave(Croc, 9);
-            RunRequest alone = RunStart.Prepare(control, Continent("ostia_minor"), "", "", false, 2);
-            RunStart.Intro(control, alone);
-
-            GDict save = SaveFile.NewSave(Croc, 9);
-            GDict before = save.Duplicate(true);
-            RunRequest endless = RunStart.Prepare(save, null, "", "", true, 2);
-            RunStart.Intro(save, endless);
-            SaveFile.Bank(save, Result("won", 500), true);
-            Ok(Diff(before, save) == Keys("intro_size", "last_time", "last_weather"), "an Endless start and bank leave last_time, last_weather and intro_size: " + Diff(before, save));
-            RunRequest next = RunStart.Prepare(save, Continent("ostia_minor"), "", "", false, 2);
-            RunStart.Intro(save, next);
-            Ok(alone.fullIntro, "with no Endless run first, the first city run plays the whole intro");
-            Ok(next.fullIntro == (endless.tier != next.tier), $"after an Endless run the city run's intro follows the Endless run's size (tiers {endless.tier}, {next.tier}): full {next.fullIntro}");
-            Ok(Content.Weathers().Size() > 1 && next.weather != endless.weather, $"the city run's weather avoids the Endless run's ({endless.weather} then {next.weather})");
-            Ok(Content.PlayTimes().Size() == 1 && next.time == endless.time, $"one play time in data, so the time repeats ({endless.time} then {next.time})");
         }
     }
 

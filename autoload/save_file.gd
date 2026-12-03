@@ -172,7 +172,7 @@ static func specimen_name(save: Dictionary) -> String:
 	return TranslationServer.translate("SPECIMEN K-%02d") % Num.i(save.get("specimen", 1))
 
 
-## After a rampage `result`: every death (DEATHS, Endless too) makes the next rise a new
+## After a rampage `result`: every death (DEATHS) makes the next rise a new
 ## specimen, one number up, and owes the lab card (SpecimenCard) before it rises. True when the
 ## number moved.
 static func note_end(save: Dictionary, result: Dictionary) -> bool:
@@ -246,16 +246,14 @@ static func merge_best(best: Dictionary, result: Dictionary) -> Dictionary:
 
 ## Banks a rampage `result` into `save` (main.gd and the globe's real cities share it, so a city
 ## played from the globe counts as any rampage): every death makes the next rise a new specimen
-## (note_end, Endless too); a normal rampage adds its biomass, one run, the Taskforce's clock, the
-## best record and, in the demo, the thanks screen's totals (Demo.add). Endless banks nothing else.
+## (note_end); it adds its biomass, one run, the Taskforce's clock, the best record and, in the
+## demo, the thanks screen's totals (Demo.add).
 ## Returns the best record before it ({} on a first rampage), for the results screen.
-static func bank(save: Dictionary, result: Dictionary, endless: bool) -> Dictionary:
+static func bank(save: Dictionary, result: Dictionary) -> Dictionary:
 	var previous: Dictionary = save.get("best", {})
 	if Num.i(save.get("runs", 0)) == 0:
 		previous = {}
 	note_end(save, result)
-	if endless:
-		return previous
 	save["rubble"] = Num.i(save.get("rubble", 0)) + Num.i(result.get("rubble", 0))
 	save["runs"] = Num.i(save.get("runs", 0)) + 1
 	var clock := Num.f(save.get("city_seconds", 0.0))
