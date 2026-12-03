@@ -2,8 +2,8 @@ extends SceneTree
 ## Captures the demo slice (D-050, D-145, D-156) through the real main scene by real input (mouse
 ## clicks pushed through the viewport, never a handler call): title -> New Kaiju -> Kaiju Creation
 ## (the croc genome only, D-207); then a save one level short of the whole tree: title ->
-## Continue -> buy the last node -> the thanks screen, held while the adult roars -> Try Endless
-## mode -> the endless city.
+## Continue -> buy the last node -> the thanks screen, held while the adult roars (Endless mode is
+## gone, D-487).
 ## Render a 4K still of the thanks screen locally (off-screen no_focus override.cfg):
 ##   godot --path . --resolution 3840x2160 --windowed --script tools/capture/capture_demo.gd \
 ##     -- --only=thanks --out=<dir>
@@ -11,8 +11,6 @@ extends SceneTree
 
 const MAIN_SCENE := "res://scenes/main.tscn"
 const SETTLE := 12
-## Frames of autoplayed adult rampage before the clock is cut.
-const AUTOPLAY_FRAMES := 300
 ## The totals the still shows (a stand-in for a ~2 h demo playthrough).
 const TOTALS := {
 	"biomass": 482310,
@@ -96,12 +94,6 @@ func _run() -> void:
 		quit()
 		return
 	await _frames(HOLD_FRAMES - ROAR_SHOT_FRAME)
-	await _click(_button(_screen(), "TRY ENDLESS MODE"))
-	var endless := _screen() as Rampage
-	await endless.wait_loaded()
-	endless.set_autoplay(true)
-	await _frames(AUTOPLAY_FRAMES)
-	_shot("05_endless")
 	SaveFile.delete_save()
 	quit()
 
