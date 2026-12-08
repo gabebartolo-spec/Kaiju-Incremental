@@ -34,7 +34,7 @@ func refresh() -> void:
 	var second := ceili(maxf(0.0, sim.time_left))
 	time.text = HudCounts.clock(sim)
 	# The last seconds: the clock turns red and pulses each second; otherwise it is plain white.
-	var hurry := sim.time_left < Num.f(_hud["hurry_seconds"]) and sim.endless == null
+	var hurry := sim.time_left < Num.f(_hud["hurry_seconds"])
 	time.add_theme_color_override("font_color", UiKit.ALERT if hurry else Color.WHITE)
 	if hurry and second != _last_second and _last_second >= 0 and not sim.over:
 		time.scale = Vector2.ONE * Num.f(_hud["hurry_pulse_scale"])

@@ -72,6 +72,18 @@ static func _unlock_titans(save: Dictionary, count: int) -> void:
 	save[key] = opened
 
 
+## D-466: unlocks are meta progression; a New Kaiju keeps the titans the slot already opened. A demo
+## save's unlocks never reach the full game (D-145, director 2026-12-03, intake Open question 4).
+static func carry_unlocks(old: Dictionary, fresh: Dictionary) -> Dictionary:
+	if not Demo.enabled() and old.get("demo", false) == true:
+		return fresh
+	var key := str(Content.section("creation")["save_key"])
+	var opened: Array = old.get(key, [])
+	if not opened.is_empty():
+		fresh[key] = opened.duplicate()
+	return fresh
+
+
 ## True once every continent but the capital has fallen (D-422).
 static func _capital_opens(conquered: Array) -> bool:
 	for def: Dictionary in Content.continents():

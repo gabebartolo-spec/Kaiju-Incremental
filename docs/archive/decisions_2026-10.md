@@ -2,6 +2,122 @@
 
 Rolled from docs/DECISIONS.md (cap 400), newest first, unchanged.
 
+## 2026-10-31 · D-426 · Director · The whole bay is water: native step, open mouth, swell lifts the sheet
+On the sea lying flat except one rectangle of waves round the kaiju (the sim stepped only an 80 m window by him,
+walled at its edge): "investigate why all the water is flat except for this rectangle then fix it so all water is
+behaving like water", and of the options he picked "Whole bay + real swell (Recommended)". The bay's shallow water
+is stepped whole every frame by native code (KaijuWater, bit for bit the GDScript pipes; 1.8 ms at most for the
+436x50 cells), its mouth is open sea (a wave runs out there instead of bouncing back), and the shader's swell lifts
+the sheet itself everywhere, dying out over the shelf, so the whole sea rolls even when he is still.
+
+## 2026-10-31 · D-425 · Director · The demo is Ostia Minor plus one pick of Carthago or Thule
+Asked which continents the croc-only demo covers, he picked "Ostia to Carthago/Thule", then, told that both play at
+Behemoth (D-419) so the demo has no Colossus stage, "Ostia + one pick": Ostia Minor (young), then the player picks
+Carthago or Thule (Behemoth) and the demo ends after that conquest. Young and Behemoth only. Changes D-212's "the
+full croc game" and the demo's "three cities" (D-050, D-145, D-156).
+
+## 2026-10-31 · D-424 · Director · One kaiju per mission
+Ruled with the Overworld plan (claude.ai artifact PcHHG2EhRYsKfBzC2ZkQkV, "Settled on 31 Oct"): a mission is played by
+one kaiju; there is no tag-team or second kaiju in the same city.
+
+## 2026-10-31 · D-423 · Director · Komodo after the first conquest, serpent after the second
+Same ruling set. Species unlocks ride the path, not the map: the Komodo dragon unlocks after the first continent
+conquered, the serpent after the second, whichever continents those were. Rewords D-197 ("finishing the first city
+unlocks the Komodo, the next city the serpent"), since cities no longer come in a fixed order (D-420).
+
+## 2026-10-31 · D-422 · Director · Global Threat Level; the sixth conquest sets 100% and opens Aurelia with GODBREAKER
+Same ruling set. One campaign-wide Threat Level: each conquest adds its share and in-mission noise adds the rest, but
+noise caps at 99%; only the sixth conquest sets 100%. At 100% the capital Aurelia opens with the mecha boss inside,
+named GODBREAKER (its loss card reads K-07 LOST · GODBREAKER DEPLOYED; prestige faces GODBREAKER Mk II). Replaces
+D-211's trigger ("once every upgrade of all three reptilians is unlocked"); the mecha itself (D-211, D-227, D-230) is
+unchanged.
+
+## 2026-10-31 · D-421 · Director · A conquest bonus is a pick of one from three
+Same ruling set. Conquering a continent offers three bonuses and the player keeps one. The bonus lists in the plan
+are proposals, still to be reacted to.
+
+## 2026-10-31 · D-420 · Director · The globe offers the two lowest-tier unconquered continents in sequence
+Same ruling set. Ostia Minor comes first; after it the globe always offers the two lowest-tier unconquered continents
+in the fixed sequence Carthago, Thule, Silvania, Mons Ferrata, Neptunia: conquer one and the next in sequence joins
+the pair. Difficulty always climbs and the choice is real (16 paths; the sixth pick is forced). Aurelia is last
+(D-422).
+
+## 2026-10-31 · D-419 · Director · A continent fixes the growth stage
+Same ruling set. Each continent plays at one growth stage: Ostia Minor young; Carthago and Thule Behemoth; Silvania,
+Mons Ferrata, Neptunia and Aurelia Colossus. Seven cities, not three per stage. Replaces "three cities (baby,
+adolescent, adult)" in DESIGN.
+
+## 2026-10-31 · D-418 · Director · Seven continents on Tellus Nova
+Same ruling set, the first act of the Overworld (plan rows F1-F4): the campaign is a hologram globe of the planet
+Tellus Nova with seven continents, six conquerable and the capital Aurelia, ancient-Rome named: Ostia Minor, Carthago,
+Thule, Silvania, Mons Ferrata, Neptunia, Aurelia. Each continent is one city mission. Changes D-212's "three cities".
+
+## 2026-10-31 · D-417 · Director · Kaiju legs skin with centre-of-rotation; adult thighs thickened 1.3x
+On the thigh deforming badly (thin tube, pinched at the belly, creased when the leg swings back): "Yes, build CoR".
+Blend weights now pivot about baked centres of rotation (tools/kaiju_skin/cor.py, voxel_skin QLERP, render_opt
+.kaiju_cor_skinning), which stops the volume collapse; the thigh stayed thin standing because the model is thin, so
+"Thicken + keep CoR": thicken.py pushes leg_x0/x1 voxels out about the femur, tapered to the knee and into the hip
+(tuning skin_bake.thicken). Of 1.0/1.15/1.3/1.45 side by side the director picked "1.3".
+
+## 2026-10-31 · D-416 · Director · Purple electricity crackles on the water before the rise, not spray
+Seeing spray rise before the head broke the surface: "why would there be bubbles coming up / instead, have the waters
+surface start crackling with purple electricity / then, as he emerges ... incorporate the same purple electricity into
+the water burst". The pre-rise spray column is removed; arcs of the kaiju's purple bolt (D-357) skate over the water,
+more as the rise nears (scenes/intro_crackle.gd, tuning intro.water crackle_*). At the break the burst is thrown up
+round his body and the same arcs climb it; on "the lightning lingers way too long" they thin to none 0.5 s after he
+surfaces (burst_arc_seconds). "Yes, ship it". Amends D-414's fountain.
+
+## 2026-10-31 · D-415 · Director · Stand-in boxes show the real facade; the swap is invisible
+A streamed building's stand-in box shows the building's real windows (the same lit and dark windows as its voxels), so
+the swap to voxels has no pop-in. He chose a hard swap that "should be invisible" (no dither fade), the playable city
+only (the far skyline keeps its shader pattern), and a longer load: "i dont really care if the load screen goes for
+10-15 seconds as long as the gameplay is smooth" (replaces his earlier "Up to 3 s"). The facade is baked at load
+and cached on disk; he accepted that only the first visit to the largest city bakes longer (stage 3: 32 s cold, 0.19 s
+cached).
+
+## 2026-10-31 · D-414 · Director · The water is real liquid: waves, run-up, splash, a massive fountain; no flooding
+Asked for real physical water (waves, lapping at the shore, splash physics, ripples, no flooding, water still puts out
+fire, the kaiju emerging in a massive fountain), replacing the looks-only water of D-244/D-122. A shallow-water sim
+(sim/water_sim.gd, 2 m cells, seeded) carries every wave; his body displaces it, stomps and the rise throw splashes.
+Water never floods the city. The painted swash is removed ("Yes, remove it"): the waterline is where the sheet passes
+under the sand, with a wet sand band above it. On a sand bar he chose "Steeper near shore": the seabed drops 1.2 m in
+the first 10 m, then to wading depth 2.5 m by 40 m. Final shoreline: "Yes, ship it".
+
+## 2026-10-31 · D-413 · Director · Boats slow enough to catch; rock that shows
+"Retune, then reclip", then "Yes, ship it" on the 1080p dusk river clip. A boat fled his wake at up to ~8.8 u/s, he
+walks ~2.5, so none ever capsized in play. data/tuning.json boats: flee_push 6 -> 2, drag 0.5 -> 1.0 (top speed
+~1.5 u/s), wake_rock_deg 22 -> 35. Clip camera: "Fixed side camera" (tools/capture/capture_boats.gd --side).
+
+## 2026-10-31 · D-412 · Director · The Lightning Breath is a purple column that chains over what it hits
+"Make the lightning breath look like a dragon fire lamp": a dense purple column that pools and chains along the ground
+and climbs the buildings it strikes. Sheet at dusk: "looks good". The sim's damage stays (a measured breath fells two
+18-19 floor towers whole and slices seven more).
+Asked "does it damage what the VFX touches?": the bolt is now cut where it meets a chunk the sim left standing, so
+it is drawn only through what the strike broke (frame-by-frame audit: 0 of 94,612 points in standing chunks). Same PR: the breath gets its own input bit (BREATH 4 -> 8); since
+#455 it shared the dash bit, so every breath also leapt and the croc floated ("why hes floating in the air").
+
+## 2026-10-31 · D-411 · Director · The tail lash winds up 1.5 s, then lands; cooldown 3.5 s
+The keyed fix3 lash ("looks great … looks shippable") curls the tail round for ~1.4 s before it strikes. Asked whether
+the button keeps instant damage or plays the curl first: picked "Full windup (Recommended)". The press emits
+tail_windup, the hit lands lash_windup (1.5 s) later with the keyed strike; lash_cooldown 1.2 -> 3.5 s. Adult and baby
+play the Cascadeur take (lash_r, mirrored lash_l); the adolescent keeps the code whip until its y7 skeleton ships.
+Proof waived by the director ("i dont care for the proof just merge it").
+
+## 2026-10-31 · D-410 · Director · Reference motion may be copied exactly onto our rigs
+"you can copy the examples EXACTLY if thats best practice, dont be obtuse, its still an invisible skeleton in an
+original model". Godzilla, T-rex and other reference motion is retargeted key for key onto our original kaiju; no
+licence check and no credit needed for the motion. Replaces D-302's licence line for motion references.
+
+## 2026-10-31 · D-409 · Director · Keyed stomps are judged on the take, not the procedural bars
+Wiring the Colossus Cascadeur stomps (roadmap row 1), the take missed four croc_standing bars written for the code-built
+stomp (lift 0.31 < 0.4 hip, toe 0.023 hip off at the footfall, body 0.020 hip off calm 0.3 s on, six stomps identical).
+Asked: change the take or the checks? "Change the checks": lift > 0.3 hip, toe and body within 0.03 hip, no
+variation bar (one take plays the same each time). Landing inside STOMP_WAIT and alternating feet stay.
+
+## 2026-10-31 · D-407 · Director · Colour-blind cues move to after the demo
+"push colour blind fixes to after demo". The check found #229's options carry no colour-blind setting; the threat
+meter (#234) already reads by segment count. The colour-blind pass is a post-demo roadmap row, not a demo gate.
+
 ## 2026-10-31 · D-406 · Director · The demo ships in English only; only English is checked
 His words (10-31): "remove the chinese test checks, we only going to ship the demo with English", then "remove checks
 for all languages other than english". strings.py checks only the en column (CHECKED); check_i18n.sh no longer runs
@@ -721,7 +837,7 @@ His words: "i think our helis and tanks look untextured too, they look procedura
 Asked "so what are these slots? is it a guardrail hallucination?" (the "at most 3 builders" rule had no quote of his behind it; his 10-21 words were "use as many sub agents as you want, up to 8"). Answer: "idc how many, use 100 if its not going to ruin the tests / use as many as is feasible". The machine gates stay (nothing new under 6 GB free RAM or above 85% CPU, one speed check at a time); on a PC freeze find the cause before cutting builders. Rulebook "Kaiju team" line replaced. Replaces D-278 and D-287.
 
 ## 2026-10-27 · D-295 · Director · Every tech-debt item is actioned
-Asked "does our project have a proper tech stack and good codebase hygiene", then: "I want the FULL list of debt items, i want them all actioned". Picked "After facade+vehicles" for the hygiene builder. List: docs/roadmap/2026-10-27-tech-debt.md (from C:/kt/debt/debt_list.md), every row owned and closed by a PR.
+Asked "does our project have a proper tech stack and good codebase hygiene", then: "I want the FULL list of debt items, i want them all actioned". Picked "After facade+vehicles" for the hygiene builder. List: docs/archive/roadmap-notes/2026-10-27-tech-debt.md (from C:/kt/debt/debt_list.md), every row owned and closed by a PR.
 
 ## 2026-10-27 · D-294 · Director · Death: his stone shards land first, then the blast
 Asked (02:5x, on the death clip with all 3 Death Blast nodes): "Shards first": his falling stone body smashes buildings, then the blast clears the rest; both visibly destroy things. Not chosen: blast first (as built, shards hit only rubble). Same look: "i dont like the pale blocks that come out of the explosion" (plain untextured cubes; fix in the same PR #240).
@@ -1445,7 +1561,7 @@ capture-only branch. Phase B left: camera growth per stage (R 19).
 
 ## 2026-10-21 · D-110 · Director · Fallen slabs are destructible: anything the kaiju touches breaks
 Why: playtest of build 4, "rubble blocks are probably too big, the kaiju is gonna clip through them; alternatively make the
-rubble blocks destructible too" (comments #14, docs/roadmap/2026-10-21-rubble-slabs.webp). Asked smaller slabs vs
+rubble blocks destructible too" (comments #14, docs/archive/roadmap-notes/2026-10-21-rubble-slabs.webp). Asked smaller slabs vs
 destructible vs both, he picked destructible. Changes: a landed slab stays big, but a stomp, swipe, dash or the body walking
 into it breaks it into smaller chunks and gravel (sim decides, deterministic); the kaiju never clips through rubble.
 

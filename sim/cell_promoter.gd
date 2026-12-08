@@ -54,14 +54,6 @@ func start(n: int, b: RampageSim.Building, party: Dictionary) -> void:
 	_jobs[n] = [task, out]
 
 
-## Building n changed under its cells (Endless regrows it): waits out and drops what was made.
-func forget(n: int) -> void:
-	if _jobs.has(n):
-		_take(n)
-	grids.erase(n)
-	ready.erase(n)
-
-
 func _take(n: int) -> BuildingCells:
 	var job: Array = _jobs[n]
 	_jobs.erase(n)

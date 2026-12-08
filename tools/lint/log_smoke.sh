@@ -2,8 +2,8 @@
 # log_smoke.sh: seeded headless runs whose engine logs must be clean (D-295, debt rows 1-2).
 #
 # Four kinds of run, each on a fixed 60 fps frame clock:
-#   1. tools/release/demo_smoke.gd: the title, NEW KAIJU, Kaiju Creation, a rampage, the thanks screen,
-#      Endless mode and a relaunch, through the game's own screens;
+#   1. tools/release/demo_smoke.gd: the title, NEW KAIJU, Kaiju Creation, a rampage, the thanks screen
+#      and a relaunch, through the game's own screens;
 #   2. tools/lint/log_smoke.gd: every species' autoplayed rampage to a death, everything freed;
 #   3. tools/lint/log_smoke_street.gd: the seeded street replay the people bench drives
 #      (tests/lib/street_replay.gd), built, stepped, finished and freed as the bench frees it;

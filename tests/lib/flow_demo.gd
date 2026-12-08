@@ -1,8 +1,8 @@
 extends RefCounted
 ## The flow suite's demo checks (D-050, D-145, D-152, D-153), on the shipping data/tuning.json
 ## "demo" section: Kaiju Creation offers only the croc genome; buying the final upgrade shows
-## the thanks screen (the sim's totals, Leave feedback, Try Endless mode, Keep playing) and unlocks
-## Endless mode; normal mode stays replayable. Every step is real input (mouse, keys, gamepad).
+## the thanks screen (the sim's totals, Leave feedback, Keep playing; no Endless mode, D-487);
+## normal mode stays replayable. Every step is real input (mouse, keys, gamepad).
 ## The rest of the flow suite runs with the demo switched off (demo_off), so the full game stays
 ## covered.
 
@@ -43,13 +43,12 @@ func demo_restore() -> void:
 func run() -> void:
 	var demo := Content.section("demo")
 	check.call(
-		demo.get("enabled", false) == true and demo.get("endless") is Dictionary,
-		"the shipping data runs the demo, with its Endless mode rows: %s" % [demo]
+		demo.get("enabled", false) == true and not demo.has("endless"),
+		"the shipping data runs the demo, with no Endless mode rows (D-487): %s" % [demo]
 	)
 	SaveFile.wipe()
 	await _check_species_filter()
 	await _check_thanks_flow()
-	await _check_thanks_endless()
 	await _check_continue_after()
 	await FlowDemoMenus.new(t, check).run()
 	SaveFile.wipe()
@@ -137,11 +136,8 @@ func _buy_final(main: Node, last: String) -> DemoEnd:
 	await GuiInput.click(t, GuiInput.button(_screen(main), "CONTINUE"))
 	await GuiInput.click(t, GuiInput.button(_screen(main), "SLOT 1"))
 	await _frames(3)
+	await CreationWalk.globe_to_tree(t, main)  # Continue lands on the globe (D-463)
 	var tree := _screen(main) as UpgradeScreen
-	check.call(
-		tree != null and GuiInput.button(tree, "ENDLESS MODE") == null,
-		"before the final upgrade Endless mode is not offered"
-	)
 	await GuiInput.click(t, tree.node_button(last))
 	await _frames(EvolutionReveal.END_FRAME + 4)
 	return _screen(main) as DemoEnd
@@ -162,6 +158,7 @@ func _check_thanks_flow() -> void:
 	await GuiInput.click(t, GuiInput.button(_screen(main), "CONTINUE"))
 	await GuiInput.click(t, GuiInput.button(_screen(main), "SLOT 1"))
 	await _frames(3)
+	await CreationWalk.globe_to_tree(t, main)  # Continue lands on the globe (D-463)
 	var tree := _screen(main) as UpgradeScreen
 	await GuiInput.click(t, tree.node_button("evolve1"))
 	await _frames(EvolutionReveal.END_FRAME + 4)
@@ -199,7 +196,7 @@ func _thanks_card(main: Node, card: DemoEnd) -> void:
 		shown = shown and texts.has(row[0]) and texts.has(row[1])
 	check.call(shown and rows.size() == 6, "it lists the six rampage totals: %s" % [rows])
 	var saved := SaveFile.load_game()
-	check.call(saved["demo_done"] == true, "the thanks is banked on disk (Endless mode unlocked)")
+	check.call(saved["demo_done"] == true, "the thanks is banked on disk")
 	check.call(
 		card.stage == "adult" and card.species_id == "reptilian",
 		"it stages the reptilian adult (%s)" % card.stage
@@ -216,16 +213,20 @@ func _thanks_card(main: Node, card: DemoEnd) -> void:
 	check.call(
 		(
 			GuiInput.button(card, "LEAVE FEEDBACK") != null
-			and GuiInput.button(card, "TRY ENDLESS MODE") != null
+			and GuiInput.button(card, "TRY ENDLESS MODE") == null
 			and GuiInput.button(card, "KEEP PLAYING") != null
 		),
-		"it offers Leave feedback, Try Endless mode and Keep playing"
+		"it offers Leave feedback and Keep playing, and no Try Endless mode (D-487)"
 	)
 	await layout.fits_at_scales(card, "thanks screen")
+	check.call(
+		t.root.gui_get_focus_owner() == GuiInput.button(card, "KEEP PLAYING"),
+		"focus starts on Keep playing, so the pad's A keeps playing (D-487)"
+	)
 	layout.listen(card, "thanks screen")
 	layout.fonts_ours()
 	await _feedback_inputs(card)
-	# Keep playing by pad: back to the tree (normal mode), now offering Endless mode.
+	# Keep playing by pad: back to the tree (normal mode), with no Endless mode (D-487).
 	GuiInput.button(card, "KEEP PLAYING").grab_focus()
 	await GuiInput.pad(t, JOY_BUTTON_A)
 	await _frames(3)
@@ -233,11 +234,7 @@ func _thanks_card(main: Node, card: DemoEnd) -> void:
 	check.call(tree != null, "the pad's A on Keep playing returns to the tree: %s" % _screen(main))
 	if tree == null:
 		return
-	var endless := GuiInput.button(tree, "ENDLESS MODE")
-	check.call(endless != null, "the tree now offers Endless mode")
-	if endless != null:
-		await GuiInput.click(t, endless)
-		await _endless_run(main)
+	check.call(GuiInput.button(tree, "ENDLESS MODE") == null, "the tree offers no Endless mode")
 
 
 ## Leave feedback opens the data URL, by mouse, by pad (focus moved with the d-pad) and by key.
@@ -249,11 +246,11 @@ func _feedback_inputs(card: DemoEnd) -> void:
 	var url := Demo.feedback_url()
 	await GuiInput.click(t, GuiInput.button(card, "LEAVE FEEDBACK"))
 	check.call(opened == [url], "a click on Leave feedback opens the data URL: %s" % [opened])
-	GuiInput.button(card, "TRY ENDLESS MODE").grab_focus()
+	GuiInput.button(card, "KEEP PLAYING").grab_focus()
 	await GuiInput.pad(t, JOY_BUTTON_DPAD_LEFT)
 	check.call(
 		t.root.gui_get_focus_owner() == GuiInput.button(card, "LEAVE FEEDBACK"),
-		"the pad's d-pad moves focus from Try Endless mode to Leave feedback"
+		"the pad's d-pad moves focus from Keep playing to Leave feedback"
 	)
 	await GuiInput.pad(t, JOY_BUTTON_A)
 	check.call(opened == [url, url], "the pad's A on Leave feedback opens it: %d" % opened.size())
@@ -265,66 +262,7 @@ func _feedback_inputs(card: DemoEnd) -> void:
 	)
 
 
-## An Endless run (already started from a button): no clock, nothing banked, End Rampage goes
-## back to the tree through the report.
-func _endless_run(main: Node) -> void:
-	var run := _screen(main) as Rampage
-	if run != null:
-		await _settled(run)  # its sim builds behind the loading screen (Rampage.setup_later)
-	check.call(run != null and run.sim.endless != null, "Endless mode starts an endless rampage")
-	if run == null:
-		return
-	var before := SaveFile.load_game()
-	await _frames(60)
-	check.call(not run.sim.over and run.sim.elapsed > 0.5, "Endless mode has no clock to run out")
-	await GuiInput.key(t, KEY_ESCAPE)
-	var menu := GuiInput.find_script(run, PauseMenu)
-	await GuiInput.click(t, GuiInput.button(menu, "END RAMPAGE"))
-	await GuiInput.click(t, GuiInput.button(menu, "YES"))
-	await DeathWait.until_over(t, run.sim)
-	await _frames(RampageHud.BEAT_MIN_FRAMES)
-	await GuiInput.key(t, KEY_ENTER)
-	await _frames(2)
-	var results := GuiInput.find_script(run, ResultsScreen) as ResultsScreen
-	await GuiInput.click(t, GuiInput.button(results, "SKIP"))
-	await GuiInput.click(t, GuiInput.button(results, "BACK"))
-	await _frames(3)
-	var after := SaveFile.load_game()
-	check.call(
-		_screen(main) is UpgradeScreen,
-		"ending Endless mode goes back to the tree: %s" % _screen(main)
-	)
-	check.call(
-		(
-			after["rubble"] == before["rubble"]
-			and after["runs"] == before["runs"]
-			and after["totals"] == before["totals"]
-			and after["best"] == before["best"]
-		),
-		"an Endless run banks nothing: %s vs %s" % [after, before]
-	)
-
-
-## Try Endless mode on the thanks screen, by the keyboard.
-func _check_thanks_endless() -> void:
-	var last: Array[String] = []
-	SaveFile.save_game(_near_final_save(last))
-	var main := await _main()
-	var card := await _buy_final(main, last[0])
-	check.call(card != null, "the thanks screen shows again for a second save")
-	if card != null:
-		check.call(
-			t.root.gui_get_focus_owner() == GuiInput.button(card, "TRY ENDLESS MODE"),
-			"focus starts on Try Endless mode (the pad's A starts it)"
-		)
-		await GuiInput.pad(t, JOY_BUTTON_A)
-		await _frames(3)
-		await _endless_run(main)
-	main.queue_free()
-	await _frames(2)
-
-
-## A finished demo save: Continue lands on the tree (normal mode) with Endless mode offered; a
+## A finished demo save: Continue lands on the tree (normal mode) with no Endless mode (D-487); a
 ## normal demo rampage adds to the totals the thanks screen shows.
 func _check_continue_after() -> void:
 	var last: Array[String] = []
@@ -338,21 +276,19 @@ func _check_continue_after() -> void:
 	await GuiInput.click(t, GuiInput.button(_screen(main), "CONTINUE"))
 	await GuiInput.click(t, GuiInput.button(_screen(main), "SLOT 1"))
 	await _frames(3)
+	await CreationWalk.globe_to_tree(t, main)  # Continue lands on the globe (D-463)
 	var tree := _screen(main) as UpgradeScreen
 	check.call(
-		tree != null and GuiInput.button(tree, "ENDLESS MODE") != null,
-		(
-			"Continue on a finished demo lands on the tree with Endless mode offered: %s"
-			% _screen(main)
-		)
+		tree != null and GuiInput.button(tree, "ENDLESS MODE") == null,
+		"Continue on a finished demo lands on the tree with no Endless mode: %s" % _screen(main)
 	)
 	if tree == null:
 		main.queue_free()
 		return
 	await GuiInput.click(t, GuiInput.button(tree, "RAMPAGE"))
+	await CreationWalk.globe_to_run(t, main)
 	var run := _screen(main) as Rampage
 	await _settled(run)
-	check.call(run.sim.endless == null, "RAMPAGE is the normal mode")
 	# The result Main banks is the one `finished` reports; the street life keeps counting people
 	# who flee after the sim ends, so read the totals from that very dictionary, not a later HUD read.
 	var banked: Array[Dictionary] = []

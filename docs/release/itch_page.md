@@ -22,7 +22,7 @@ everything you crush. Between rampages, spend that biomass on the evolution tree
 - **A campaign on a hologram globe:** conquer Ostia Minor, then Carthago or Thule.
 
 **This demo:** the croc only; Ostia Minor plus one of Carthago or Thule; about 2 hours. The second conquest ends the
-demo with your rampage stats and a feedback link, and unlocks endless mode. English only.
+demo with your rampage stats and a feedback link. English only.
 
 AI disclosure (itch asks for it; wording from docs/release/steam-ai-disclosure.md): this game contains pre-generated AI
 content made during development (music, sound effects, and 3D kaiju models first designed with AI, then rigged and

@@ -4,6 +4,164 @@ Cap: 400 lines; oldest roll to `docs/archive/`. One decision per entry, newest f
 that is not here does not exist. Format: date · id · who decided · the decision · why · what it
 changes. The lead owns the wording; a decision goes in the PR that acts on it (any PR may carry it).
 
+## 2026-12-08 · D-488 · Director · Unity's lab draws at full size; unattended Unity runs are silent
+Asked how to fix the lab's smeared injector, he picked "Lab at full size". Below full render scale Unity upscales
+with STP (left in the HDRP asset since U0), which blends past frames and ghosts anything that moves; the lab's camera
+now always draws at 100%, whatever the graphics level. The rampage is unchanged (STP still runs there: polish list).
+Also "keep unity muted, its annoying": a `-quiet-window` run holds the master volume at 0. And the lab takes the
+look's glow as Godot's `creation_set.gd` environment does, at the rampage's strength (his "do what you think is best").
+Changes: `GraphicsView.UseCamera(data, full)`, `QuietWindow.Volume`, `GraphicsView.Glow`.
+
+## 2026-12-03 · D-487 · Director · Endless mode deleted
+"just delete endless mode fr". Endless mode is gone from the sim, both games, the tuning, the texts and the tests;
+this supersedes D-156's Endless unlock. When the demo ends, the thanks screen shows with LEAVE FEEDBACK and KEEP
+PLAYING only (no TRY ENDLESS MODE), opening on KEEP PLAYING (director 2026-12-03), and the tree has no ENDLESS
+MODE button. The upgrade node Endless Rage and the save's `demo_done` stay. Resolves intake Open questions 3 and 7.
+Changes: no Endless anywhere; normal mode unchanged.
+
+## 2026-12-03 · D-486 · Director · Intake questions 1, 2, 4-6: no analytics, no demo unlocks, quitting banks, no flag registry
+Asked the intake's open questions, the director ruled. Q1 (does the game contact Unity at startup?): "no": the
+player setting `submitAnalytics` is switched off (F-016). Q4 (do titan unlocks carry from a demo save?): "no":
+D-145 wins over D-466 there; a New Kaiju in a full build keeps nothing from a demo save (`Campaign.carry_unlocks`).
+Q5 (does quitting count as an end?): "yes": closing the window mid-rampage banks the run as it stands, as a defeat
+does (`GameFlow.BankUnfinished`, Unity; Godot is the reference). Q2/Q6 (should one file list every startup flag?):
+"No registry": flags stay read where used, and the docs and the access ratchet keep finding them by source scan.
+Changes: those three behaviours.
+
+## 2026-11-13 · D-485 · Director · Unity port: the parity playtest is parked until the port is finished
+"idc about the playtest, park it until after the port is 100% finished": U6's playtest (D-484 put it after phase B)
+waits until U4 and U5 are done; U6's CI, rules and retirement prep start now. Changes: the U6 order.
+
+## 2026-11-13 · D-484 · Director · Unity port: death next as Godot's, the Behemoth re-rigged after, Godot archived at the switch
+Asked eight port questions, the director ruled. Next piece: "Death next", copied from Godot exactly ("Copy Godot
+exactly"); then the far city, then boats, wildlife and wet streets. The parity playtest comes "After phase B", not per
+piece. The Behemoth, which ports with Godot's walk-and-roar takes only, gets the lash, sweep and run "after port" by
+"Re-rig the Behemoth": the full adult skeleton (leg_x3, tail9-11 and the rest), then the Colossus takes as they are.
+When U6 passes, Godot's last main goes to an "Archive branch" and its code leaves main. Changes: the phase B order,
+a post-port Behemoth re-rig task, the U6 retirement step.
+
+## 2026-11-12 · D-483 · Director · Unity port: light pool and colour shade now, and how the rest runs
+Asked twelve port questions at once, the director ruled. Police: the first roadblock comes "As Godot" (4.5 s in, no
+wait for the croc to surface). Beacons: "Port the pool", so Unity gets Godot's light pool (the 24 lights nearest
+the camera are real, the rest fade; fires and beacons join it). The per-voxel colour shade on people: "Now"
+(civilians, officers and the rooftop riflemen, by Godot's own hash). Next piece: "Street props". The croc is baked
+"From the worktree" (croc-export). The Cascadeur-trial clip: "use it for now, ill buy the license later, we are far
+from release"; no release questions until a release is being made. A playable build: "Only at the end". The white
+dry-run window: fixed after police. Phase D tests: "Hand-port all". Stand-ins: "All 14" before the switch. Boats,
+wildlife and wet streets stay in phase B. The Fposmod fix rides with the next port PR. Changes: the police PR's
+scope, the phase C and D plans.
+
+## 2026-11-12 · D-482 · Director · Unity phase B starts with traffic, then police, ported from Godot
+"Traffic, police, props", "Port Godot's", "Police first": the cars are ported as they are (one-way lanes, avenues,
+fleeing, queues; a stepped-on car flattens, Godot has no flips), then the police waves, then the street props and the stadium. The stage bodies are baked from the approved croc in the
+croc-export worktree, not the repo's `reptilian_adult`. Changes: the U6 phase B order.
+
+## 2026-11-12 · D-481 · Director · Where Unity's presets differ from Godot's
+SSGI is on at high and max only ("High and max only", to keep the 60 fps Medium bar), read from its own `ssgi` key;
+Godot keeps reading `ssil`. Shadows reach 160 m ("Keep 160 m"); SMAA stands in for MSAA ("SMAA is fine"); the GPU
+rubble is not capped by `debris_pool` ("Uncapped"). Changes: `data/tuning.json`, the Unity preset mapping.
+
+## 2026-11-12 · D-480 · Director · A ratchet stops new bare numbers in the Unity C# code
+"Add the ratchet" (asked with the count shown: 762 literals in 76 of 153 files, worst CityFx 91). Hard rule 4 for the
+port: the count may only go down; new numbers go to `data/`. Changes: a C# magic-number lint with a baseline.
+
+## 2026-11-12 · D-479 · Director · Unity-generated HDRP files are CLEARED under the Unity Companion License
+"Clear them": the HDRP default volume profile and global settings, `SliceHdrp.asset`, and `SliceLit.shader` /
+`SliceWater.shader` (generated from HDRP's Lit.shader). Changes: `docs/LICENSING_REGISTER.md`; the release no longer
+blocks on them.
+
+## 2026-11-12 · D-478 · Director · Unity's graphics presets map Godot's preset values one for one
+"Map one for one": each `display.graphics` value in `data/tuning.json` drives its HDRP equivalent (render scale and
+upscaler, MSAA/SMAA, sun shadow size, distance, cascades and filter, AO, SSGI, far depth of field); the crowd, debris,
+fire and particle counts are used as they are. Changes: the Unity settings apply the preset.
+
+## 2026-11-12 · D-477 · Director · The Unity C# sim tests are a required check
+"Make it required": the `sim-csharp` job (SimTests and `gd2cs.py --check`) must pass before a PR merges, beside
+`test`, `doc-caps` and `gitleaks`. Changes: main's branch protection.
+
+## 2026-11-10 · D-476 · Director · Finish the Unity port first; polish the visuals after it
+"not much point in analysing every visual yet, until the full game is ported to unity, a lot is missing that ties the
+visuals together". Changes: port pieces merge without a clip or look verdict each; known gaps, such as the lash ("it
+needs work, but its a good first step"), wait for the polish pass.
+
+## 2026-11-09 · D-475 · Director · The follow camera sits slightly higher: offset (0, 18, 30), was (0, 16, 30)
+"slightly higher"; eye 24.1 to 27.2 at scale 1.90, in both games. Changes: `data/tuning.json`, `docs/DESIGN.md`.
+
+## 2026-11-09 · D-474 · Director · Build from scratch in Unity where that is faster than porting
+"if it would be faster to simply create something from scratch in unity, rather than porting a pre-existing system, then
+feel free". The sim stays translated, because the same seed must give the same log as Godot (U2); rendering, UI, camera
+and effects are built new in U4 and U5. Changes: `docs/ROADMAP.md`.
+
+## 2026-11-09 · D-473 · Director · Unity's flames beat Godot's: the U1 gate passes
+"for me the unity flames look better", judged on the 1080p dusk clip of the exact copy of `fire.gd` beside Godot's, with
+HDRP's own extras off. Changes: `docs/ROADMAP.md` (U1 done).
+
+## 2026-11-09 · D-472 · Director · The Itch demo ships from Unity; Godot takes only bug fixes and open PRs
+"Ship from Unity": nothing gets built twice. Textures and the overworld loop, the open M3 work, are finished in the
+port, and M4 follows it. Godot stays playable until U6 passes. Changes: `docs/ROADMAP.md`, `CLAUDE.md`.
+
+## 2026-11-09 · D-471 · Director · Unity's render pipeline is HDRP
+"HDRP": the ruling was on quality, with frames not a criterion. The slice's voxel surfaces run on HDRP's own Lit through
+a generated wrapper (`tools/unity/build_lit_shader.py`), so they keep its lighting, shadows, SSAO and fog; AgX is a
+custom post process. Changes: `docs/ROADMAP.md`, `docs/LICENSING_REGISTER.md`.
+
+## 2026-11-09 · D-470 · Director · Kaiju moves from Godot to Unity; Godot stays the working game until the port catches up
+Ruled after first-hand tests on the director's criteria: "i care if it makes the game better", judged on ease for
+Claude Code, free assets, animation and graphics options, not cost or frames. Found: Unity retargeted a Mixamo-named
+clip on a default import, where Godot needed a scripted bone table and a removed Armature track. Free results for
+explosion, fire and destruction: Unity Asset Store 192, 353, 126; Godot Asset Library 0, 15, 4 (counts only; quality
+and licences not checked). Ease for Claude Code is split. The director declined a flame side-by-side before ruling, and
+VFX Graph can only be authored from code through an internal API, so flames port first and are the gate. PR #579
+carries on in Godot. All hard rules stand. Changes: `docs/ROADMAP.md` (Unity port), `docs/DESIGN.md`, `CLAUDE.md`.
+
+## 2026-11-05 · D-466 · Director · Titan unlocks are meta progression: a New Kaiju keeps them
+"it should stay unlocked its like a form of meta progression in the first playthrough / once you beat the game once youll
+have unlocked all the options". A New Kaiju on a slot keeps that slot's `titans_unlocked` (`Campaign.carry_unlocks`).
+The director also named the full roster, 7 unlocks with 3 you start with: starting croc/lightning/trex, play unlocks
+poison, fire, komodo, serpent, ankylosaurus, triceratops, and finally the mecha kaiju boss at the end. NOT built: how
+those map to slots and conquests is unruled. Changes: `sim/campaign.gd`, `scenes/main.gd`.
+
+## 2026-11-04 · D-463 · Director · The globe is the loop; a city is a normal rampage that banks; WIN or LOSE lands on the tree
+Flow: title -> creation (or Continue) -> globe -> a city -> results -> WIN or LOSE -> the tree (upgrades), reached after a
+city, not before it. The tree's START goes to the globe: there is no plain rampage from START (a plain rampage stays only
+as Endless). A globe city is a normal rampage: its results, rubble, runs, bests, lab card and specimen death bank into
+the save exactly as any rampage's (`SaveFile.bank`, `RunStart`), win or lose. Main hosts the globe (`GlobeView.returned`);
+the D-454 stand-in missions (Silvania, Mons Ferrata, Neptunia, Aurelia) stay. NOT built, still unruled: the demo-end rule
+(Q4) and the win rule (Q5). Changes: `scenes/main.gd`, `scenes/globe_missions.gd`, `autoload/save_file.gd`,
+`scenes/run_start.gd`, `docs/DESIGN.md` (Campaign bullet), `docs/ROADMAP.md`.
+
+## 2026-11-04 · D-462 · Director · The Threat readout is a plate like the mission panel's
+Yellow border and plate, label yellow, value coloured; about 20 px tall (not 30); at `UiKit.safe_margin` on both axes
+(same corner as the other HUD). The value runs from calm (0%) to alarm red toward 100%, colours from the UI palette and
+stops in data (tuning ui "threat_readout"). It reads "THREAT 12% / 100%" so 100% reads as the cap, and the mission
+panel's line reads "Threat +N% (to M%)", coloured by M like the plate in the same units. Changes: `scenes/threat_readout.gd`,
+`scenes/globe_missions.gd`, `scenes/mission_panel.gd`, `data/tuning.json`.
+## 2026-11-04 · D-461 · Director · Sweep and leap from two CC-BY T-rex clips; the sweep reaches the front
+"Sweep can reach front if the animation caters to that"; the old lash clip never came closer than 58 deg to ahead, so
+he chose the sources: the tail 360 is attack_tail (Rampaging Tyrannosaurus Rex, Sketchfab 4abe5f31267a4fde8cd7eb1f9c41d938)
+and the leap is loopAttackjumpJaw (Tyrannosaurus rex, Sketchfab 5454151e22db4ae9966db7a5a98ffb09), both CC-BY 4.0 by
+slang107123456789 (docs/LICENSING_REGISTER.md). tools/blender/trex_retarget.py copies each bone's world turn onto the
+adult rig (no invented pose); the sweep clip is fitted to sweep_windup 1.15 s and the 2.0 s interval, and its tail tip
+crosses straight ahead at the hit. The sim's sweep zone is the whole ring (sweep_arc_dot 1.0; the signature lash keeps
+tail_arc_dot).
+
+## 2026-11-04 · D-460 · Director · Tail hits add up: the young croc's tail chews big towers, slowly
+"Tail hits add up". Each tail sweep wears a chunk down until it breaks, so his tail chews a tower that dwarfs him,
+slowly (D-459 with D-091). The sim already does this: Carving keeps each cell's wear (Carving.wear_column) and the
+plain chunk grid its hp (Structure.damage), so no sim change. The leap suite's tower check now watches the tail do
+it: the young croc lands short of a tier-3 tower, turns his back and his sweeps break its first chunks on about the
+ninth (20 chunks in 20 s; the half ring reaches about a metre into the wall).
+
+## 2026-11-03 · D-459 · Director · The croc loses his claws; his damage moves to the tail
+"lets remove claw from our croc, doesnt really suit him anyway, refocus damage around the tail". The claw rake is gone
+at every stage (sim, arm pose, keyed rake layer, claw slash and trail VFX). Its slot is an automatic tail sweep on the
+rake's 2 s cadence: it hits the lash's half ring beside and behind him and never breaks his run. The signature lash
+also gains the sweep's damage (lash_sweep_share). The claw nodes keep their ids (saves load unchanged) and become tail
+nodes: Swinging Tail, Long Sweep, Butcher Tail, Wide Sweep, Skyscraper Tail; "Tail Sweep" is renamed Heavy Lash. All
+numbers are the rake's, carried over as placeholders. For the croc this supersedes D-095 (claw swipe), D-096 (swipes
+undermine towers: dropped), D-190 (swipe straight ahead), D-259's claw line, D-243's claw trail, and D-328's "the
+automatic whip is gone". The Komodo's forearm claws are untouched.
+
 ## 2026-11-03 · D-458 · Director (roadmap M3) · Helicopter deaths: a Taskforce gunship dies as a helicopter does
 A gunship downed by the kaiju now takes AirWing's fates and numbers (D-140, D-141, D-145, D-437) instead of vanishing:
 a blow of burst_blow blows it apart in the air; a lighter one sets it burning and spinning down as one of AirWing's
@@ -240,158 +398,3 @@ the right margin. The globe test fails a card taller than half the screen. On th
 label ("awful ai slop"; the bonuses stand alone, and the pick screen is headed by the continent's name) and the
 "+10% Moves faster" wording ("syntactically meaningless"): each bonus stat has its own phrase with the number
 inside ("Moves 10% faster", `bonus_lines` in data/continents.json).
-
-## 2026-11-01 · D-431 · Director · Globe mission panel: a right-side column, and a Win/Lose stub mission with the pick
-Overworld plan row G5, his picks: "Right side column", "Leave them out", "Win/Lose stub + pick". A picked continent
-shows a full-height card down the right third (the continent stays in view on the left): its name, its stage in game
-words, Threat +N%, WIN ONE: and its three bonuses in plain words, and LAUNCH. The city preview and landmarks are left
-out until plan rows C1..C5 make them. LAUNCH opens a plain stand-in mission with WIN and LOSE until real cities start
-from the globe: WIN offers the three bonuses, the player keeps one (D-421), and the globe returns with the continent
-conquered, its bonus kept and Threat raised by its share (D-422); LOSE returns with nothing changed.
-
-## 2026-11-01 · D-430 · Director · Globe continent states: grey coastline locked, pulsing yellow available, green conquered
-Overworld plan row G3, his picks: "Grey / yellow / green" and, for locked, "Coastline only". A locked continent draws
-only its coastline in UiKit LOCKED grey, no fill; an available one fills in ACCENT yellow and pulses slowly (one
-breath every 2 s); a conquered one fills steady in UiKit GOOD green. Which continents are available follows D-420 and
-D-422 (Campaign.states, read from the save's conquered list). Locked continents' markers turn LOCKED grey and the
-continent neither lights on hover nor answers a click (his pick: "Grey, not clickable").
-
-## 2026-11-01 · D-429 · Director · Globe mission markers: pin and name on all seven, click turns and zooms in
-Overworld plan row G4, his picks: "Pin + name" (a small yellow diamond on the continent, a leader line up and right
-to its name in caps, ACCENT yellow with a dark outline), "All seven now" (the offered-pair filter waits for T1, the
-colour states for G3) and "Turn + zoom in" (a click turns the continent to the centre and closes the camera in over
-0.7 s, eased; the spin holds while one is selected; a click on sea or Esc flies back out and the spin resumes). Shown the stills, "Keep both": Aurelia's pin (the south polar cap)
-stays out of view at the default lean until the globe is dragged down, and Neptunia's one pin stays on its southern
-islands with the northern islet chain unmarked.
-
-## 2026-11-01 · D-428 · Director · The open sea is a copied FFT ocean; the sim's waves ride on top
-Of the whole-bay water (D-426) "looks functional but ugly and not very realistic", and he picked "Copy a proven ocean
-(Recommended)": the GodotOceanWaves Tessendorf FFT ocean (MIT, 2Retr0, commit a171446f; licence register row) runs
-as OceanWaves, map 256, waves heading -107 degrees (in from the open sea). It is Froude-scaled by 0.1 (tuning
-water.ocean.scale: tile, fetch and depth x0.1, wind x sqrt 0.1), so troughs stay under a metre and never bare the
-seabed, while slopes stay those of the real sea. It fades out over the shelf where the sim's swell takes over. Its
-wind-wave crest lights the water at 0.15 weight, as the sim's does: at full weight crest_light 1.4 drove a trough's
-colour below zero, which the premultiplied blend drew as black blotches by the shore.
-
-## 2026-11-01 · D-427 · Director · Load screen: 12 graded dusk stills, random each load
-His shot list for load-screen art: "get caps of the powers / destruction / the city from panoramic angles / all three
-kaiju forms / then edit the photos to be more epic", then "remove the ui from the screencaps". Shown the board of 12
-(tools/capture/capture_load_art.gd: paused dusk rampage, staged cameras, no UI; graded for bloom, split tone,
-contrast and vignette), he picked "All 12", grade "Keep as is" and "Random each load". The loading overlay shows one
-4K still (assets/loading) behind INCOMING and the meter, never the same twice in a row (comment #92, D-140, D-359).
-The band sits just above the crawl so the kaiju in mid-frame stays in view.
-
-## 2026-10-31 · D-426 · Director · The whole bay is water: native step, open mouth, swell lifts the sheet
-On the sea lying flat except one rectangle of waves round the kaiju (the sim stepped only an 80 m window by him,
-walled at its edge): "investigate why all the water is flat except for this rectangle then fix it so all water is
-behaving like water", and of the options he picked "Whole bay + real swell (Recommended)". The bay's shallow water
-is stepped whole every frame by native code (KaijuWater, bit for bit the GDScript pipes; 1.8 ms at most for the
-436x50 cells), its mouth is open sea (a wave runs out there instead of bouncing back), and the shader's swell lifts
-the sheet itself everywhere, dying out over the shelf, so the whole sea rolls even when he is still.
-
-## 2026-10-31 · D-425 · Director · The demo is Ostia Minor plus one pick of Carthago or Thule
-Asked which continents the croc-only demo covers, he picked "Ostia to Carthago/Thule", then, told that both play at
-Behemoth (D-419) so the demo has no Colossus stage, "Ostia + one pick": Ostia Minor (young), then the player picks
-Carthago or Thule (Behemoth) and the demo ends after that conquest. Young and Behemoth only. Changes D-212's "the
-full croc game" and the demo's "three cities" (D-050, D-145, D-156).
-
-## 2026-10-31 · D-424 · Director · One kaiju per mission
-Ruled with the Overworld plan (claude.ai artifact PcHHG2EhRYsKfBzC2ZkQkV, "Settled on 31 Oct"): a mission is played by
-one kaiju; there is no tag-team or second kaiju in the same city.
-
-## 2026-10-31 · D-423 · Director · Komodo after the first conquest, serpent after the second
-Same ruling set. Species unlocks ride the path, not the map: the Komodo dragon unlocks after the first continent
-conquered, the serpent after the second, whichever continents those were. Rewords D-197 ("finishing the first city
-unlocks the Komodo, the next city the serpent"), since cities no longer come in a fixed order (D-420).
-
-## 2026-10-31 · D-422 · Director · Global Threat Level; the sixth conquest sets 100% and opens Aurelia with GODBREAKER
-Same ruling set. One campaign-wide Threat Level: each conquest adds its share and in-mission noise adds the rest, but
-noise caps at 99%; only the sixth conquest sets 100%. At 100% the capital Aurelia opens with the mecha boss inside,
-named GODBREAKER (its loss card reads K-07 LOST · GODBREAKER DEPLOYED; prestige faces GODBREAKER Mk II). Replaces
-D-211's trigger ("once every upgrade of all three reptilians is unlocked"); the mecha itself (D-211, D-227, D-230) is
-unchanged.
-
-## 2026-10-31 · D-421 · Director · A conquest bonus is a pick of one from three
-Same ruling set. Conquering a continent offers three bonuses and the player keeps one. The bonus lists in the plan
-are proposals, still to be reacted to.
-
-## 2026-10-31 · D-420 · Director · The globe offers the two lowest-tier unconquered continents in sequence
-Same ruling set. Ostia Minor comes first; after it the globe always offers the two lowest-tier unconquered continents
-in the fixed sequence Carthago, Thule, Silvania, Mons Ferrata, Neptunia: conquer one and the next in sequence joins
-the pair. Difficulty always climbs and the choice is real (16 paths; the sixth pick is forced). Aurelia is last
-(D-422).
-
-## 2026-10-31 · D-419 · Director · A continent fixes the growth stage
-Same ruling set. Each continent plays at one growth stage: Ostia Minor young; Carthago and Thule Behemoth; Silvania,
-Mons Ferrata, Neptunia and Aurelia Colossus. Seven cities, not three per stage. Replaces "three cities (baby,
-adolescent, adult)" in DESIGN.
-
-## 2026-10-31 · D-418 · Director · Seven continents on Tellus Nova
-Same ruling set, the first act of the Overworld (plan rows F1-F4): the campaign is a hologram globe of the planet
-Tellus Nova with seven continents, six conquerable and the capital Aurelia, ancient-Rome named: Ostia Minor, Carthago,
-Thule, Silvania, Mons Ferrata, Neptunia, Aurelia. Each continent is one city mission. Changes D-212's "three cities".
-
-## 2026-10-31 · D-417 · Director · Kaiju legs skin with centre-of-rotation; adult thighs thickened 1.3x
-On the thigh deforming badly (thin tube, pinched at the belly, creased when the leg swings back): "Yes, build CoR".
-Blend weights now pivot about baked centres of rotation (tools/kaiju_skin/cor.py, voxel_skin QLERP, render_opt
-.kaiju_cor_skinning), which stops the volume collapse; the thigh stayed thin standing because the model is thin, so
-"Thicken + keep CoR": thicken.py pushes leg_x0/x1 voxels out about the femur, tapered to the knee and into the hip
-(tuning skin_bake.thicken). Of 1.0/1.15/1.3/1.45 side by side the director picked "1.3".
-
-## 2026-10-31 · D-416 · Director · Purple electricity crackles on the water before the rise, not spray
-Seeing spray rise before the head broke the surface: "why would there be bubbles coming up / instead, have the waters
-surface start crackling with purple electricity / then, as he emerges ... incorporate the same purple electricity into
-the water burst". The pre-rise spray column is removed; arcs of the kaiju's purple bolt (D-357) skate over the water,
-more as the rise nears (scenes/intro_crackle.gd, tuning intro.water crackle_*). At the break the burst is thrown up
-round his body and the same arcs climb it; on "the lightning lingers way too long" they thin to none 0.5 s after he
-surfaces (burst_arc_seconds). "Yes, ship it". Amends D-414's fountain.
-
-## 2026-10-31 · D-415 · Director · Stand-in boxes show the real facade; the swap is invisible
-A streamed building's stand-in box shows the building's real windows (the same lit and dark windows as its voxels), so
-the swap to voxels has no pop-in. He chose a hard swap that "should be invisible" (no dither fade), the playable city
-only (the far skyline keeps its shader pattern), and a longer load: "i dont really care if the load screen goes for
-10-15 seconds as long as the gameplay is smooth" (replaces his earlier "Up to 3 s"). The facade is baked at load
-and cached on disk; he accepted that only the first visit to the largest city bakes longer (stage 3: 32 s cold, 0.19 s
-cached).
-
-## 2026-10-31 · D-414 · Director · The water is real liquid: waves, run-up, splash, a massive fountain; no flooding
-Asked for real physical water (waves, lapping at the shore, splash physics, ripples, no flooding, water still puts out
-fire, the kaiju emerging in a massive fountain), replacing the looks-only water of D-244/D-122. A shallow-water sim
-(sim/water_sim.gd, 2 m cells, seeded) carries every wave; his body displaces it, stomps and the rise throw splashes.
-Water never floods the city. The painted swash is removed ("Yes, remove it"): the waterline is where the sheet passes
-under the sand, with a wet sand band above it. On a sand bar he chose "Steeper near shore": the seabed drops 1.2 m in
-the first 10 m, then to wading depth 2.5 m by 40 m. Final shoreline: "Yes, ship it".
-## 2026-10-31 · D-413 · Director · Boats slow enough to catch; rock that shows
-"Retune, then reclip", then "Yes, ship it" on the 1080p dusk river clip. A boat fled his wake at up to ~8.8 u/s, he
-walks ~2.5, so none ever capsized in play. data/tuning.json boats: flee_push 6 -> 2, drag 0.5 -> 1.0 (top speed
-~1.5 u/s), wake_rock_deg 22 -> 35. Clip camera: "Fixed side camera" (tools/capture/capture_boats.gd --side).
-
-## 2026-10-31 · D-412 · Director · The Lightning Breath is a purple column that chains over what it hits
-"Make the lightning breath look like a dragon fire lamp": a dense purple column that pools and chains along the ground
-and climbs the buildings it strikes. Sheet at dusk: "looks good". The sim's damage stays (a measured breath fells two
-18-19 floor towers whole and slices seven more).
-Asked "does it damage what the VFX touches?": the bolt is now cut where it meets a chunk the sim left standing, so
-it is drawn only through what the strike broke (frame-by-frame audit: 0 of 94,612 points in standing chunks). Same PR: the breath gets its own input bit (BREATH 4 -> 8); since
-#455 it shared the dash bit, so every breath also leapt and the croc floated ("why hes floating in the air").
-
-## 2026-10-31 · D-411 · Director · The tail lash winds up 1.5 s, then lands; cooldown 3.5 s
-The keyed fix3 lash ("looks great … looks shippable") curls the tail round for ~1.4 s before it strikes. Asked whether
-the button keeps instant damage or plays the curl first: picked "Full windup (Recommended)". The press emits
-tail_windup, the hit lands lash_windup (1.5 s) later with the keyed strike; lash_cooldown 1.2 -> 3.5 s. Adult and baby
-play the Cascadeur take (lash_r, mirrored lash_l); the adolescent keeps the code whip until its y7 skeleton ships.
-Proof waived by the director ("i dont care for the proof just merge it").
-
-## 2026-10-31 · D-410 · Director · Reference motion may be copied exactly onto our rigs
-"you can copy the examples EXACTLY if thats best practice, dont be obtuse, its still an invisible skeleton in an
-original model". Godzilla, T-rex and other reference motion is retargeted key for key onto our original kaiju; no
-licence check and no credit needed for the motion. Replaces D-302's licence line for motion references.
-
-## 2026-10-31 · D-409 · Director · Keyed stomps are judged on the take, not the procedural bars
-Wiring the Colossus Cascadeur stomps (roadmap row 1), the take missed four croc_standing bars written for the code-built
-stomp (lift 0.31 < 0.4 hip, toe 0.023 hip off at the footfall, body 0.020 hip off calm 0.3 s on, six stomps identical).
-Asked: change the take or the checks? "Change the checks": lift > 0.3 hip, toe and body within 0.03 hip, no
-variation bar (one take plays the same each time). Landing inside STOMP_WAIT and alternating feet stay.
-
-## 2026-10-31 · D-407 · Director · Colour-blind cues move to after the demo
-"push colour blind fixes to after demo". The check found #229's options carry no colour-blind setting; the threat
-meter (#234) already reads by segment count. The colour-blind pass is a post-demo roadmap row, not a demo gate.

@@ -126,6 +126,20 @@
           "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
           "additionalProperties": false
         },
+        "threat_readout": {
+          "type": "object",
+          "properties": {
+            "height": {"$ref": "#/$defs/num"},
+            "font": {"$ref": "#/$defs/num"},
+            "border": {"$ref": "#/$defs/num"},
+            "pad": {"$ref": "#/$defs/num"},
+            "gap": {"$ref": "#/$defs/num"},
+            "ramp": {"type": "array", "items": {"type": "array"}}
+          },
+          "required": ["height", "font", "border", "pad", "gap", "ramp"],
+          "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
+          "additionalProperties": false
+        },
         "specimen_card": {
           "type": "object",
           "properties": {"seconds": {"$ref": "#/$defs/num"}, "gap": {"$ref": "#/$defs/num"}},
@@ -136,7 +150,7 @@
       },
       "required": [
         "safe_margin", "text", "hud", "hurt", "controls_card", "tooltip_width",
-        "species_spin_rate", "loading_news", "threat_bar", "news_live", "specimen_card"
+        "species_spin_rate", "loading_news", "threat_bar", "news_live", "specimen_card", "threat_readout"
       ],
       "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
       "additionalProperties": false
@@ -164,6 +178,7 @@
                 "sun_angular": {"$ref": "#/$defs/num"},
                 "ssao": {"$ref": "#/$defs/bool"},
                 "ssil": {"$ref": "#/$defs/bool"},
+                "ssgi": {"$ref": "#/$defs/bool"},
                 "far_blur": {"$ref": "#/$defs/str"},
                 "debris_pool": {"$ref": "#/$defs/num"},
                 "max_fires": {"$ref": "#/$defs/num"},
@@ -176,7 +191,7 @@
               },
               "required": [
                 "scale", "scaler", "msaa", "screen_aa", "shadow_size", "shadow_filter",
-                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "far_blur",
+                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "ssgi", "far_blur",
                 "debris_pool", "max_fires", "debris_live", "debris_static", "particles",
                 "crowd_max", "civilians", "fsr_sharpness"
               ],
@@ -197,6 +212,7 @@
                 "sun_angular": {"$ref": "#/$defs/num"},
                 "ssao": {"$ref": "#/$defs/bool"},
                 "ssil": {"$ref": "#/$defs/bool"},
+                "ssgi": {"$ref": "#/$defs/bool"},
                 "far_blur": {"$ref": "#/$defs/str"},
                 "debris_pool": {"$ref": "#/$defs/num"},
                 "max_fires": {"$ref": "#/$defs/num"},
@@ -209,7 +225,7 @@
               },
               "required": [
                 "scale", "scaler", "msaa", "screen_aa", "shadow_size", "shadow_filter",
-                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "far_blur",
+                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "ssgi", "far_blur",
                 "debris_pool", "max_fires", "debris_live", "debris_static", "particles",
                 "crowd_max", "civilians", "fsr_sharpness"
               ],
@@ -230,6 +246,7 @@
                 "sun_angular": {"$ref": "#/$defs/num"},
                 "ssao": {"$ref": "#/$defs/bool"},
                 "ssil": {"$ref": "#/$defs/bool"},
+                "ssgi": {"$ref": "#/$defs/bool"},
                 "far_blur": {"$ref": "#/$defs/str"},
                 "debris_pool": {"$ref": "#/$defs/num"},
                 "max_fires": {"$ref": "#/$defs/num"},
@@ -242,7 +259,7 @@
               },
               "required": [
                 "scale", "scaler", "msaa", "screen_aa", "shadow_size", "shadow_filter",
-                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "far_blur",
+                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "ssgi", "far_blur",
                 "debris_pool", "max_fires", "debris_live", "debris_static", "particles",
                 "crowd_max", "civilians", "fsr_sharpness"
               ],
@@ -263,6 +280,7 @@
                 "sun_angular": {"$ref": "#/$defs/num"},
                 "ssao": {"$ref": "#/$defs/bool"},
                 "ssil": {"$ref": "#/$defs/bool"},
+                "ssgi": {"$ref": "#/$defs/bool"},
                 "far_blur": {"$ref": "#/$defs/str"},
                 "debris_pool": {"$ref": "#/$defs/num"},
                 "max_fires": {"$ref": "#/$defs/num"},
@@ -275,7 +293,7 @@
               },
               "required": [
                 "scale", "scaler", "msaa", "screen_aa", "shadow_size", "shadow_filter",
-                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "far_blur",
+                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "ssgi", "far_blur",
                 "debris_pool", "max_fires", "debris_live", "debris_static", "particles",
                 "crowd_max", "civilians", "fsr_sharpness"
               ],
@@ -296,6 +314,7 @@
                 "sun_angular": {"$ref": "#/$defs/num"},
                 "ssao": {"$ref": "#/$defs/bool"},
                 "ssil": {"$ref": "#/$defs/bool"},
+                "ssgi": {"$ref": "#/$defs/bool"},
                 "far_blur": {"$ref": "#/$defs/str"},
                 "debris_pool": {"$ref": "#/$defs/num"},
                 "max_fires": {"$ref": "#/$defs/num"},
@@ -308,7 +327,7 @@
               },
               "required": [
                 "scale", "scaler", "msaa", "screen_aa", "shadow_size", "shadow_filter",
-                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "far_blur",
+                "shadow_distance", "sun_splits", "sun_angular", "ssao", "ssil", "ssgi", "far_blur",
                 "debris_pool", "max_fires", "debris_live", "debris_static", "particles",
                 "crowd_max", "civilians", "fsr_sharpness"
               ],
@@ -454,14 +473,14 @@
           "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
           "additionalProperties": false
         },
-        "swipe_damage": {
+        "sweep_damage": {
           "type": "object",
           "properties": {"line": {"$ref": "#/$defs/str"}, "fmt": {"$ref": "#/$defs/str"}},
           "required": ["line", "fmt"],
           "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
           "additionalProperties": false
         },
-        "swipe_width": {
+        "sweep_width": {
           "type": "object",
           "properties": {"line": {"$ref": "#/$defs/str"}, "fmt": {"$ref": "#/$defs/str"}},
           "required": ["line", "fmt"],
@@ -574,7 +593,7 @@
       "required": [
         "hp", "stomp_damage", "stomp_radius", "stomp_interval", "speed", "armor", "run_seconds",
         "ability_damage", "ability_cooldown", "ability_range", "size", "regen", "rubble_mult",
-        "swipe_damage", "swipe_width", "tail_damage", "tail_reach", "tail_floors", "momentum",
+        "sweep_damage", "sweep_width", "tail_damage", "tail_reach", "tail_floors", "momentum",
         "beam_dps", "fire_spread", "fire_rate", "fire_wind", "fire_embers", "firestorm",
         "death_blast", "eat_heal", "throw_ricochet", "throw_domino"
       ],
@@ -736,28 +755,11 @@
         "end_title": {"$ref": "#/$defs/str"},
         "end_line": {"$ref": "#/$defs/str"},
         "feedback_url": {"$ref": "#/$defs/str"},
-        "military_keys": {"type": "array", "items": {"$ref": "#/$defs/str"}},
-        "endless": {
-          "type": "object",
-          "properties": {
-            "start_share": {"$ref": "#/$defs/num"},
-            "share_per_second": {"$ref": "#/$defs/num"},
-            "max_tanks": {"$ref": "#/$defs/num"},
-            "regrow_interval": {"$ref": "#/$defs/num"},
-            "regrow_share_per_minute": {"$ref": "#/$defs/num"},
-            "regrow_clear": {"$ref": "#/$defs/num"}
-          },
-          "required": [
-            "start_share", "share_per_second", "max_tanks", "regrow_interval",
-            "regrow_share_per_minute", "regrow_clear"
-          ],
-          "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
-          "additionalProperties": false
-        }
+        "military_keys": {"type": "array", "items": {"$ref": "#/$defs/str"}}
       },
       "required": [
         "enabled", "species", "thanks_size", "end_title", "end_line", "feedback_url",
-        "military_keys", "endless"
+        "military_keys"
       ],
       "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
       "additionalProperties": false
@@ -799,6 +801,26 @@
       "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
       "additionalProperties": false
     },
+    "kaiju_body": {
+      "type": "object",
+      "properties": {
+        "model_height": {"$ref": "#/$defs/num"},
+        "arm_rest": {
+          "type": "object",
+          "properties": {
+            "upper": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3},
+            "fore": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3},
+            "hand": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3}
+          },
+          "required": ["upper", "fore", "hand"],
+          "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
+          "additionalProperties": false
+        }
+      },
+      "required": ["model_height", "arm_rest"],
+      "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
+      "additionalProperties": false
+    },
     "kaiju": {
       "type": "object",
       "properties": {
@@ -815,8 +837,8 @@
         "ability_damage": {"$ref": "#/$defs/num"},
         "ability_cooldown": {"$ref": "#/$defs/num"},
         "ability_range": {"$ref": "#/$defs/num"},
-        "swipe_damage": {"$ref": "#/$defs/num"},
-        "swipe_width": {"$ref": "#/$defs/num"},
+        "sweep_damage": {"$ref": "#/$defs/num"},
+        "sweep_width": {"$ref": "#/$defs/num"},
         "tail_damage": {"$ref": "#/$defs/num"},
         "tail_reach": {"$ref": "#/$defs/num"},
         "tail_floors": {"$ref": "#/$defs/num"},
@@ -832,7 +854,7 @@
       "required": [
         "hp", "speed", "stomp_damage", "stomp_radius", "stomp_interval", "size", "armor", "regen",
         "rubble_mult", "run_seconds", "ability_damage", "ability_cooldown", "ability_range",
-        "swipe_damage", "swipe_width", "tail_damage", "tail_reach", "tail_floors", "momentum",
+        "sweep_damage", "sweep_width", "tail_damage", "tail_reach", "tail_floors", "momentum",
         "beam_dps", "fire_spread", "fire_rate", "fire_wind", "fire_embers", "firestorm",
         "death_blast"
       ],
@@ -897,13 +919,11 @@
         "lash_cooldown": {"$ref": "#/$defs/num"},
         "lash_windup": {"$ref": "#/$defs/num"},
         "lash_damage": {"$ref": "#/$defs/num"},
-        "swipe_interval": {"$ref": "#/$defs/num"},
-        "swipe_windup": {"$ref": "#/$defs/num"},
-        "swipe_near": {"$ref": "#/$defs/num"},
-        "swipe_far": {"$ref": "#/$defs/num"},
-        "swipe_top": {"$ref": "#/$defs/num"},
-        "swipe_chew_s": {"$ref": "#/$defs/num"},
-        "swipe_chew_rows": {"$ref": "#/$defs/num"},
+        "lash_sweep_share": {"$ref": "#/$defs/num"},
+        "sweep_interval": {"$ref": "#/$defs/num"},
+        "sweep_windup": {"$ref": "#/$defs/num"},
+        "sweep_arc_dot": {"$ref": "#/$defs/num"},
+        "sweep_top": {"$ref": "#/$defs/num"},
         "tail_reach": {"$ref": "#/$defs/num"},
         "tail_floor_lo": {"$ref": "#/$defs/num"},
         "tail_floors": {"$ref": "#/$defs/num"},
@@ -1007,8 +1027,8 @@
       "required": [
         "fire", "body_radius", "block_radius", "block_street_margin", "beam_move_mult",
         "tail_arc_dot", "tail_floors_per_scale", "ram_reach_extra", "coat_reach_mult",
-        "block_slow", "lash_cooldown", "lash_windup", "lash_damage", "swipe_interval",
-        "swipe_windup", "swipe_near", "swipe_far", "swipe_top", "swipe_chew_s", "swipe_chew_rows",
+        "block_slow", "lash_cooldown", "lash_windup", "lash_damage", "lash_sweep_share",
+        "sweep_interval", "sweep_windup", "sweep_arc_dot", "sweep_top",
         "tail_reach", "tail_floor_lo", "tail_floors", "ram_interval", "ram_min", "knockback",
         "ultimate_cooldown", "beam_seconds", "beam_range", "beam_half_width", "beam_turn_speed",
         "burn_seconds", "burn_dps", "glide_speed_mult", "climb_dig", "ink_unit_mult", "momentum"
@@ -4544,47 +4564,6 @@
       "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
       "additionalProperties": false
     },
-    "claw_fx": {
-      "type": "object",
-      "properties": {
-        "code_windup_s": {"$ref": "#/$defs/num"},
-        "strike_s": {"$ref": "#/$defs/num"},
-        "recover_s": {"$ref": "#/$defs/num"},
-        "arm_up": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/num"}}},
-        "arm_arc": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/num"}}},
-        "arc_at": {"$ref": "#/$defs/num"},
-        "arm_settle": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/num"}}},
-        "settle_at": {"$ref": "#/$defs/num"},
-        "slash_delay_s": {"$ref": "#/$defs/num"},
-        "arm_across": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/num"}}},
-        "arm_reach_adult": {"$ref": "#/$defs/num"},
-        "arm_reach_young": {"$ref": "#/$defs/num"},
-        "fx_ref_scale": {"$ref": "#/$defs/num"},
-        "fx_boost_max": {"$ref": "#/$defs/num"},
-        "arc_reach": {"$ref": "#/$defs/num"},
-        "arc_from_deg": {"$ref": "#/$defs/num"},
-        "arc_to_deg": {"$ref": "#/$defs/num"},
-        "arc_drop": {"$ref": "#/$defs/num"},
-        "streaks": {"$ref": "#/$defs/num"},
-        "streak_thick": {"$ref": "#/$defs/num"},
-        "streak_gap": {"$ref": "#/$defs/num"},
-        "streak_color": {"$ref": "#/$defs/hex6"},
-        "segments": {"$ref": "#/$defs/num"},
-        "sweep_s": {"$ref": "#/$defs/num"},
-        "trail_s": {"$ref": "#/$defs/num"},
-        "fade_s": {"$ref": "#/$defs/num"},
-        "puff": {"$ref": "#/$defs/num"}
-      },
-      "required": [
-        "code_windup_s", "strike_s", "recover_s", "arm_up", "arm_arc", "arc_at", "arm_settle",
-        "settle_at", "slash_delay_s", "arm_across", "arm_reach_adult", "arm_reach_young",
-        "fx_ref_scale", "fx_boost_max", "arc_reach", "arc_from_deg", "arc_to_deg", "arc_drop",
-        "streaks", "streak_thick", "streak_gap", "streak_color", "segments", "sweep_s", "trail_s",
-        "fade_s", "puff"
-      ],
-      "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
-      "additionalProperties": false
-    },
     "clip_stomp": {
       "type": "object",
       "properties": {
@@ -5675,7 +5654,80 @@
         "max_police_cars": {"$ref": "#/$defs/num"},
         "far_radius": {"$ref": "#/$defs/num"},
         "far_every": {"$ref": "#/$defs/num"},
-        "view_margin": {"$ref": "#/$defs/num"}
+        "view_margin": {"$ref": "#/$defs/num"},
+        "car_accel": {"$ref": "#/$defs/num"},
+        "car_brake": {"$ref": "#/$defs/num"},
+        "car_back_share": {"$ref": "#/$defs/num"},
+        "car_lane_half": {"$ref": "#/$defs/num"},
+        "police_arrive_s": {"$ref": "#/$defs/num"},
+        "police_flash_hz": {"$ref": "#/$defs/num"},
+        "car_crushed": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3},
+        "car_lane_hop": {"$ref": "#/$defs/num"},
+        "car_spawn_tries": {"$ref": "#/$defs/num"},
+        "car_min_street": {"$ref": "#/$defs/num"},
+        "car_spawn_end": {"$ref": "#/$defs/num"},
+        "car_spawn_clear": {"$ref": "#/$defs/num"},
+        "car_crush_margin": {"$ref": "#/$defs/num"},
+        "police_face_at": {"$ref": "#/$defs/num"},
+        "car_turn_rate": {"$ref": "#/$defs/num"},
+        "car_two_way_lane": {"$ref": "#/$defs/num"},
+        "car_city_slack": {"$ref": "#/$defs/num"},
+        "tank_keep": {"$ref": "#/$defs/num"},
+        "tank_lane": {"$ref": "#/$defs/num"},
+        "police_pull_back": {"$ref": "#/$defs/num"},
+        "car_half_tank": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 2, "maxItems": 2},
+        "police_glow": {"$ref": "#/$defs/num"},
+        "police_paint": {
+          "type": "object",
+          "properties": {
+            "police": {"$ref": "#/$defs/hex6"},
+            "police_low": {"$ref": "#/$defs/hex6"},
+            "bar": {"$ref": "#/$defs/hex6"},
+            "red": {"$ref": "#/$defs/hex6"},
+            "blue": {"$ref": "#/$defs/hex6"},
+            "red_lit": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3},
+            "blue_lit": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3}
+          },
+          "required": ["police", "police_low", "bar", "red", "blue", "red_lit", "blue_lit"],
+          "additionalProperties": false
+        },
+        "diagonal_start_jitter": {"$ref": "#/$defs/num"},
+        "diagonal_water_clear": {"$ref": "#/$defs/num"},
+        "cop_flee_s": {"$ref": "#/$defs/num"},
+        "police_barrier": {"$ref": "#/$defs/num"},
+        "police_post": {"$ref": "#/$defs/num"},
+        "blockade_spot_min": {"$ref": "#/$defs/num"},
+        "blockade_spot_max": {"$ref": "#/$defs/num"},
+        "blockade_ahead": {"$ref": "#/$defs/num"},
+        "blockade_facing_weight": {"$ref": "#/$defs/num"},
+        "blockade_taken": {"$ref": "#/$defs/num"},
+        "blockade_tank_keep": {"$ref": "#/$defs/num"},
+        "cruiser_slot": {"$ref": "#/$defs/num"},
+        "cruiser_from": {"$ref": "#/$defs/num"},
+        "cruiser_from_across": {"$ref": "#/$defs/num"},
+        "cruiser_angle": {"$ref": "#/$defs/num"},
+        "cop_out_across": {"$ref": "#/$defs/num"},
+        "cop_out_back": {"$ref": "#/$defs/num"},
+        "cop_post_spread": {"$ref": "#/$defs/num"},
+        "cop_first_shot": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 2, "maxItems": 2},
+        "cop_fire_spread": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 2, "maxItems": 2},
+        "cop_flee_jitter": {"$ref": "#/$defs/num"},
+        "muzzle_max": {"$ref": "#/$defs/num"},
+        "muzzle_s": {"$ref": "#/$defs/num"},
+        "muzzle_tip": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 2, "maxItems": 2},
+        "muzzle_size": {"$ref": "#/$defs/num"},
+        "muzzle_glow": {"$ref": "#/$defs/num"},
+        "muzzle_color": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3},
+        "ricochet_chance": {"$ref": "#/$defs/num"},
+        "ricochet_life": {"$ref": "#/$defs/num"},
+        "ricochet_spread": {"$ref": "#/$defs/num"},
+        "ricochet_height": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 2, "maxItems": 2},
+        "siren_hz": {"$ref": "#/$defs/num"},
+        "siren_energy": {"$ref": "#/$defs/num"},
+        "siren_range": {"$ref": "#/$defs/num"},
+        "siren_height": {"$ref": "#/$defs/num"},
+        "siren_red": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3},
+        "siren_blue": {"type": "array", "items": {"$ref": "#/$defs/num"}, "minItems": 3, "maxItems": 3}
       },
       "required": [
         "person_voxel", "walk_speed", "run_speed", "panic_radius", "calm_radius", "wary_radius", "stomp_catch",
@@ -5683,7 +5735,17 @@
         "car_gap", "jam_wreck_s", "jam_queue_s", "rubble_press", "rubble_keep",
         "blockade_interval", "blockade_distance", "max_blockades", "cops_per_blockade",
         "cop_hold_radius", "cop_fire_interval", "max_police_cars", "far_radius", "far_every",
-        "view_margin"
+        "view_margin", "car_accel", "car_brake", "car_back_share", "car_lane_half", "police_arrive_s",
+        "police_flash_hz", "car_crushed", "car_lane_hop", "car_spawn_tries", "car_min_street", "car_spawn_end",
+        "car_spawn_clear", "car_crush_margin", "police_face_at", "car_turn_rate", "car_two_way_lane",
+        "car_city_slack", "tank_keep", "tank_lane", "police_pull_back", "car_half_tank", "police_glow",
+        "police_paint", "diagonal_start_jitter", "diagonal_water_clear",
+        "cop_flee_s", "police_barrier", "police_post", "blockade_spot_min", "blockade_spot_max", "blockade_ahead",
+        "blockade_facing_weight", "blockade_taken", "blockade_tank_keep", "cruiser_slot", "cruiser_from",
+        "cruiser_from_across", "cruiser_angle", "cop_out_across", "cop_out_back", "cop_post_spread",
+        "cop_first_shot", "cop_fire_spread", "cop_flee_jitter", "muzzle_max", "muzzle_s", "muzzle_tip",
+        "muzzle_size", "muzzle_glow", "muzzle_color", "ricochet_chance", "ricochet_life", "ricochet_spread",
+        "ricochet_height", "siren_hz", "siren_energy", "siren_range", "siren_height", "siren_red", "siren_blue"
       ],
       "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
       "additionalProperties": false
@@ -6346,11 +6408,11 @@
     "ui", "display", "stat_text", "names", "news", "threat", "results", "save", "demo", "pause",
     "feedback", "kaiju", "powers", "heli_wreck", "strike", "air", "vip", "taskforce", "army",
     "explosives", "blast_fx", "intro", "emerge", "water", "water_sim", "city", "sfx", "city_sound",
-    "music", "title", "rail", "rail_look", "creation", "chain", "audio", "claw_fx", "clip_stomp",
+    "music", "title", "rail", "rail_look", "creation", "chain", "audio", "clip_stomp",
     "camera", "slowmo", "camera_shake", "accessibility", "photo_mode", "rumble", "post_fx",
     "topple_fx", "skyline_rampage", "arena_edge", "body", "contact", "growth", "fx",
     "landmark_burst", "carve_physics", "crowd", "street", "vehicles", "destruction", "lights",
-    "rain", "render_opt", "death", "slam_fx", "bridge", "tree", "wildlife", "boats"
+    "rain", "render_opt", "death", "slam_fx", "bridge", "tree", "wildlife", "boats", "kaiju_body"
   ],
   "patternProperties": {"^_": {"$ref": "#/$defs/str"}},
   "additionalProperties": false,

@@ -1,14 +1,12 @@
 extends SceneTree
 ## Demo build dry-run: drives the exported game's own screens (title -> NEW KAIJU -> Kaiju
-## Creation -> rampage -> the final upgrade -> the thanks screen -> Endless mode) and prints one
-## PASS/FAIL line per check.
+## Creation -> rampage -> the final upgrade -> the thanks screen) and prints one PASS/FAIL line
+## per check.
 ## See tools/release/README.md for how to run it against a built exe.
 
 const MAIN_SCENE := "res://scenes/main.tscn"
 ## Frames Kaiju Creation's steps may take at most.
 const CREATION_CAP := 60 * 20
-## Frames a run's river rise may take at most.
-const EMERGE_CAP := 60 * 30
 
 var _main: Node
 var _fails := 0
@@ -53,6 +51,8 @@ func _run() -> void:
 		if _screen() != lab:
 			break
 		await process_frame
+	if _screen() is GlobeView:  # creation opens the globe (D-462); START begins the run
+		_main.call("_start_rampage")
 	if _screen() is UpgradeScreen:
 		(_screen() as UpgradeScreen).start_pressed.emit()
 		await _frames(4)
@@ -76,8 +76,8 @@ func _run() -> void:
 
 ## The demo's end: a save one level short of the whole tree (written through SaveFile, as
 ## tools/capture/capture_demo.gd does; no cheat hook), Continue, buy the last node, the thanks
-## screen with its totals and buttons, TRY ENDLESS MODE into the endless rampage (no clock), then
-## a relaunch: Continue lands on the tree with ENDLESS MODE offered.
+## screen with its totals and buttons (no Endless mode, D-487), then a relaunch: Continue lands
+## on the tree.
 func _walk_end() -> void:
 	_main.queue_free()
 	await _frames(2)
@@ -109,8 +109,9 @@ func _walk_end() -> void:
 	_press(_screen(), "CONTINUE")
 	_press(_screen(), "SLOT 1")
 	await _frames(12)
+	await _globe_to_tree()
 	var tree := _screen()
-	_check("Continue lands on the tree", tree is UpgradeScreen, str(tree))
+	_check("Continue, then a city, lands on the tree", tree is UpgradeScreen, str(tree))
 	if not tree is UpgradeScreen:
 		return
 	(tree as UpgradeScreen).node_button(last).pressed.emit()
@@ -122,34 +123,12 @@ func _walk_end() -> void:
 			card.has("THANKS FOR PLAYING")
 			and card.has("Buildings destroyed")
 			and card.has("LEAVE FEEDBACK")
-			and card.has("TRY ENDLESS MODE")
+			and not card.has("TRY ENDLESS MODE")
 			and card.has("KEEP PLAYING")
 		),
 		str(card)
 	)
 	_check("thanks font is ours", _font_ok(_screen()), _font_names(_screen()))
-	_press(_screen(), "TRY ENDLESS MODE")
-	await _frames(12)
-	var endless := _screen() as Rampage
-	if endless != null:
-		await endless.wait_loaded()  # its sim builds behind the loading screen
-	_check(
-		"TRY ENDLESS MODE starts the endless rampage",
-		endless != null and endless.sim.endless != null,
-		str(_screen())
-	)
-	if endless != null:
-		await endless.wait_loaded()
-		for _i: int in EMERGE_CAP:  # the kaiju rises from the river first; the clock waits (D-083)
-			if not endless.sim.emerge.active:
-				break
-			await process_frame
-		await _frames(120)
-		_check(
-			"endless runs with no clock",
-			not endless.sim.over and endless.sim.elapsed > 1.0,
-			str(endless.sim.elapsed)
-		)
 	_main.queue_free()
 	await _frames(2)
 	_main = (load(MAIN_SCENE) as PackedScene).instantiate()
@@ -158,9 +137,10 @@ func _walk_end() -> void:
 	_press(_screen(), "CONTINUE")
 	_press(_screen(), "SLOT 1")
 	await _frames(30)
+	await _globe_to_tree()
 	_check(
-		"Continue lands on the tree with ENDLESS MODE",
-		_texts(_screen()).has("ENDLESS MODE"),
+		"Continue lands on the tree, with no ENDLESS MODE",
+		_screen() is UpgradeScreen and not _texts(_screen()).has("ENDLESS MODE"),
 		str(_texts(_screen())).left(120)
 	)
 	SaveFile.delete_save()
@@ -218,6 +198,14 @@ func _press(node: Node, prefix: String) -> void:
 			return
 	print("FAIL  no button %s" % prefix)
 	_fails += 1
+
+
+## Continue lands on the globe (D-463: the globe is the loop); a city's WIN or LOSE then opens the
+## tree. The smoke checks the tree, so it steps past the city as tests/lib/creation_walk.gd does.
+func _globe_to_tree() -> void:
+	if _screen() is GlobeView:
+		_main.call("_show_tree")
+	await _frames(3)
 
 
 func _frames(n: int) -> void:

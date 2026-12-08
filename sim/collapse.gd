@@ -45,11 +45,6 @@ func destroyed_buildings() -> int:
 	return n
 
 
-## A regrown tower may topple (and count) again.
-func forget_topple(index: int) -> void:
-	_toppled_ids.erase(index)
-
-
 ## Turns every part of building `index` that lost support into a Fall. A carved building's
 ## parts (Carving.settle) also carry their fine cells, which the fall_start event passes on.
 func settle(index: int) -> void:

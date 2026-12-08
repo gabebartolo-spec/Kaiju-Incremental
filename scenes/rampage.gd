@@ -49,7 +49,6 @@ var rumble: PadRumble
 var run_index := 0  # the run number (setup's p_run): it seeds each bolt
 ## Main: the whole intro (the first run, the first after an evolution) or its short cut (RunIntro).
 var full_intro := true
-var endless := false  # the demo's Endless mode (D-156), set before the sim is made
 var _land := StompLanding.new(shake)  # a standing stomp's cracks and camera kick
 var _city: CityView
 var _powers: PowersView
@@ -110,8 +109,6 @@ func _take_sim(made: RampageSim) -> void:
 	var ability: Dictionary = species["ability"]
 	sim.ability_type = str(ability["type"])
 	sim.army_units.taskforce.carried = city_seconds  # rampage time in this city so far (D-160)
-	if endless:  # the demo's Endless mode (D-156)
-		sim.endless = Endless.new()
 	sim.body.use_species(str(species["id"]))  # first: the rise is placed by the body's length
 	sim.emerge.start(sim, RampageRise.keyed(sim, str(species["id"])))  # from the bay, D-270
 	_fx_rng = Seeds.make("fx", run_index)
@@ -346,8 +343,6 @@ func _on_event(event: Dictionary) -> void:
 			add_trauma(shake.source("topple" if topple else "drop"), Vector3(b.x, 0.0, b.z))
 		"tank_spawned", "tank_fired", "tank_destroyed", "tank_husk_down", "stray_landed":
 			_tanks.on_event(event, _kaiju_at)
-		"building_regrown":
-			_city.regrow(Num.i(event["building"]))
 		"run_over":
 			_slowmo.stop()  # the end beat runs at normal speed (D-259)
 			_hud.run_over(str(event["reason"]))

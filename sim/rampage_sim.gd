@@ -158,9 +158,8 @@ var ability_ready_in := 0.0
 var breath_ready_in := 0.0
 var over := false
 var end_reason := ""
-## Seconds the rampage has run, and the demo's Endless mode (Endless), null in a normal run.
+## Seconds the rampage has run.
 var elapsed := 0.0
-var endless: Endless
 var arena_half: float
 var next_fall_id := 0
 var collapse: Collapse
@@ -267,9 +266,9 @@ func reach_top() -> float:
 	return stand_y + reach_height()
 
 
-## Chunks' worth of army alert: the city's starting level (D-437), the city fallen, and Endless.
+## Chunks' worth of army alert: the city's starting level (D-437) and the city fallen.
 func escalation() -> int:
-	return alert_chunks + chunks_destroyed + Endless.escalation(self)
+	return alert_chunks + chunks_destroyed
 
 
 func destruction() -> float:
@@ -311,9 +310,8 @@ func step(dt: float, move: Vector2, signature_pressed: bool, buttons: int = 0) -
 	_step_ground(dt)
 	_step_sky(dt)
 	rail.step(dt)
-	Endless.step(self, dt)
 	news.step(_events)
-	var why := Endless.over_reason(self)
+	var why := RampageSimParts.over_reason(self)
 	if why != "":
 		end(why)
 	return _events
