@@ -158,10 +158,7 @@ public sealed class SliceGame : MonoBehaviour
         agx.white.Override(tuning.agx_white);
         agx.saturation.Override(SliceData.F(look, "saturation", 1));
         agx.postContrast.Override(SliceData.F(look, "post_contrast", 1));
-        Bloom bloom = profile.Add<Bloom>(true);
-        bloom.threshold.Override(SliceData.F(look, "glow_threshold", 0.9f));
-        bloom.intensity.Override(tuning.bloom_intensity * SliceData.F(look, "glow", 1));
-        profile.Add<MotionBlur>(true).intensity.Override(0f);
+        GraphicsView.Glow(profile, look, tuning);
         var ssao = profile.Add<ScreenSpaceAmbientOcclusion>(true);
         ssao.intensity.Override(tuning.ssao_intensity);
         var contact = profile.Add<ContactShadows>(true);

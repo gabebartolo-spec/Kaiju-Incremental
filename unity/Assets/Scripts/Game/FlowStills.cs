@@ -28,6 +28,10 @@ public sealed class FlowStills : MonoBehaviour
     const int DEMO_SETTLE = 12, ROAR_SHOT_FRAME = 50;
     // capture_creation.gd DRAW_SHOT: share of the lab's trip at which its pour stills are taken.
     const double DRAW_SHOT = 0.42;
+    // capture_creation.gd DISH_HOLD: frames the dish is held before its still; TAKEOVER_SHOT: share of the
+    // takeover at which its still is taken.
+    const int DISH_HOLD = 25;
+    const double TAKEOVER_SHOT = 0.4;
     // capture_demo.gd TOTALS: the stand-in totals its thanks still shows (a ~2 h demo playthrough), so the two
     // stills compare. Capture only: the game shows the save's own totals.
     static readonly (string key, long value)[] DEMO_TOTALS =
@@ -131,16 +135,27 @@ public sealed class FlowStills : MonoBehaviour
 
     // A still of `name` once `settle` frames have passed and `ready` holds, if `on` still holds then (the screen
     // is still on show; otherwise it is asked again the next time it shows). Taken once per name.
-    // capture_creation.gd's 02_draw and 03b_canister: the lab mid-pour, DRAW_SHOT through the injector's trip to
-    // the vial (Place) and through the injection (Inject). Called after each lab tick; the lab stops ticking while
-    // a still is owed, so the shot lands on that tick.
+    // capture_creation.gd's 02_draw, 03_dish, 03b_canister and 04_takeover: the lab mid-pour, DRAW_SHOT through
+    // the injector's trip to the vial (Place) and through the injection (Inject); the dish DISH_HOLD frames after
+    // it is reached; the takeover TAKEOVER_SHOT through it. Called after each lab tick; the lab stops ticking
+    // while a still is owed, so the shot lands on that tick.
     public static void WantLab(Kaiju.Game.CreationSteps steps)
     {
         if (!On) return;
-        string name = steps.Step == Kaiju.Game.CreationStep.Place ? "creation_draw"
-            : steps.Step == Kaiju.Game.CreationStep.Inject ? "creation_canister" : null;
-        if (name == null || steps.StepTick != Kaiju.Game.CreationLab.Round(steps.Ticks(steps.Step) * DRAW_SHOT)) return;
-        Want(name, () => GameFlow.Now == GameFlow.State.Creation, 0);
+        string name;
+        double share;
+        switch (steps.Step)
+        {
+            case Kaiju.Game.CreationStep.Place: name = "creation_draw"; share = DRAW_SHOT; break;
+            case Kaiju.Game.CreationStep.Dish: name = "creation_dish"; share = 0.0; break;
+            case Kaiju.Game.CreationStep.Inject: name = "creation_canister"; share = DRAW_SHOT; break;
+            case Kaiju.Game.CreationStep.Takeover: name = "creation_takeover"; share = TAKEOVER_SHOT; break;
+            default: return;
+        }
+        bool dish = steps.Step == Kaiju.Game.CreationStep.Dish;
+        int at = dish ? 0 : Kaiju.Game.CreationLab.Round(steps.Ticks(steps.Step) * share);
+        if (steps.StepTick != at) return;
+        Want(name, () => GameFlow.Now == GameFlow.State.Creation, dish ? DISH_HOLD : 0);
     }
 
     // The loading screen as it shows, and again with its meter part full (LOADING_METER_STAGE stages built).

@@ -105,7 +105,7 @@ public sealed class AudioHost : MonoBehaviour
         ui = new AudioChannel[UI_VOICES];
         for (int i = 0; i < UI_VOICES; i++) ui[i] = NewChannel(false);
         Deck = new AudioMusic(this);
-        AudioListener.volume = Mathf.Clamp01((float)Opt.Volume);
+        AudioListener.volume = QuietWindow.Volume(Opt.Volume);
         int missing = 0;
         List<string> files = Table.Files();
         foreach (string file in files)
@@ -219,7 +219,7 @@ public sealed class AudioHost : MonoBehaviour
     void Update()
     {
         float dt = Time.unscaledDeltaTime;
-        AudioListener.volume = Mathf.Clamp01((float)Opt.Volume);
+        AudioListener.volume = QuietWindow.Volume(Opt.Volume);
         if (Paused != wasPaused)
         {
             wasPaused = Paused;
