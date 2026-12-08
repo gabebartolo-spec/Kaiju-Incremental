@@ -3,7 +3,7 @@
 // a carriage that rises, turns and slides), under the key lamp and the rim, seen by the lab's own camera. It
 // draws what CreationLab (the numbers) says each tick. The room round it (CreationRoom), the props despeckled and
 // the monitors' readouts, the serums and the Special K painted (CreationPaint), the dish cleaned (CreationDish);
-// the serums, the Special K and the barrel drain and fill (CreationLiquid). No genome or lightning yet.
+// the serums, the Special K and the barrel drain and fill (CreationLiquid); the agar burns white at the overload.
 using System;
 using System.Collections.Generic;
 using Kaiju.Game;
@@ -42,6 +42,9 @@ public sealed class CreationLabView
     CreationLiquid specialK, barrel;
     // What Paint took out of the prop it is painting, to drain on its own.
     Dictionary<int, Dictionary<Vector3Int, int>> taken;
+    // The agar's top cells off the cradle (CreationDish.Clean), then drawn on their own.
+    Dictionary<Vector3Int, int> agarCells;
+    CreationDish.Agar agar;
     Light screens, focus;
     float unit; Tuning tuning;
     Shader lit;
@@ -273,7 +276,7 @@ public sealed class CreationLabView
     {
         if (prop == "monitors") return CreationPaint.Screens(model, Rgb(Hex("screen")), Rgb(Hex("screen_glass")));
         Dictionary<Vector3Int, int> cells = CreationPaint.Cells(model);
-        if (prop == "cradle") CreationDish.Clean(cells);
+        if (prop == "cradle") agarCells = CreationDish.Clean(cells);
         else if (prop == "rack") taken = CreationPaint.Rack(cells, titans);
         else if (prop == "canister") taken = new Dictionary<int, Dictionary<Vector3Int, int>> { [0] = CreationPaint.Canister(cells) };
         else return null;
@@ -292,6 +295,8 @@ public sealed class CreationLabView
         t.position = U(where ?? at);
         t.rotation = Turn(yaw);
         Props++;
+        if (prop == "cradle" && agarCells.Count > 0)  // creation_lab.gd _ready: the agar on its own (agar_node)
+            agar = new CreationDish.Agar(Show("agar", ArmyView.Faces(Model(agarCells), voxel, Vector3.zero), voxel, t, true));
         if (taken == null) return;
         foreach (KeyValuePair<int, Dictionary<Vector3Int, int>> liquid in taken)
         {
@@ -327,22 +332,7 @@ public sealed class CreationLabView
         Props++;
     }
 
-    static ModelColors.Model Model(Dictionary<Vector3Int, int> cells)
-    {
-        var xyz = new S.PackedInt32Array();
-        xyz.Resize(cells.Count * 3);
-        int[] raw = xyz.Raw;
-        var rgb = new int[cells.Count];
-        int i = 0;
-        foreach (KeyValuePair<Vector3Int, int> cell in cells)
-        {
-            raw[i * 3] = cell.Key.x;
-            raw[i * 3 + 1] = cell.Key.y;
-            raw[i * 3 + 2] = cell.Key.z;
-            rgb[i++] = cell.Value;
-        }
-        return new ModelColors.Model { xyz = xyz, rgb = rgb };
-    }
+    static ModelColors.Model Model(Dictionary<Vector3Int, int> cells) => CreationPaint.Model(cells, null, out _);
 
     // Shows the lab as `lab` stands this tick: the injector's pose, the glows, the camera and its shake.
     public void Draw(CreationLab lab)
@@ -354,6 +344,7 @@ public sealed class CreationLabView
             carriage.localRotation = Turn(lab.Yaw);
         }
         Liquids(lab);
+        agar?.Burn(Hex("bolt"), lab.Overload);
         if (screens != null) screens.intensity = Candela(lab.ScreensEnergy, "screens");
         if (focus != null)
         {
@@ -394,5 +385,6 @@ public sealed class CreationLabView
         materials.Clear();
         vials.Clear();
         specialK = barrel = null;
+        agar = null;
     }
 }

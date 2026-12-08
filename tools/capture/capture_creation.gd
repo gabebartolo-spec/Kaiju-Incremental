@@ -2,7 +2,7 @@ extends SceneTree
 ## Captures Kaiju Creation (D-207) through the real main scene by real input (keys and the pad,
 ## pushed the way a player's arrive): title -> New Kaiju -> the rack -> the injector draws the
 ## croc genome and puts it in the dish -> the injection -> the takeover -> the black with the egg
-## crack -> the run. Five stills (01_rack, 02_draw, 03_dish, 04_takeover, 05_black) and, with
+## crack -> the run. Six stills (01_rack, 02_draw, 03_dish, 04_takeover, 04b_overload, 05_black) and, with
 ## --write-movie, the whole sequence at game speed. Local GPU, off-screen no_focus override.cfg,
 ## fixed 60 fps:
 ##   godot --path . --resolution 3840x2160 --windowed --fixed-fps 60 \
@@ -27,6 +27,8 @@ const DISH_HOLD := 25
 ## The takeover still is taken this far through the takeover, the draw still this far through
 ## the injector's trip to the vial (the needle down in it).
 const TAKEOVER_SHOT := 0.4
+## The overload still (the dish and the agar burning white) this far through the takeover.
+const OVERLOAD_SHOT := 0.95
 const DRAW_SHOT := 0.42
 ## Frames of the run shown after the lab: 3 s, so the clip shows the rise opening the run.
 const AFTER := 180
@@ -94,6 +96,10 @@ func _run() -> void:
 	await _until(func() -> bool: return lab.step == KaijuCreation.Step.TAKEOVER)
 	await Kit.frames(self, _ticks("takeover_s", TAKEOVER_SHOT))
 	_shot("04_takeover")
+	await Kit.frames(
+		self, _ticks("takeover_s", OVERLOAD_SHOT) - _ticks("takeover_s", TAKEOVER_SHOT)
+	)
+	_shot("04b_overload")
 	await _until(func() -> bool: return lab.step == KaijuCreation.Step.BLACK)
 	await Kit.frames(self, 2)
 	_shot("05_black")
