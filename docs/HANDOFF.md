@@ -35,15 +35,16 @@ Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, 
    - the bay streaks were half as wide as Godot's (Godot never sets the shader's `cell`, so it is 1.7);
    - `-flow-still` now takes the title on calm water, as `capture_title.gd --rest` does. A still taken mid-footstep
      shears the streaks into noise, which is what the older "streaks missing" readings saw.
+   - See-through UI mixes as Godot's canvas does (D-489, `Game/Ui/UiSheet.cs`): the whole UI is drawn onto its own
+     sheet in display (sRGB) units and laid over the frame there. The exit plate reads 98,98,100 against Godot's
+     96,96,99 (it was 108,107,109). Every screen's dim layers and shadows are darker for it.
 
    Checked and equal at rest: the sky smog and the colossus glow (the older "2x too bright" reading did not
    reproduce). Left:
    - the bay streaks are whiter and their band bluer than Godot's, and Godot's thin orange line under them is
      missing;
    - on the low blocks left of the colossus, which windows are lit differs from Godot's and they are brighter
-     (peak 120,99,75 against 94,78,59); right of centre the patterns agree;
-   - the exit button is lighter (Unity 110,109,109 at alpha 136, Godot 97,97,99 at 121). Unity blends UI in linear,
-     Godot in sRGB. Put to the director on 2026-12-09; change UI blending only on the director's ruling.
+     (peak 120,99,75 against 94,78,59); right of centre the patterns agree.
 2. **Croc colours and ground shading** against Godot.
 3. **The rest of the U5 screen-by-screen stills** (one per engine per screen), and the lab's agar burn at the
    overload, which `creation_genome.gd` does and Unity does not port yet.

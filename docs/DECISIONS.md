@@ -4,6 +4,14 @@ Cap: 400 lines; oldest roll to `docs/archive/`. One decision per entry, newest f
 that is not here does not exist. Format: date · id · who decided · the decision · why · what it
 changes. The lead owns the wording; a decision goes in the PR that acts on it (any PR may carry it).
 
+## 2026-12-09 · D-489 · Director · Unity's UI mixes over the picture as Godot's does
+Shown the title's exit button, lighter in Unity than in Godot, and asked whether to change Unity's see-through UI
+mixing or leave it for polish: "Match Godot". Asked to OK the method (the whole UI drawn onto its own clear sheet,
+then laid over the picture with Godot's mixing): "Yes, build it". Godot mixes its canvas in display (sRGB) units,
+Unity's overlay canvas in linear light, where a dark see-through layer comes out lighter. `UiSheet.cs` draws every
+canvas onto a sheet in display units and lays it over the finished frame once a frame; layout, text and the
+colours set are unchanged, and dim layers, plates' sheen and text shadows are darker on every screen.
+
 ## 2026-12-08 · D-488 · Director · Unity's lab draws at full size; unattended Unity runs are silent
 Asked how to fix the lab's smeared injector, he picked "Lab at full size". Below full render scale Unity upscales
 with STP (left in the HDRP asset since U0), which blends past frames and ghosts anything that moves; the lab's camera
@@ -390,11 +398,3 @@ was left standing on pillars across the whole bay, lamps and all, and read as a 
 started in the water beside it. Changes: the waterfront expressway is removed; the inland freeways begin on land at
 the front's back street (where the random grid starts) when the city has a harbour, so no deck stands in the bay,
 on the beach or in the port. City suite fixture tests/lib/city_front_clear.gd (every city failed before, none after).
-
-## 2026-11-01 · D-432 · Director · The mission panel is a compact card, not a full-height column
-Replaces D-431's "Right side column". On the 1080p stills he called the full-height panel "AI slop", a giant box
-with nothing in it, and picked "Compact card": the same lines and look, the box sized to its text and centred down
-the right margin. The globe test fails a card taller than half the screen. On the card he also cut the "WIN ONE:"
-label ("awful ai slop"; the bonuses stand alone, and the pick screen is headed by the continent's name) and the
-"+10% Moves faster" wording ("syntactically meaningless"): each bonus stat has its own phrase with the number
-inside ("Moves 10% faster", `bonus_lines` in data/continents.json).
