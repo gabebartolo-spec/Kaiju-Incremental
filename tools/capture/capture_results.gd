@@ -1,9 +1,10 @@
 extends SceneTree
 ## Captures the results screen once per ending (D-259, D-263, D-265) through the real main
-## scene and real input: Continue, slot 1, RAMPAGE, a stretch of autoplay, then the run ends
-## (the city falls, time's up, the army wins, End rampage from the pause menu), Enter past the
-## end beat, the count lands, a shot; EVOLVE and RAMPAGE start the next. The save starts played,
-## with modest bests, so records and misses both show. Render it at 3840x2160 off screen
+## scene and real input: Continue, slot 1, the run (started as the globe's city starts it), a
+## stretch of autoplay, then the run ends (the city falls, time's up, the army wins, End rampage
+## from the pause menu), Enter past the end beat, the count lands, a shot; EVOLVE, then the next.
+## The save starts played, with modest bests, so records and misses both show. Render it at
+## 3840x2160 off screen
 ## (the no_focus override.cfg plus window/size/borderless=true, so the desktop does not clamp the
 ## window below 4K), never in a window that takes focus.
 ##
@@ -59,7 +60,9 @@ func _run() -> void:
 	await GuiInput.click(self, GuiInput.button(_screen(), "SLOT 1"))
 	await _frames(SETTLE)
 	for reason: String in ENDINGS:
-		await GuiInput.click(self, GuiInput.button(_screen(), "RAMPAGE"))
+		# Continue opens the globe and the tree's START opens it again (D-462, D-463): the run
+		# starts as the globe's city does, the way tests/lib/creation_walk.gd steps past it.
+		_main.call("_start_rampage")
 		await _frames(2)
 		while _screen() is SpecimenCard:  # after a death: the 2 s lab card, then the rise
 			await process_frame

@@ -2,8 +2,8 @@ extends SceneTree
 ## Captures the demo slice (D-050, D-145, D-156) through the real main scene by real input (mouse
 ## clicks pushed through the viewport, never a handler call): title -> New Kaiju -> Kaiju Creation
 ## (the croc genome only, D-207); then a save one level short of the whole tree: title ->
-## Continue -> buy the last node -> the thanks screen, held while the adult roars (Endless mode is
-## gone, D-487).
+## Continue -> the globe -> the tree -> buy the last node -> the thanks screen, held while the
+## adult roars (Endless mode is gone, D-487).
 ## Render a 4K still of the thanks screen locally (off-screen no_focus override.cfg):
 ##   godot --path . --resolution 3840x2160 --windowed --script tools/capture/capture_demo.gd \
 ##     -- --only=thanks --out=<dir>
@@ -84,6 +84,9 @@ func _run() -> void:
 	await _click(_button(_screen(), "CONTINUE"))
 	await _click(_button(_screen(), "SLOT 1"))
 	await _frames(SETTLE)
+	if _screen() is GlobeView:  # Continue opens the globe (D-463); a city's end opens the tree
+		_main.call("_show_tree")  # as tools/release/demo_smoke.gd steps past it
+		await _frames(SETTLE)
 	await _click((_screen() as UpgradeScreen).node_button(last))
 	await _frames(SETTLE)
 	print("demo: thanks screen is ", _screen_name())
