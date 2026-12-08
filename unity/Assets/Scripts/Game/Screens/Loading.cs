@@ -62,9 +62,7 @@ public static class Loading
         if (host != null) return root;
         GameObject go = new GameObject("Loading");
         UnityEngine.Object.DontDestroyOnLoad(go);
-        Canvas canvas = go.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = SORT_ORDER;
+        UiSheet.Overlay(go, SORT_ORDER);
         CanvasScaler scaler = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;

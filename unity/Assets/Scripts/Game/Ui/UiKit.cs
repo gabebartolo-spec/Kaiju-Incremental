@@ -90,9 +90,7 @@ public static class UiKit
     {
         if (canvas != null) return;
         GameObject go = new GameObject("Ui");
-        canvas = go.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = SORT_ORDER;
+        canvas = UiSheet.Overlay(go, SORT_ORDER);
         scaler = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
