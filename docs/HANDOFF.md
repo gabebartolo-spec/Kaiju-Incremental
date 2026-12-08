@@ -45,7 +45,8 @@ Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, 
      missing;
    - on the low blocks left of the colossus, which windows are lit differs from Godot's and they are brighter
      (peak 120,99,75 against 94,78,59); right of centre the patterns agree.
-2. **Croc colours and ground shading** against Godot.
+2. **Croc colours and ground shading** against Godot: compared on 2026-12-09 and moved to the polish list (item 6)
+   by the director ("All to polish list").
 3. **The rest of the U5 screen-by-screen stills** (one per engine per screen), and the lab's agar burn at the
    overload, which `creation_genome.gd` does and Unity does not port yet.
 4. **U5 known gaps that are not bugs.**
@@ -64,6 +65,12 @@ Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, 
    - Below render scale 1.0 HDRP runs the STP upscaler, and `SliceLit` has no motion-vector pass, so moving things
      ghost (the lab now runs at full size, #693; the rampage still ghosts).
    - The FSR1 path has never run and is broken with the `AgxTonemap` custom pass.
+   - Croc and ground against Godot (adult on the beach at dusk, median patch colours Godot / Unity): sand in sun
+     147,140,107 / 135,130,97 and uneven in Unity; sand in the croc's shadow 67,72,58 / 79,84,67 (Unity's shadow is
+     weaker); sky 102,103,97 / 125,126,114; road and sea agree. The croc shows separate pale-edged grey-olive cubes
+     in Godot (`scenes/voxel_skin.gdshader`) and reads smooth, yellow-olive with orange belly stripes in Unity
+     (cubes plus the fill mesh, `SliceSurface.hlsl`); its legs are darker than the body in Unity, lighter in Godot.
+     The cause is not found yet.
 7. Stale doc line: `unity/README.md` says the approved croc's export is on PR #579 "until it merges". #579 was
    closed without merging, so ask the director where the approved croc export lives before you rely on that line.
 
