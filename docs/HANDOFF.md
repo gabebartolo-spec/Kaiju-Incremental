@@ -71,6 +71,11 @@ Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, 
      in Godot (`scenes/voxel_skin.gdshader`) and reads smooth, yellow-olive with orange belly stripes in Unity
      (cubes plus the fill mesh, `SliceSurface.hlsl`); its legs are darker than the body in Unity, lighter in Godot.
      The cause is not found yet.
+   - The evolution tree's layout differs from Godot's (stills of 2026-12-09): the MENU and RAMPAGE buttons and the
+     detail panel are several times larger and the tree is squeezed into the left third. The director: "Polish
+     list".
+   - Godot's `capture_demo.gd` and `capture_results.gd` are stale against the current flow and write nothing, so
+     the results and demo-end screens have no Godot still; settings and the globe have no Godot capture script.
 7. Stale doc line: `unity/README.md` says the approved croc's export is on PR #579 "until it merges". #579 was
    closed without merging, so ask the director where the approved croc export lives before you rely on that line.
 
