@@ -115,10 +115,10 @@ public sealed class FlowStills : MonoBehaviour
             case GameFlow.State.DemoEnd: name = "demo_end"; break;
             default: return;
         }
-        // The title's own still is the title alone, never the settings over it, once its city stands
-        // (capture_title.gd waits for TitleBackdrop.is_loaded).
+        // The title's own still is the title alone, never the settings over it, once its city stands and the
+        // bay is at rest (capture_title.gd waits for TitleBackdrop.is_loaded and, with --rest, for no shiver).
         int settle = state == GameFlow.State.DemoEnd ? DEMO_SETTLE + ROAR_SHOT_FRAME : SETTLE;
-        Want(name, () => GameFlow.Now == state && !SettingsScreen.IsOpen, settle, () => state != GameFlow.State.Title || TitleCityView.Settled);
+        Want(name, () => GameFlow.Now == state && !SettingsScreen.IsOpen, settle, () => state != GameFlow.State.Title || (TitleCityView.Settled && TitleCityView.AtRest));
     }
 
     // The save the demo card is shown from while stills are on: a copy with capture_demo.gd's stand-in totals.

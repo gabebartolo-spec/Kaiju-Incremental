@@ -70,6 +70,8 @@ public sealed class TitleCityView : MonoBehaviour
     // The city stands and has faded in, or none is drawn: what the title's still waits for (capture_title.gd
     // waits for TitleBackdrop.is_loaded).
     public static bool Settled { get; private set; }
+    // The bay is at rest, no footfall shivering it: what capture_title.gd's --rest still waits for.
+    public static bool AtRest { get; private set; }
 
     public static TitleCityView Create(Transform parent)
     {
@@ -104,6 +106,7 @@ public sealed class TitleCityView : MonoBehaviour
         city["far_fog"] = fog;
         clock = new TitleClock(title, S.Num.F(city["coast_z"]) - S.Num.F(city["bay_width"]), Siren());
         Settled = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
+        AtRest = Settled;
         if (Settled) return;  // headless: the sounds only
         S.Content.Look();
         build = Task.Run(() => new S.RampageSim(new S.GDict(), tuning, S.CityGrowth.Layout(all, tier, S.Seeds.Make("city", 0)), S.Seeds.Make("army", 0)));
@@ -127,6 +130,7 @@ public sealed class TitleCityView : MonoBehaviour
         image.color = new Color(1f, 1f, 1f, Fade);
         if (!Settled && Fade >= 1f) Debug.Log($"title: city stands and faded in at {Time.realtimeSinceStartup:F1} s");
         Settled = Fade >= 1f;
+        AtRest = clock.Shiver <= 0.0;
         Frame(dt);
     }
 

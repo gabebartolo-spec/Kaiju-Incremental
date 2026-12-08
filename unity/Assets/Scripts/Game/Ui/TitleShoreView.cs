@@ -19,6 +19,8 @@ public sealed class TitleShoreView : IDisposable
     const string POST_COLOR = "1a1a20";
     const int MAX_FIRES = 12;
     const double SWELL_SHORT = 0.37;
+    // title_shore.gdshader's `cell` default: title_shore.gd never sets it, so the streaks are this wide (m).
+    const float REFLECT_CELL = 1.7f;
     // harbour_view.gd: a grain is one city voxel, GRAIN_TILE grains to the texture's side, each shade straying
     // GRAIN_SHADE of its lightness, from the same seeded stream every run.
     const float GRAIN = 0.125f, GRAIN_SHADE = 0.065f;
@@ -146,7 +148,7 @@ public sealed class TitleShoreView : IDisposable
         mat.SetVector("_FireColour", Hex(cfg["fire_reflect"]).linear);
         mat.SetVector("_ShoreCam", new Vector4(shoreZ, cam.x, cam.z, sheetLength));
         mat.SetVector("_Lengths", new Vector4(F(cfg, "window_length"), F(cfg, "fire_length"), F(cfg, "window_strength"), F(cfg, "fire_strength")));
-        mat.SetVector("_Ripple", new Vector4(F(cfg, "fire_radius"), (float)(1.0 / TitleCity.FAR_GRAIN), F(ripple, "amplitude"), F(ripple, "glow")));
+        mat.SetVector("_Ripple", new Vector4(F(cfg, "fire_radius"), REFLECT_CELL, F(ripple, "amplitude"), F(ripple, "glow")));
         int count = Mathf.Min(fires.Count, MAX_FIRES);
         var xs = new Vector4[MAX_FIRES / 4];
         for (int i = 0; i < count; i++) xs[i / 4][i % 4] = (float)fires[i];
