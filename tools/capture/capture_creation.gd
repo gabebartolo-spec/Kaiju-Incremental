@@ -2,9 +2,9 @@ extends SceneTree
 ## Captures Kaiju Creation (D-207) through the real main scene by real input (keys and the pad,
 ## pushed the way a player's arrive): title -> New Kaiju -> the rack -> the injector draws the
 ## croc genome and puts it in the dish -> the injection -> the takeover -> the black with the egg
-## crack -> the run. Six stills (01_rack, 02_draw, 03_dish, 04_takeover, 04b_overload, 05_black) and, with
-## --write-movie, the whole sequence at game speed. Local GPU, off-screen no_focus override.cfg,
-## fixed 60 fps:
+## crack -> the run. Seven stills (01_rack, 02_draw, 03_dish, 03b_canister, 04_takeover,
+## 04b_overload, 05_black) and, with --write-movie, the whole sequence at game speed. Local GPU,
+## off-screen no_focus override.cfg, fixed 60 fps:
 ##   godot --path . --resolution 3840x2160 --windowed --fixed-fps 60 \
 ##     --script tools/capture/capture_creation.gd -- --out=<dir>
 ##   godot --path . --resolution 1920x1080 --windowed --write-movie <dir>/clip.avi \
