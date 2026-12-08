@@ -4,10 +4,15 @@ using System.Runtime.InteropServices;
 using UnityEngine;
 
 // -quiet-window: an unattended run (a dry run, a smoke run) moves its window off the screen and under every other
-// window, without taking the focus, so the white "Not Responding" window of a long load is never in the way.
+// window, without taking the focus, so the white "Not Responding" window of a long load is never in the way, and makes no sound.
 // The game still draws and runs (runInBackground); the taskbar button stays. Windows only; nothing without the flag.
 public static class QuietWindow
 {
+    static readonly bool on = Environment.GetCommandLineArgs().Contains("-quiet-window");
+
+    // The master volume for the player's `volume`: an unattended run is also silent.
+    public static float Volume(double volume) => on ? 0f : Mathf.Clamp01((float)volume);
+
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
     const string USER = "user32.dll", KERNEL = "kernel32.dll";
     const string UNITY_WINDOW = "UnityWndClass";
@@ -25,14 +30,8 @@ public static class QuietWindow
     [DllImport(USER)] static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int w, int h, uint flags);
     [DllImport(KERNEL)] static extern uint GetCurrentProcessId();
 
-    static bool on;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Early()
-    {
-        on = Environment.GetCommandLineArgs().Contains("-quiet-window");
-        Hide();
-    }
+    static void Early() => Hide();
 
     // Again once the first scene is up: a resolution change may have put the window back.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

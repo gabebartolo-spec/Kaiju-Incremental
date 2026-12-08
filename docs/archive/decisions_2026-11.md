@@ -2,6 +2,14 @@
 
 Rolled from docs/DECISIONS.md (cap 400), newest first, unchanged.
 
+## 2026-11-01 · D-431 · Director · Globe mission panel: a right-side column, and a Win/Lose stub mission with the pick
+Overworld plan row G5, his picks: "Right side column", "Leave them out", "Win/Lose stub + pick". A picked continent
+shows a full-height card down the right third (the continent stays in view on the left): its name, its stage in game
+words, Threat +N%, WIN ONE: and its three bonuses in plain words, and LAUNCH. The city preview and landmarks are left
+out until plan rows C1..C5 make them. LAUNCH opens a plain stand-in mission with WIN and LOSE until real cities start
+from the globe: WIN offers the three bonuses, the player keeps one (D-421), and the globe returns with the continent
+conquered, its bonus kept and Threat raised by its share (D-422); LOSE returns with nothing changed.
+
 ## 2026-11-01 · D-430 · Director · Globe continent states: grey coastline locked, pulsing yellow available, green conquered
 Overworld plan row G3, his picks: "Grey / yellow / green" and, for locked, "Coastline only". A locked continent draws
 only its coastline in UiKit LOCKED grey, no fill; an available one fills in ACCENT yellow and pulses slowly (one

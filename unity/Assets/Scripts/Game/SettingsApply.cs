@@ -90,7 +90,7 @@ public static class SettingsApply
         FlashScale = (float)Opt.FlashScale();
         FringeOn = Opt.FringeOn();
         UiScale = (float)Opt.UiScale;
-        AudioListener.volume = Mathf.Clamp01((float)Opt.Volume);
+        AudioListener.volume = QuietWindow.Volume(Opt.Volume);
         Opt.ApplyLanguage();
         Window();
         string level = Opt.GraphicsLevel();

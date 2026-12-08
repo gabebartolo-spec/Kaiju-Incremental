@@ -111,7 +111,7 @@ public sealed class CreationLabView
         cam.farClipPlane = FAR;
         cam.depth = CAMERA_DEPTH;
         HDAdditionalCameraData data = go.AddComponent<HDAdditionalCameraData>();
-        GraphicsView.UseCamera(data);
+        GraphicsView.UseCamera(data, true);  // full size at every level: the upscaler smears the moving injector
         // creation_set.gd environment: the room is a flat near-black, the ambient its own colour.
         data.clearColorMode = HDAdditionalCameraData.ClearColorMode.Color;
         data.backgroundColorHDR = Hex("background").linear * unit;
@@ -145,7 +145,7 @@ public sealed class CreationLabView
         agx.white.Override(tuning.agx_white);
         agx.saturation.Override(SliceData.F(look, "saturation", 1));
         agx.postContrast.Override(SliceData.F(look, "contrast", 1));
-        profile.Add<MotionBlur>(true).intensity.Override(0f);
+        GraphicsView.Glow(profile, look, tuning);  // creation_set.gd environment: the look's glow and its threshold
         // creation_set.gd environment: a thin haze lit only by the lamps, over the near-black room.
         var fog = profile.Add<Fog>(true);
         fog.enabled.Override(true);

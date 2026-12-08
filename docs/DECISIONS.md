@@ -4,6 +4,14 @@ Cap: 400 lines; oldest roll to `docs/archive/`. One decision per entry, newest f
 that is not here does not exist. Format: date · id · who decided · the decision · why · what it
 changes. The lead owns the wording; a decision goes in the PR that acts on it (any PR may carry it).
 
+## 2026-12-08 · D-488 · Director · Unity's lab draws at full size; unattended Unity runs are silent
+Asked how to fix the lab's smeared injector, he picked "Lab at full size". Below full render scale Unity upscales
+with STP (left in the HDRP asset since U0), which blends past frames and ghosts anything that moves; the lab's camera
+now always draws at 100%, whatever the graphics level. The rampage is unchanged (STP still runs there: polish list).
+Also "keep unity muted, its annoying": a `-quiet-window` run holds the master volume at 0. And the lab takes the
+look's glow as Godot's `creation_set.gd` environment does, at the rampage's strength (his "do what you think is best").
+Changes: `GraphicsView.UseCamera(data, full)`, `QuietWindow.Volume`, `GraphicsView.Glow`.
+
 ## 2026-12-03 · D-487 · Director · Endless mode deleted
 "just delete endless mode fr". Endless mode is gone from the sim, both games, the tuning, the texts and the tests;
 this supersedes D-156's Endless unlock. When the demo ends, the thanks screen shows with LEAVE FEEDBACK and KEEP
@@ -390,11 +398,3 @@ the right margin. The globe test fails a card taller than half the screen. On th
 label ("awful ai slop"; the bonuses stand alone, and the pick screen is headed by the continent's name) and the
 "+10% Moves faster" wording ("syntactically meaningless"): each bonus stat has its own phrase with the number
 inside ("Moves 10% faster", `bonus_lines` in data/continents.json).
-
-## 2026-11-01 · D-431 · Director · Globe mission panel: a right-side column, and a Win/Lose stub mission with the pick
-Overworld plan row G5, his picks: "Right side column", "Leave them out", "Win/Lose stub + pick". A picked continent
-shows a full-height card down the right third (the continent stays in view on the left): its name, its stage in game
-words, Threat +N%, WIN ONE: and its three bonuses in plain words, and LAUNCH. The city preview and landmarks are left
-out until plan rows C1..C5 make them. LAUNCH opens a plain stand-in mission with WIN and LOSE until real cities start
-from the globe: WIN offers the three bonuses, the player keeps one (D-421), and the globe returns with the continent
-conquered, its bonus kept and Threat raised by its share (D-422); LOSE returns with nothing changed.
