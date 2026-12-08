@@ -8,6 +8,12 @@ float4 _FacadeRoof, _FacadeWindow;
 float4 _FacadeCut, _FacadeCutColor;
 float _FacadeFilterStart, _FacadeFilterCells;
 
+// GLSL mod: never negative for a positive b (HLSL fmod keeps a's sign, and world x goes below zero).
+float FacadeMod(float a, float b)
+{
+    return a - b * floor(a / b);
+}
+
 float FacadeHash(float3 p)
 {
     p = frac(p * float3(0.1031, 0.1030, 0.0973));
@@ -21,32 +27,32 @@ void FacadeWall(float2 at, float top, float3 wall, float seed, float share, int 
     emit = 0.0;
     float cell = floor(at.x * grain);
     float y4 = floor(at.y * grain);
-    float row = fmod(y4, 4.0);
-    float p = fmod(cell + floor(seed * 13.0), 64.0);
+    float row = FacadeMod(y4, 4.0);
+    float p = FacadeMod(cell + floor(seed * 13.0), 64.0);
     bool window = false;
     bool trim = false;
     if (at.y * grain < 4.0)
     {
-        window = fmod(p, 5.0) > 0.5 && row < 2.5;
+        window = FacadeMod(p, 5.0) > 0.5 && row < 2.5;
         trim = row > 2.5;
     }
     else if (style == 0)
     {
         trim = row < 0.5;
-        window = row > 0.5 && row < 2.5 && fmod(p, 4.0) > 0.5;
+        window = row > 0.5 && row < 2.5 && FacadeMod(p, 4.0) > 0.5;
     }
     else if (style == 1)
     {
-        window = row > 0.5 && row < 2.5 && fmod(p, 3.0) > 0.5;
+        window = row > 0.5 && row < 2.5 && FacadeMod(p, 3.0) > 0.5;
     }
     else if (style == 2)
     {
-        window = !(fmod(p, 4.0) < 0.5 || row < 0.5);
+        window = !(FacadeMod(p, 4.0) < 0.5 || row < 0.5);
     }
     else
     {
-        trim = fmod(y4, 20.0) < 0.5;
-        window = row > 0.5 && row < 2.5 && fmod(p, 4.0) > 0.5 && fmod(p, 4.0) < 2.5;
+        trim = FacadeMod(y4, 20.0) < 0.5;
+        window = row > 0.5 && row < 2.5 && FacadeMod(p, 4.0) > 0.5 && FacadeMod(p, 4.0) < 2.5;
     }
     if ((top - at.y) * grain < 2.0)
     {

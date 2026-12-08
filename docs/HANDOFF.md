@@ -1,6 +1,6 @@
 # Unity port: handoff
 
-Cap: 160 lines. Where the Godot to Unity port stands on 2026-11-27, written so that a fresh Claude, on another account
+Cap: 160 lines. Where the Godot to Unity port stands on 2026-12-09, written so that a fresh Claude, on another account
 with only this repo, can carry on. Read it with `CLAUDE.md`, the "Unity port" section of `docs/ROADMAP.md`,
 `docs/U6_SWITCH.md` and `unity/README.md`. Replace this file's contents when you hand the work on again.
 
@@ -27,44 +27,43 @@ with only this repo, can carry on. Read it with `CLAUDE.md`, the "Unity port" se
   playtest of both engines waits until U4 and U5 are done (D-485).
 
 ## Open items, in order
-1. **Build-check #655 in Unity on the PC.** CI compiles only `GameLogic/` and `Sim/` (the `sim-csharp` job). The
-   `Game/Ui` view (`CreationGenomeView.cs`) and the wiring in `CreationSteps.cs` and `CreationScreen.cs` have never
-   been compiled. Build once, then look at the dish at the strike and at the overload beside Godot's
-   `capture_creation.gd` stills. The lamp is matched with `lab_bolt_match_m` (0.45 in `StreamingAssets/tuning.json`,
-   read in `SliceData.cs`), because HDRP's falloff is 1/d² where Godot's is 1/d. Tune that value; don't change the
-   code.
-2. **#575, the adult croc's head-down charge (Godot side, an open PR, so allowed under D-472).** It is green but
-   conflicts with main in one file only: the binary `assets/kaiju/reptilian_adult.kclip`, which #576 (the tail
-   replaces the claws) rebaked after #575 opened. The director chose to rebake it on the PC (2026-11-27). Steps:
-   - merge origin/main into `claude/croc-charge` (no rebase or force-push);
-   - rerun `tools/blender/croc_adult3_clips.py` in Blender so that one bake holds both the tail and the charge;
-   - commit the new `.kclip` (it is LFS);
-   - check the charge and the tail in game (`tools/capture/capture_walks.gd`);
-   - merge when CI is green.
+Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, D-488), and #575, the croc's charge
+(its baked frames were appended to main's clip file, because the charge's `.blend` is gone).
+1. **Title screen against Godot: what is left.** Fixed on 2026-12-09:
+   - far facades had no lit windows left of the world's centre (HLSL `fmod` keeps the sign where GLSL `mod` does
+     not: `FacadeMod` in `Facade.hlsl`);
+   - the bay streaks were half as wide as Godot's (Godot never sets the shader's `cell`, so it is 1.7);
+   - `-flow-still` now takes the title on calm water, as `capture_title.gd --rest` does. A still taken mid-footstep
+     shears the streaks into noise, which is what the older "streaks missing" readings saw.
 
-   The PR body's captures are in `C:/kt/drafts/croc-charge/`.
-3. **Title screen against Godot** (findings made, nothing fixed). WIP branch `claude/title-smog-wip` holds debug
-   toggles only and has no PR.
-   - The colossus glow is larger and brighter than Godot's.
-   - The bay fire streaks burn white where Godot's stay orange, and Godot's thin orange waterline is missing.
-   - The middle smog is about 2x too bright. The cause is smog layer 0, the low orange bank, which probably draws in
-     front of layers 1 and 2 in Unity. Without it the reading is 43,16,7 against Godot's 46,20,6. Bloom is not
-     involved.
-   - The exit button is lighter (Unity 110,109,109 at alpha 136, Godot 97,97,99 at 121). Unity blends UI in linear,
-     Godot in sRGB. **Changing UI blending needs the director's OK:** ask with a decision card.
-4. **Croc colours and ground shading** against Godot.
-5. **The rest of the U5 screen-by-screen stills** (one per engine per screen), and the lab's agar burn at the
+   Checked and equal at rest: the sky smog and the colossus glow (the older "2x too bright" reading did not
+   reproduce). Left:
+   - the bay streaks are whiter and their band bluer than Godot's, and Godot's thin orange line under them is
+     missing;
+   - on the low blocks left of the colossus, which windows are lit differs from Godot's and they are brighter
+     (peak 120,99,75 against 94,78,59); right of centre the patterns agree;
+   - the exit button is lighter (Unity 110,109,109 at alpha 136, Godot 97,97,99 at 121). Unity blends UI in linear,
+     Godot in sRGB. Put to the director on 2026-12-09; change UI blending only on the director's ruling.
+2. **Croc colours and ground shading** against Godot.
+3. **The rest of the U5 screen-by-screen stills** (one per engine per screen), and the lab's agar burn at the
    overload, which `creation_genome.gd` does and Unity does not port yet.
-6. **U5 known gaps that are not bugs.**
+4. **U5 known gaps that are not bugs.**
    - Godot streams buildings (`building_stream.gd`). Unity bakes every site up front, and a faithful port was sized
      at about 800 lines, so it is deferred.
    - Unity saves to `Application.persistentDataPath`, not Godot's `user://`. U6 must move or find Godot players'
      saves.
    - The far blur (DOF) ships at 0 (D-360).
-7. **After the port: the look pass.** Apply dream-loop (https://github.com/achimala/dream-loop) to the game. The
+5. **After the port: the look pass.** Apply dream-loop (https://github.com/achimala/dream-loop) to the game. The
    director has Gemini and Tripo for image generation. Any generated asset still goes through
    `docs/LICENSING_REGISTER.md` before it enters `assets/`. There is no runtime AI (hard rule 1).
-8. Stale doc line: `unity/README.md` says the approved croc's export is on PR #579 "until it merges". #579 was
+6. **Polish list** (the director: port first, polish after).
+   - The lab's injector is paler than Godot's: HDRP lamps fade 1/d², Godot's 1/d, and the key lamp is matched at the
+     bench, so nearer things get more light. The director ruled "Leave it for polish" (2026-12-08). Routes: light
+     layers with the injector's own key-lamp copy, or Godot's fade computed in `SliceLit`.
+   - Below render scale 1.0 HDRP runs the STP upscaler, and `SliceLit` has no motion-vector pass, so moving things
+     ghost (the lab now runs at full size, #693; the rampage still ghosts).
+   - The FSR1 path has never run and is broken with the `AgxTonemap` custom pass.
+7. Stale doc line: `unity/README.md` says the approved croc's export is on PR #579 "until it merges". #579 was
    closed without merging, so ask the director where the approved croc export lives before you rely on that line.
 
 ## How the work runs
