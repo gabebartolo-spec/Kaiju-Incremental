@@ -47,8 +47,9 @@ Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, 
      (peak 120,99,75 against 94,78,59); right of centre the patterns agree.
 2. **Croc colours and ground shading** against Godot: compared on 2026-12-09 and moved to the polish list (item 6)
    by the director ("All to polish list").
-3. **The rest of the U5 screen-by-screen stills** (one per engine per screen), and the lab's agar burn at the
-   overload, which `creation_genome.gd` does and Unity does not port yet.
+3. **The rest of the U5 screen-by-screen stills** (one per engine per screen). The lab's agar burn at the overload
+   is ported (2026-12-09, `CreationDish.Agar`, as `creation_lab.gd` `_burn_agar`); both engines take an overload
+   still at 95% of the takeover (`creation_overload` / `04b_overload`).
 4. **U5 known gaps that are not bugs.**
    - Godot streams buildings (`building_stream.gd`). Unity bakes every site up front, and a faithful port was sized
      at about 800 lines, so it is deferred.
