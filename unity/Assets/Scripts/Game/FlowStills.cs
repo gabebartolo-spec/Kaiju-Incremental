@@ -32,6 +32,8 @@ public sealed class FlowStills : MonoBehaviour
     // takeover at which its still is taken.
     const int DISH_HOLD = 25;
     const double TAKEOVER_SHOT = 0.4;
+    // capture_creation.gd OVERLOAD_SHOT: share of the takeover at which its overload still is taken.
+    const double OVERLOAD_SHOT = 0.95;
     // capture_demo.gd TOTALS: the stand-in totals its thanks still shows (a ~2 h demo playthrough), so the two
     // stills compare. Capture only: the game shows the save's own totals.
     static readonly (string key, long value)[] DEMO_TOTALS =
@@ -137,7 +139,7 @@ public sealed class FlowStills : MonoBehaviour
     // is still on show; otherwise it is asked again the next time it shows). Taken once per name.
     // capture_creation.gd's 02_draw, 03_dish, 03b_canister and 04_takeover: the lab mid-pour, DRAW_SHOT through
     // the injector's trip to the vial (Place) and through the injection (Inject); the dish DISH_HOLD frames after
-    // it is reached; the takeover TAKEOVER_SHOT through it. Called after each lab tick; the lab stops ticking
+    // it is reached; the takeover TAKEOVER_SHOT and OVERLOAD_SHOT through it. Called after each lab tick; the lab stops ticking
     // while a still is owed, so the shot lands on that tick.
     public static void WantLab(Kaiju.Game.CreationSteps steps)
     {
@@ -152,6 +154,9 @@ public sealed class FlowStills : MonoBehaviour
             case Kaiju.Game.CreationStep.Takeover: name = "creation_takeover"; share = TAKEOVER_SHOT; break;
             default: return;
         }
+        if (steps.Step == Kaiju.Game.CreationStep.Takeover
+            && steps.StepTick == Kaiju.Game.CreationLab.Round(steps.Ticks(steps.Step) * OVERLOAD_SHOT))
+            Want("creation_overload", () => GameFlow.Now == GameFlow.State.Creation, 0);
         bool dish = steps.Step == Kaiju.Game.CreationStep.Dish;
         int at = dish ? 0 : Kaiju.Game.CreationLab.Round(steps.Ticks(steps.Step) * share);
         if (steps.StepTick != at) return;

@@ -1,7 +1,7 @@
 // The dish in Kaiju Creation's cradle (scenes/creation_dish.gd, D-207), in the cradle's cells: the agar as one
 // clean surface in its tones (lighter in the middle, a dark ring against the glass), the model's beige inner
-// wall turned steel, and the glass petri dish ring with its bright rim and the key lamp's glint. The agar stays
-// in the cradle's model here (Godot draws it on its own so the takeover can burn it; that is not drawn yet).
+// wall turned steel, and the glass petri dish ring with its bright rim and the key lamp's glint. The agar's top
+// cells come out of the cradle to be drawn on their own (agar_node), so they can burn white at the overload.
 // Sizes and colours: tuning "creation" "lab" "dish" and "colors".
 using System;
 using System.Collections.Generic;
@@ -16,6 +16,10 @@ public static class CreationDish
     // _agar_tone: the rim and middle steps (shares of the glass's inner radius) and the ring's width (cells).
     const float AGAR_RIM = 0.72f, AGAR_MID = 0.4f, AGAR_RING = 1f;
     const double FULL_TURN = 360.0;
+    // creation_lab.gd _burn_agar: the share of the overload by which the agar is fully white-hot.
+    const double BURN_FULL = 0.7;
+    // SliceSurface reads a vertex alpha of exactly 1 as a window; a burning block never takes it.
+    const byte WINDOW_ALPHA = 1;
 
     // Shorthands: the lab config's dish and glass blocks, a named lab colour, a Variant as an int.
     static S.GDict Dish() => CreationLab.Cfg()["dish"];
@@ -26,8 +30,8 @@ public static class CreationDish
 
     static int I(S.Variant v) => (int)S.Num.I(v);
 
-    // clean_dish and agar_node's tones, on the cradle's cells.
-    public static void Clean(Dictionary<Vector3Int, int> cradle)
+    // clean_dish and agar_node's tones, on the cradle's cells; returns the agar's top cells, taken out of the cradle.
+    public static Dictionary<Vector3Int, int> Clean(Dictionary<Vector3Int, int> cradle)
     {
         S.GDict dish = Dish();
         int top = I(dish["surface_y"]) - 1, flat = I(dish["flat"]), r = I(dish["radius"]);
@@ -47,6 +51,53 @@ public static class CreationDish
         SteelBand(cradle, top);
         GlassRing(cradle, top + 1);
         Tones(cradle, top);
+        return TakeAgar(cradle, top);
+    }
+
+    // agar_node: the agar's top cells (within the dish's radius) out of the cradle, in their tones.
+    static Dictionary<Vector3Int, int> TakeAgar(Dictionary<Vector3Int, int> cradle, int top)
+    {
+        float r = (float)S.Num.F(Dish()["radius"]);
+        var agar = new Dictionary<Vector3Int, int>();
+        foreach (Vector3Int cell in new List<Vector3Int>(cradle.Keys))
+        {
+            if (cell.y != top || new Vector2(cell.x, cell.z).magnitude > r) continue;
+            agar[cell] = cradle[cell];
+            cradle.Remove(cell);
+        }
+        return agar;
+    }
+
+    // The agar drawn on its own (`shown`, a mesh of its top cells): its own tones, burnt at the overload.
+    public sealed class Agar
+    {
+        readonly Mesh mesh;
+        readonly Color32[] tones, now;
+        double burnt;
+
+        public Agar(Transform shown)
+        {
+            mesh = shown.GetComponent<MeshFilter>().sharedMesh;
+            tones = mesh.colors32;
+            now = new Color32[tones.Length];
+        }
+
+        // creation_lab.gd _burn_agar: the tones run to the bolt's white-hot (`hot`, lit from within: alpha 0) over
+        // the overload (o 0..1), so the dive ends in white. Redrawn only when the overload moves.
+        public void Burn(Color32 hot, double o)
+        {
+            if (o == burnt) return;
+            burnt = o;
+            float k = (float)CreationLab.Smoothstep(0.0, BURN_FULL, o);
+            hot.a = 0;
+            for (int i = 0; i < tones.Length; i++)
+            {
+                Color32 c = Color32.Lerp(tones[i], hot, k);
+                if (c.a == WINDOW_ALPHA) c.a = 0;
+                now[i] = c;
+            }
+            mesh.colors32 = now;
+        }
     }
 
     // _steel_band: pale, unsaturated warm blocks within `band` of the dish turn steel at the same brightness.
