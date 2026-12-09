@@ -106,8 +106,9 @@ void FacadeSurface(float3 world, float3 n, float4 color, float2 data, float2 box
     float grain = color.a * 255.0 / 32.0;
     albedo = wall;
     emit = 0.0;
-    // Seed quantised: interpolated, it wobbles by a rounding error and the hashes re-roll per pixel row.
-    float seed = floor(box.y * 1024.0 + 0.5) / 1024.0;
+    // Seed quantised (CitySkyline SEED_STEPS, 2^20): interpolated, it wobbles by a rounding error and the hashes
+    // re-roll per pixel row; steps this fine keep it within a millionth of Godot's raw seed.
+    float seed = floor(box.y * 1048576.0 + 0.5) / 1048576.0;
     float2 at = float2(abs(n.x) > 0.5 ? world.z : world.x, world.y);
     float2 foot = max(fwidth(at) * grain, 1e-5);
     if (data.x < -2.5)
