@@ -20,7 +20,7 @@ Shader "Hidden/Slice/Agx"
     #include "Packages/com.unity.render-pipelines.high-definition/Runtime/ShaderLibrary/ShaderVariables.hlsl"
 
     TEXTURE2D_X(_Source);
-    float _AgxExposure, _AgxContrast, _AgxWhite, _AgxSaturation, _AgxPostContrast;
+    float _AgxExposure, _AgxContrast, _AgxWhite, _AgxSaturation, _AgxPostContrast, _AgxFilmic;
 
     struct Attributes
     {
@@ -78,6 +78,21 @@ Shader "Hidden/Slice/Agx"
         return mul(color, outset);
     }
 
+    // tonemap.glsl tonemap_filmic: Godot's Filmic curve (the settings preview's environment), white at p_white.
+    float3 TonemapFilmic(float3 color, float p_white)
+    {
+        const float exposure_bias = 2.0;
+        const float A = 0.22 * exposure_bias * exposure_bias;
+        const float B = 0.30 * exposure_bias;
+        const float C = 0.10;
+        const float D = 0.20;
+        const float E = 0.01;
+        const float F = 0.30;
+        float3 color_tonemapped = ((color * (A * color + C * B) + D * E) / (color * (A * color + B) + D * F)) - E / F;
+        float p_white_tonemapped = ((p_white * (A * p_white + C * B) + D * E) / (p_white * (A * p_white + B) + D * F)) - E / F;
+        return color_tonemapped / p_white_tonemapped;
+    }
+
     // linear_to_srgb: keeps the negatives the outset leaves, for the saturation step after it.
     float3 EncodeSrgb(float3 color)
     {
@@ -88,8 +103,9 @@ Shader "Hidden/Slice/Agx"
     {
         UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
         float4 source = LOAD_TEXTURE2D_X(_Source, input.positionCS.xy);
-        // Godot's tonemap pass in order: exposure, AgX, sRGB, then contrast and saturation in sRGB.
-        float3 display = EncodeSrgb(TonemapAgx(source.rgb * _AgxExposure));
+        // Godot's tonemap pass in order: exposure, AgX (or Filmic), sRGB, then contrast and saturation in sRGB.
+        float3 exposed = source.rgb * _AgxExposure;
+        float3 display = EncodeSrgb(_AgxFilmic > 0.5 ? TonemapFilmic(exposed, _AgxWhite) : TonemapAgx(exposed));
         display = 0.5 + (display - 0.5) * _AgxPostContrast;
         float mean = dot(float3(1.0, 1.0, 1.0), display) / 3.0;
         display = saturate(mean + _AgxSaturation * (display - mean));
