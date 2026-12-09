@@ -42,7 +42,7 @@ public sealed class FlowStills : MonoBehaviour
         ("biomass", 482310), ("buildings", 1286), ("eaten", 9740), ("fled", 21365), ("military", 413), ("seconds", 7350),
     };
     public static readonly string[] SCREENS = { "title", "settings", "creation", "globe", "loading", "results", "tree", "demo_end",
-        "rampage", "pause", "photo", "report" };
+        "rampage", "pause", "photo", "report", "mission", "mission_bonus" };
 
     // A still asked for and not yet taken: its name, the frame to wait for, and the screen's conditions.
     sealed class Ask
