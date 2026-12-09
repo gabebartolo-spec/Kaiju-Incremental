@@ -1,6 +1,7 @@
 // -flow-still <dir>: a 1080p PNG of each flow screen as it is shown, <dir>/<screen>.png (title, settings,
-// creation, globe, loading, results, tree, demo_end), what Godot's tools/capture/capture_screens.gd,
-// capture_title.gd, capture_results.gd and capture_tree.gd saved. Meant for -flow-smoke, which walks every screen
+// creation, globe, loading, results, tree, demo_end, and in the first rampage its HUD, pause menu, photo mode
+// and report panel), what Godot's tools/capture/capture_screens.gd, capture_title.gd, capture_results.gd,
+// capture_tree.gd and capture_rampage_screens.gd saved. Meant for -flow-smoke, which walks every screen
 // and waits while a still is owed (Busy), so it never presses on past a screen before its shot.
 // Each screen is taken once, the first time it is on show and settled: SETTLE frames, as capture_screens.gd and
 // capture_tree.gd wait, then whatever else the screen asks for (the results' count landed, as
@@ -40,7 +41,8 @@ public sealed class FlowStills : MonoBehaviour
     {
         ("biomass", 482310), ("buildings", 1286), ("eaten", 9740), ("fled", 21365), ("military", 413), ("seconds", 7350),
     };
-    public static readonly string[] SCREENS = { "title", "settings", "creation", "globe", "loading", "results", "tree", "demo_end" };
+    public static readonly string[] SCREENS = { "title", "settings", "creation", "globe", "loading", "results", "tree", "demo_end",
+        "rampage", "pause", "photo", "report" };
 
     // A still asked for and not yet taken: its name, the frame to wait for, and the screen's conditions.
     sealed class Ask
@@ -55,6 +57,8 @@ public sealed class FlowStills : MonoBehaviour
     static FlowStills host;
     static readonly HashSet<string> taken = new HashSet<string>();
     static readonly List<Ask> owed = new List<Ask>();
+    // Names already asked for through First (taken or missed), so a caller asks once.
+    static readonly HashSet<string> asked = new HashSet<string>();
     static bool taking;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -65,13 +69,16 @@ public sealed class FlowStills : MonoBehaviour
         host = null;
         taken.Clear();
         owed.Clear();
+        asked.Clear();
         taking = false;
     }
 
     // True when -flow-still was given a folder.
     public static bool On => dir != null;
+    // A screen's own ask for its next still (GameFlow.Stills.cs); true while it is owed one.
+    public static Func<bool> Asking;
     // True while a still is owed: the smoke run waits.
-    public static bool Busy => owed.Count > 0;
+    public static bool Busy => owed.Count > 0 || (Asking != null && Asking());
     // True once the still `name` has been written.
     public static bool Taken(string name) => taken.Contains(name);
 
@@ -168,6 +175,15 @@ public sealed class FlowStills : MonoBehaviour
     {
         Want("loading", () => Loading.Shown, 0);
         Want("loading_meter", () => Loading.Shown, 0, () => Loading.Done >= LOADING_METER_STAGE);
+    }
+
+    // capture_rampage_screens.gd's rampage, pause, photo and report: true the first time `name` is asked for (the
+    // still is queued and the caller waits for it before moving on), false after, taken or missed.
+    public static bool First(string name, Func<bool> on, Func<bool> ready = null)
+    {
+        if (!On || !asked.Add(name)) return false;
+        Want(name, on, SETTLE, ready);
+        return true;
     }
 
     // Queues the still `name`; a name already taken or queued is skipped.
