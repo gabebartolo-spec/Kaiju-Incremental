@@ -1,5 +1,6 @@
 // HDRP's Lit surface with the slice's voxel colour rules. Lighting, shadows, GI and fog stay HDRP's.
-// Building is scenes/building_baked.gdshader in merged-voxel mode, Cube and Fill are scenes/voxel_skin*.gdshader.
+// Building is scenes/building_baked.gdshader in merged-voxel mode, Cube and Fill are scenes/voxel_skin*.gdshader,
+// Plain is a StandardMaterial3D of one colour.
 #define GetSurfaceAndBuiltinData Orig_GetSurfaceAndBuiltinData
 #include "Packages/com.unity.render-pipelines.high-definition/Runtime/Material/Lit/LitData.hlsl"
 #undef GetSurfaceAndBuiltinData
@@ -548,6 +549,9 @@ void GetSurfaceAndBuiltinData(FragInputs input, float3 V, inout PositionInputs p
         albedo *= 1.0 - f;
         emission = emission * (1.0 - f * 0.6) + _FarHazeColor.rgb * f;
     }
+    #elif defined(SLICE_PLAIN)
+    // A plain mesh in the material's colour, rough (StandardMaterial3D: the settings preview's street and blocks).
+    albedo = _BaseColor.rgb;
     #elif defined(SLICE_GROUND)
     float3 groundAt = TransformWorldToObject(posInput.positionWS);
     float3 groundN = TransformWorldToObjectNormal(n);

@@ -24,7 +24,7 @@ public sealed partial class CityFx : IDisposable
     static readonly float[] FLAME_AT = { 0f, 0.1f, 0.55f, 1f };
     static readonly Color SPARK_TINT = new Color(1f, 0.45f, 0.1f);
 
-    readonly Bursts bursts;
+    public readonly Bursts bursts;  // public: the settings preview sets its particle share to the level in use
     readonly Fires fires;
     readonly float exposureUnit, lightMatch;
     readonly int maxFires;

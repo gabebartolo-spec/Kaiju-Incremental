@@ -80,6 +80,14 @@ public static class GraphicsView
         profile.Add<MotionBlur>(true).intensity.Override(0f);
     }
 
+    // A set of its own (the settings preview's corner) takes preset `p` on its look and sun, as Godot's
+    // GraphicsPresets.apply on a SubViewport and apply_to on its sun.
+    public static void Onto(VolumeProfile look, HDAdditionalLightData light, GraphicsPreset p)
+    {
+        Sun(light, p);
+        Profile(look, p);
+    }
+
     // A game camera takes the preset now and on every later change; `full` keeps it at full size at every level.
     public static void UseCamera(HDAdditionalCameraData data, bool full = false)
     {
