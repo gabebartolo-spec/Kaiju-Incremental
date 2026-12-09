@@ -74,6 +74,8 @@ Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, 
    - The evolution tree's layout differs from Godot's (stills of 2026-12-09): the MENU and RAMPAGE buttons and the
      detail panel are several times larger and the tree is squeezed into the left third. The director: "Polish
      list".
+   - The settings graphics preview (#701) draws its concrete blocks darker than Godot's (same corner, fire and
+     road glow). The director: "Polish list" (2026-12-09). The cause is not found yet.
 7. Stale doc line: `unity/README.md` says the approved croc's export is on PR #579 "until it merges". #579 was
    closed without merging, so ask the director where the approved croc export lives before you rely on that line.
 
