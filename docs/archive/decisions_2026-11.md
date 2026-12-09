@@ -2,6 +2,15 @@
 
 Rolled from docs/DECISIONS.md (cap 400), newest first, unchanged.
 
+## 2026-11-01 · D-433 · Director · The bay bridge is gone: no freeway stands in the front
+His words, with a crop of the deck on piers across the bay: "i really hate this bridge, i have no idea why its even in
+the game, remove it entirely". Why it was there: CitySkyline's elevated waterfront expressway (Tokyo's Shuto, the
+pre-harbour skyline) ran 9 m inside the old quay; when the fixed front put the sea right up to the coast (D-381) it
+was left standing on pillars across the whole bay, lamps and all, and read as a bridge; the two inland freeways
+started in the water beside it. Changes: the waterfront expressway is removed; the inland freeways begin on land at
+the front's back street (where the random grid starts) when the city has a harbour, so no deck stands in the bay,
+on the beach or in the port. City suite fixture tests/lib/city_front_clear.gd (every city failed before, none after).
+
 ## 2026-11-01 · D-432 · Director · The mission panel is a compact card, not a full-height column
 Replaces D-431's "Right side column". On the 1080p stills he called the full-height panel "AI slop", a giant box
 with nothing in it, and picked "Compact card": the same lines and look, the box sized to its text and centred down

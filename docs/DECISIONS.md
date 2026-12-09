@@ -4,6 +4,11 @@ Cap: 400 lines; oldest roll to `docs/archive/`. One decision per entry, newest f
 that is not here does not exist. Format: date · id · who decided · the decision · why · what it
 changes. The lead owns the wording; a decision goes in the PR that acts on it (any PR may carry it).
 
+## 2026-12-09 · D-490 · Director · Unity does not carry over Godot saves or settings
+Asked whether the Unity build should copy a player's Godot save slots (and settings) from Godot's user folder:
+"idc about godot saves, the game is unreleased and no one has it but me". Unity keeps its own folder
+(`Application.persistentDataPath`) and starts fresh; the U6 step to move or find Godot players' saves is dropped.
+
 ## 2026-12-09 · D-489 · Director · Unity's UI mixes over the picture as Godot's does
 Shown the title's exit button, lighter in Unity than in Godot, and asked whether to change Unity's see-through UI
 mixing or leave it for polish: "Match Godot". Asked to OK the method (the whole UI drawn onto its own clear sheet,
@@ -389,12 +394,3 @@ fade? A: "Gentle fade". Why: the ocean's FFT cascades (8.8, 5.7, 1.6 m tiles) ha
 pixel spans many texels and the fine tiles alias into a repeating speckle. Changes: water.gdshader fades each cascade
 by its screen footprint (texels per pixel) between tuning `water.ocean.fade_texels` [3, 12]; the game camera's near
 water is unchanged. Water suite check `_check_ocean_fade`.
-
-## 2026-11-01 · D-433 · Director · The bay bridge is gone: no freeway stands in the front
-His words, with a crop of the deck on piers across the bay: "i really hate this bridge, i have no idea why its even in
-the game, remove it entirely". Why it was there: CitySkyline's elevated waterfront expressway (Tokyo's Shuto, the
-pre-harbour skyline) ran 9 m inside the old quay; when the fixed front put the sea right up to the coast (D-381) it
-was left standing on pillars across the whole bay, lamps and all, and read as a bridge; the two inland freeways
-started in the water beside it. Changes: the waterfront expressway is removed; the inland freeways begin on land at
-the front's back street (where the random grid starts) when the city has a harbour, so no deck stands in the bay,
-on the beach or in the port. City suite fixture tests/lib/city_front_clear.gd (every city failed before, none after).
