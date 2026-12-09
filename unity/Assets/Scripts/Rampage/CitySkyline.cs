@@ -13,7 +13,7 @@ public sealed class CitySkyline
     const float FREEWAY_STEP = 6f, FREEWAY_START = 9f, FREEWAY_OUTER = 40f, PARAPET = 2.3f;
     const float LATTICE_HEIGHT = 130f, SUPERTALL = 1.8f, CAP_KNEE = 0.6f, BEACON_ABOVE = 60f;
     const float STYLE_PLAIN = -1f, STYLE_BEACON = -2f;
-    const float NEAR_GRAIN = 4f, FAR_GRAIN = 1.2f, GRAIN_UNIT = 32f, SEED_STEPS = 1024f;
+    const float NEAR_GRAIN = 4f, FAR_GRAIN = 1.2f, GRAIN_UNIT = 32f, SEED_STEPS = 1048576f;
     // scenes/city_skyline.gd DETAIL_REACH and _roof_clutter; scenes/skyline_roof_tank.gd CELL and colours.
     const float DETAIL_REACH = 200f, GEAR_LIGHTEN = 0.15f, GEAR_CELL = 0.125f, GEAR_DARKEN = 0.25f;
     const string GEAR_WOOD = "6a5040", GEAR_WHITE = "e6e8e4", GEAR_GLASS = "1b2538";
