@@ -53,8 +53,7 @@ Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, 
 4. **U5 known gaps that are not bugs.**
    - Godot streams buildings (`building_stream.gd`). Unity bakes every site up front, and a faithful port was sized
      at about 800 lines, so it is deferred.
-   - Unity saves to `Application.persistentDataPath`, not Godot's `user://`. U6 must move or find Godot players'
-     saves.
+   - Unity saves to `Application.persistentDataPath`, not Godot's `user://`, and carries nothing over (D-490).
    - The far blur (DOF) ships at 0 (D-360).
 5. **After the port: the look pass.** Apply dream-loop (https://github.com/achimala/dream-loop) to the game. The
    director has Gemini and Tripo for image generation. Any generated asset still goes through
