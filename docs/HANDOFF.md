@@ -74,6 +74,11 @@ Done on 2026-12-08/09: the lab genome build check and the takeover fixes (#693, 
    - The evolution tree's layout differs from Godot's (stills of 2026-12-09): the MENU and RAMPAGE buttons and the
      detail panel are several times larger and the tree is squeezed into the left third. The director: "Polish
      list".
+   - The settings graphics preview (#701) draws its concrete blocks darker than Godot's (same corner, fire and road
+     glow). The director: "Polish list" (2026-12-09). The cause is not found yet.
+   - First rampage and loading against Godot (stills of 2026-12-09, #702): 2 s after the load Godot's croc is still
+     rising from the sea (its HUD comes up at 3.3 s) while Unity's HUD is already up; the loading screen's
+     background differs (it changes every load). The director: "Polish list".
 7. Stale doc line: `unity/README.md` says the approved croc's export is on PR #579 "until it merges". #579 was
    closed without merging, so ask the director where the approved croc export lives before you rely on that line.
 
